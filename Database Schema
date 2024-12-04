@@ -1,0 +1,28 @@
+{
+  "deal": {
+    "id": "unique_identifier",
+    "restaurantName": "string",
+    "description": "string",
+    "price": "number",
+    "location": {
+      "latitude": "number",
+      "longitude": "number",
+      "campusName": "string"
+    },
+    "validityPeriod": {
+      "start": "timestamp",
+      "end": "timestamp"
+    },
+    "submittedBy": "user_id",
+    "upvotes": "number",
+    "downvotes": "number",
+    "timestamp": "submission_timestamp"
+  },
+  "user": {
+    "id": "unique_identifier",
+    "username": "string",
+    "email": "string",
+    "campusAffiliation": "string",
+    "reputation": "number"
+  }
+}
