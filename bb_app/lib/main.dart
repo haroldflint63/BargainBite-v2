@@ -17,7 +17,8 @@ class MyApp extends StatelessWidget {
         title: 'BargainBites App',
         theme: ThemeData(
           useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
+          colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color.fromARGB(0, 255, 86, 34)),
         ),
         home: MyHomePage(),
       ),
@@ -35,10 +36,57 @@ class MyHomePage extends StatelessWidget {
     var appState = context.watch<MyAppState>();
 
     return Scaffold(
-      body: Column(
+      backgroundColor: Colors.lightBlue[100],
+      body: Stack(
         children: [
-          Text('Roadway'),
-          Text(appState.current.asLowerCase),
+          Column(
+            children: [
+              AppBar(
+                backgroundColor: Colors.white,
+                leading: Padding(
+                  padding: const EdgeInsets.only(
+                      left: 18.0), // Adjust padding for Home icon
+                  child: IconButton(
+                    icon: Icon(Icons.home),
+                    onPressed: () {
+                      // Navigate to home or perform action
+                    },
+                  ),
+                ),
+                actions: [
+                  Padding(
+                    padding: const EdgeInsets.only(
+                        right: 18.0), // Adjust padding for Search icon
+                    child: IconButton(
+                      icon: Icon(Icons.search),
+                      onPressed: () {
+                        // Open search dialog or navigate to search page
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: AppBar(
+              backgroundColor: Colors.white,
+              flexibleSpace: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.map), // Map icon
+                    onPressed: () {
+                      // Define the action for the map icon
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
