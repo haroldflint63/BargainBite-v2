@@ -1,6 +1,7 @@
 import 'package:english_words/english_words.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'search_page.dart'; // Import the SearchPage
 
 void main() {
   runApp(MyApp());
@@ -60,7 +61,12 @@ class MyHomePage extends StatelessWidget {
                     child: IconButton(
                       icon: Icon(Icons.search),
                       onPressed: () {
-                        // Open search dialog or navigate to search page
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) =>
+                                  SearchPage()), // Navigate to Search Page
+                        );
                       },
                     ),
                   ),
