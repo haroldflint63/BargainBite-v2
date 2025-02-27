@@ -2,6 +2,7 @@ import 'package:english_words/english_words.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'search_page.dart'; // Import the SearchPage
+import 'map_page.dart'; // Import the MapPage
 
 void main() {
   runApp(MyApp());
@@ -50,7 +51,7 @@ class MyHomePage extends StatelessWidget {
                   child: IconButton(
                     icon: Icon(Icons.home),
                     onPressed: () {
-                      // Navigate to home or perform action
+                      /// Nav to Login/Account
                     },
                   ),
                 ),
@@ -86,7 +87,12 @@ class MyHomePage extends StatelessWidget {
                   IconButton(
                     icon: Icon(Icons.map), // Map icon
                     onPressed: () {
-                      // Define the action for the map icon
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                MapPage()), // Navigate to Map Page
+                      );
                     },
                   ),
                 ],

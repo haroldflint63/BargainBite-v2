@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'map_page.dart'; // Import the MapPage
 
 class SearchPage extends StatelessWidget {
   @override
@@ -22,7 +23,12 @@ class SearchPage extends StatelessWidget {
                   IconButton(
                     icon: Icon(Icons.map), // Map icon
                     onPressed: () {
-                      // Define the action for the map icon
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                MapPage()), // Navigate to Map Page
+                      );
                     },
                   ),
                 ],
