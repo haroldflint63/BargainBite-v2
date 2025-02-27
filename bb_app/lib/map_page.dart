@@ -9,23 +9,31 @@ class MapPage extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.white,
         title: Text('Map Page'),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pop(context); // Navigate back to Home Page
-          },
+        leading: Padding(
+          padding:
+              const EdgeInsets.only(left: 16.0), // Add padding for back button
+          child: IconButton(
+            icon: Icon(Icons.arrow_back),
+            onPressed: () {
+              Navigator.pop(context); // Navigate back to Home Page
+            },
+          ),
         ),
         actions: [
-          IconButton(
-            icon: Icon(Icons.search), // Search icon
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) =>
-                        SearchPage()), // Navigate to Search Page
-              );
-            },
+          Padding(
+            padding: const EdgeInsets.only(
+                right: 16.0), // Add padding for search icon
+            child: IconButton(
+              icon: Icon(Icons.search), // Search icon
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) =>
+                          SearchPage()), // Navigate to Search Page
+                );
+              },
+            ),
           ),
         ],
       ),
