@@ -16,57 +16,53 @@ class _SearchPageState extends State<SearchPage> {
     // Hardcoded data that will eventually come from the database
     return [
       FoodItem(
-        name: 'Organic Apples',
-        imageUrl: 'assets/images/apple.jpg',
-        markets: ['Green Market', 'Fresh Foods'],
-        prices: {'Green Market': 2.99, 'Fresh Foods': 3.49},
-        stockStatus: {'Green Market': 'In Stock', 'Fresh Foods': 'Low Stock'},
+        name: 'French Fries',
+        imageUrl: 'assets/images/fries.jpg',
+        markets: ['Arbor Grill', 'Pollo Loco'],
+        prices: {'Arbor Grill': 2.99, 'Pollo Loco': 3.49},
+        stockStatus: {'Arbor Grill': 'In Stock', 'Pollo Loco': 'Low Stock'},
       ),
       FoodItem(
         name: 'Fresh Bread',
         imageUrl: 'assets/images/bread.jpg',
-        markets: ['Baker\'s Corner', 'Green Market', 'City Grocery'],
+        markets: ['Freudian Sip 1', 'Arbor Grill', 'Sierra Marketplace'],
         prices: {
-          'Baker\'s Corner': 4.99,
-          'Green Market': 5.49,
-          'City Grocery': 4.79
+          'Freudian Sip 1': 4.99,
+          'Arbor Grill': 5.49,
+          'Sierra Marketplace': 4.79
         },
         stockStatus: {
-          'Baker\'s Corner': 'In Stock',
-          'Green Market': 'In Stock',
-          'City Grocery': 'Out of Stock'
+          'Freudian Sip 1': 'In Stock',
+          'Arbor Grill': 'In Stock',
+          'Sierra Marketplace': 'Out of Stock'
         },
       ),
       FoodItem(
         name: 'Organic Milk',
         imageUrl: 'assets/images/milk.jpg',
-        markets: ['Fresh Foods', 'City Grocery'],
-        prices: {'Fresh Foods': 3.99, 'City Grocery': 3.89},
-        stockStatus: {'Fresh Foods': 'In Stock', 'City Grocery': 'In Stock'},
+        markets: ['Pollo Loco', 'Sierra Marketplace'],
+        prices: {'Pollo Loco': 3.99, 'Sierra Marketplace': 3.89},
+        stockStatus: {
+          'Pollo Loco': 'In Stock',
+          'Sierra Marketplace': 'In Stock'
+        },
       ),
       FoodItem(
-        name: 'Local Honey',
-        imageUrl: 'assets/images/honey.jpg',
-        markets: ['Green Market', 'Farmer\'s Collective'],
-        prices: {'Green Market': 7.99, 'Farmer\'s Collective': 6.99},
-        stockStatus: {
-          'Green Market': 'In Stock',
-          'Farmer\'s Collective': 'Low Stock'
-        },
+        name: 'Pizza',
+        imageUrl: 'assets/images/pizza.jpg',
+        markets: ['Arbor Grill', 'Juice It Up!'],
+        prices: {'Arbor Grill': 7.99, 'Juice It Up!': 6.99},
+        stockStatus: {'Arbor Grill': 'In Stock', 'Juice It Up!': 'Low Stock'},
       ),
       FoodItem(
         name: 'Fresh Tomatoes',
         imageUrl: 'assets/images/tomato.jpg',
-        markets: ['Green Market', 'Fresh Foods', 'Farmer\'s Collective'],
-        prices: {
-          'Green Market': 2.49,
-          'Fresh Foods': 2.99,
-          'Farmer\'s Collective': 1.99
-        },
+        markets: ['Arbor Grill', 'Pollo Loco', 'Juice It Up!'],
+        prices: {'Arbor Grill': 2.49, 'Pollo Loco': 2.99, 'Juice It Up!': 1.99},
         stockStatus: {
-          'Green Market': 'In Stock',
-          'Fresh Foods': 'In Stock',
-          'Farmer\'s Collective': 'In Stock'
+          'Arbor Grill': 'In Stock',
+          'Pollo Loco': 'In Stock',
+          'Juice It Up!': 'In Stock'
         },
       ),
     ];
@@ -175,14 +171,14 @@ class _SearchPageState extends State<SearchPage> {
                             ),
                             const SizedBox(width: 8),
                             FilterChip(
-                              label: const Text('Green Market'),
+                              label: const Text('Arbor Grill'),
                               onSelected: (bool selected) {
                                 // TODO: Implement filter by market
                               },
                             ),
                             const SizedBox(width: 8),
                             FilterChip(
-                              label: const Text('Fresh Foods'),
+                              label: const Text('Pollo Loco'),
                               onSelected: (bool selected) {
                                 // TODO: Implement filter by market
                               },
