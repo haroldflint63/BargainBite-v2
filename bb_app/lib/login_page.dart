@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dashboard_page.dart'; // Import the DashboardPage
 
 class User {
   String userID;
@@ -54,7 +55,16 @@ class LoginPage extends StatelessWidget {
                   errorMessage = 'Password is incorrect.';
                 } else {
                   errorMessage = 'Login successful!';
-                  // Navigate to the next page or perform the next action
+                  // Navigate to the DashboardPage upon successful login
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => DashboardPage(
+                        userID: user.userID,
+                        name: user.name,
+                      ),
+                    ),
+                  );
                 }
 
                 // Show the error message
