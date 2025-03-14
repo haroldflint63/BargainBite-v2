@@ -22,7 +22,34 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color.fromARGB(0, 255, 86, 34)),
+            seedColor: const Color(0xFF2E8B57), // Sea Green
+            primary: const Color(0xFF2E8B57),
+            secondary: const Color(0xFF4CB0AF), // Teal
+            tertiary: const Color(0xFF3A6EA5), // Steel Blue
+            surface: Colors.white,
+          ),
+          fontFamily: 'Roboto',
+          appBarTheme: const AppBarTheme(
+            elevation: 2,
+            backgroundColor: Colors.white,
+            iconTheme: IconThemeData(color: Color(0xFF2E8B57)),
+          ),
+          elevatedButtonTheme: ElevatedButtonThemeData(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2E8B57),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+          cardTheme: CardTheme(
+            color: Colors.white,
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
         ),
         home: MyHomePage(),
       ),
@@ -34,79 +61,359 @@ class MyAppState extends ChangeNotifier {
   var current = WordPair.random();
 }
 
-class MyHomePage extends StatelessWidget {
+class MyHomePage extends StatefulWidget {
+  @override
+  State<MyHomePage> createState() => _MyHomePageState();
+}
+
+class _MyHomePageState extends State<MyHomePage> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _pages = [
+    HomeContent(),
+    SearchPage(),
+    MapPage(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    var appState = context.watch<MyAppState>();
-
     return Scaffold(
       backgroundColor: Colors.lightBlue[100],
-      body: Stack(
+      appBar: AppBar(
+        title: const Text(
+          'BargainBites',
+          style: TextStyle(
+            color: Color(0xFF2E8B57),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => LoginPage()),
+                );
+              },
+              child: const Text('Sign In'),
+            ),
+          ),
+        ],
+      ),
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.white,
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.search),
+            label: 'Search',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.map),
+            label: 'Map',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: const Color(0xFF2E8B57),
+        unselectedItemColor: Colors.grey,
+        onTap: _onItemTapped,
+      ),
+    );
+  }
+}
+
+class HomeContent extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            children: [
-              AppBar(
-                backgroundColor: Colors.white,
-                leading: Padding(
-                  padding: const EdgeInsets.only(
-                      left: 18.0), // Adjust padding for Home icon
-                  child: IconButton(
-                    icon: Icon(Icons.home),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                LoginPage()), // Navigate to Login Page
-                      );
-                    },
-                  ),
-                ),
-                actions: [
-                  Padding(
-                    padding: const EdgeInsets.only(
-                        right: 18.0), // Adjust padding for Search icon
-                    child: IconButton(
-                      icon: Icon(Icons.search),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) =>
-                                  SearchPage()), // Navigate to Search Page
-                        );
-                      },
+          // Welcome Card
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Welcome to BargainBites!',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2E8B57),
                     ),
                   ),
-                ],
-              ),
-            ],
-          ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: AppBar(
-              backgroundColor: Colors.white,
-              flexibleSpace: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    icon: Icon(Icons.map), // Map icon
+                  const SizedBox(height: 8),
+                  Text(
+                    'Find the best food deals around you and save on your grocery bills.',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                MapPage()), // Navigate to Map Page
+                        MaterialPageRoute(builder: (context) => SearchPage()),
                       );
                     },
+                    icon: const Icon(Icons.search, color: Colors.white),
+                    label: const Text('Find Deals'),
                   ),
                 ],
               ),
             ),
           ),
+
+          const SizedBox(height: 24),
+
+          // Savings Spotlight
+          const Text(
+            'Savings Spotlight',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF3A6EA5), // Steel Blue
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            color: const Color(0xFFE0F2F1), // Very Light Teal
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF4CB0AF), // Teal
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.savings,
+                      color: Colors.white,
+                      size: 36,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Weekly Savings Alert',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF2E8B57),
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Up to 30% off fresh produce at local markets this week!',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF4D4D4D),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Popular Categories
+          const Text(
+            'Popular Categories',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF3A6EA5), // Steel Blue
+            ),
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _buildCategoryCard(
+                    'Fruits', Icons.apple, const Color(0xFF2E8B57)),
+                _buildCategoryCard(
+                    'Vegetables', Icons.eco, const Color(0xFF4CB0AF)),
+                _buildCategoryCard(
+                    'Meat', Icons.set_meal, const Color(0xFF3A6EA5)),
+                _buildCategoryCard('Dairy', Icons.egg, const Color(0xFF2E8B57)),
+                _buildCategoryCard(
+                    'Bakery', Icons.breakfast_dining, const Color(0xFF4CB0AF)),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Featured Deals
+          const Text(
+            'Best Price Deals',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF3A6EA5), // Steel Blue
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildDealCard('The Arbor Market', 'Organic Apples', '20% off',
+              '₱180/kg', const Color(0xFF2E8B57)),
+          _buildDealCard('Fry Shack', 'French Fries', 'Buy 1 Get 1',
+              '₱95/dozen', const Color(0xFF4CB0AF)),
+          _buildDealCard('The Arbor Grill', 'Veggie Burger', '15% off',
+              '₱65/loaf', const Color(0xFF3A6EA5)),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryCard(String title, IconData icon, Color iconColor) {
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.only(right: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Container(
+        width: 100,
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 32,
+              color: iconColor,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDealCard(
+      String store, String item, String deal, String price, Color storeColor) {
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: storeColor.withAlpha(50),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Center(
+                child: Text(
+                  store.substring(0, 1),
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: storeColor,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        item,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEEF7EE), // Light Green
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: const Color(0xFF2E8B57).withAlpha(100),
+                          ),
+                        ),
+                        child: Text(
+                          deal,
+                          style: const TextStyle(
+                            color: Color(0xFF2E8B57),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        store,
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                      Text(
+                        price,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2E8B57),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
