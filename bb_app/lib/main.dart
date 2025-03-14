@@ -27,7 +27,6 @@ class MyApp extends StatelessWidget {
             secondary: const Color(0xFF4CB0AF), // Teal
             tertiary: const Color(0xFF3A6EA5), // Steel Blue
             surface: Colors.white,
-            background: const Color(0xFFF5F9F9), // Very Light Cyan
           ),
           fontFamily: 'Roboto',
           appBarTheme: const AppBarTheme(
@@ -175,7 +174,7 @@ class HomeContent extends StatelessWidget {
                         MaterialPageRoute(builder: (context) => SearchPage()),
                       );
                     },
-                    icon: const Icon(Icons.search),
+                    icon: const Icon(Icons.search, color: Colors.white),
                     label: const Text('Find Deals'),
                   ),
                 ],
