@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'search_page.dart'; // Import the SearchPage
 import 'login_page.dart'; // Import the LoginPage
 import 'map_page.dart'; // Import the MapPage
+import 'dashboard_page.dart'; // Import the DashboardPage
 
 void main() {
   runApp(MyApp());
@@ -51,7 +52,12 @@ class MyApp extends StatelessWidget {
             ),
           ),
         ),
-        home: MyHomePage(),
+        initialRoute: '/',
+        routes: {
+          '/': (context) => MyHomePage(),
+          '/dashboard': (context) => DashboardPage(
+              userID: '', name: ''), // Define the route for DashboardPage
+        },
       ),
     );
   }
@@ -59,6 +65,17 @@ class MyApp extends StatelessWidget {
 
 class MyAppState extends ChangeNotifier {
   var current = WordPair.random();
+  bool isSignedIn = false; // Track if the user is signed in
+
+  void signIn() {
+    isSignedIn = true; // Set the sign-in status to true
+    notifyListeners(); // Notify listeners of the change
+  }
+
+  void signOut() {
+    isSignedIn = false; // Set the sign-in status to false
+    notifyListeners(); // Notify listeners of the change
+  }
 }
 
 class MyHomePage extends StatefulWidget {
@@ -99,10 +116,18 @@ class _MyHomePageState extends State<MyHomePage> {
             padding: const EdgeInsets.only(right: 16.0),
             child: ElevatedButton(
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => LoginPage()),
-                );
+                if (Provider.of<MyAppState>(context, listen: false)
+                    .isSignedIn) {
+                  Navigator.pushReplacementNamed(
+                      context, '/dashboard'); // Navigate to dashboard
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) =>
+                            LoginPage()), // Navigate to login page
+                  );
+                }
               },
               child: const Text('Sign In'),
             ),

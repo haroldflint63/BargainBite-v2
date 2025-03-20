@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dashboard_page.dart'; // Import the DashboardPage
+import 'package:provider/provider.dart'; // Import Provider
+import 'main.dart'; // Import MyAppState
 
 class User {
   String userID;
@@ -55,8 +57,11 @@ class LoginPage extends StatelessWidget {
                   errorMessage = 'Password is incorrect.';
                 } else {
                   errorMessage = 'Login successful!';
+                  // Call signIn method to update the sign-in status
+                  Provider.of<MyAppState>(context, listen: false)
+                      .signIn(); // Update sign-in status
                   // Navigate to the DashboardPage upon successful login
-                  Navigator.push(
+                  Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
                       builder: (context) => DashboardPage(

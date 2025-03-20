@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart'; // Import Provider
+import 'main.dart'; // Import MyAppState
 
 class DashboardPage extends StatelessWidget {
   final String userID;
@@ -12,23 +14,31 @@ class DashboardPage extends StatelessWidget {
       appBar: AppBar(
         title: Text('Dashboard'),
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Welcome, $name!'),
-            Text('User ID: $userID'),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                // Logic to log out and navigate back to the MyHomePage
-                Navigator.popUntil(context, (route) => route.isFirst);
+      body: WillPopScope(
+        onWillPop: () async {
+          Navigator.pushReplacementNamed(
+              context, '/'); // Redirect to the homepage
+          return false; // Prevent default back navigation
+        },
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('Welcome, $name!'),
+              Text('User ID: $userID'),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {
+                  Provider.of<MyAppState>(context, listen: false)
+                      .signOut(); // Sign out the user and set isSignedIn to false
 
-                Navigator.pop(context);
-              },
-              child: Text('Logout'),
-            ),
-          ],
+                  Navigator.pushReplacementNamed(
+                      context, '/'); // Redirect to the homepage
+                },
+                child: Text('Logout'),
+              ),
+            ],
+          ),
         ),
       ),
     );
