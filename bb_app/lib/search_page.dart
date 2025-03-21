@@ -223,7 +223,7 @@ class _SearchPageState extends State<SearchPage> {
 class FoodItemCard extends StatelessWidget {
   final FoodItem foodItem;
 
-  const FoodItemCard({Key? key, required this.foodItem}) : super(key: key);
+  const FoodItemCard({super.key, required this.foodItem});
 
   @override
   Widget build(BuildContext context) {
