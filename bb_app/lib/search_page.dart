@@ -93,25 +93,9 @@ class _SearchPageState extends State<SearchPage> {
             children: [
               AppBar(
                 backgroundColor: Colors.white,
-                title: Text('Search Page'),
-                leading: IconButton(
-                  icon: Icon(Icons.arrow_back),
-                  onPressed: () {
-                    Navigator.pop(context); // Navigate back to Home Page
-                  },
-                ),
+                title: Text('What Would you like to eat?'),
                 actions: [
-                  IconButton(
-                    icon: Icon(Icons.map), // Map icon
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                MapPage()), // Navigate to Map Page
-                      );
-                    },
-                  ),
+                  // Removed the map icon
                 ],
               ),
               Expanded(

@@ -8,33 +8,9 @@ class MapPage extends StatelessWidget {
       backgroundColor: Colors.lightBlue[100],
       appBar: AppBar(
         backgroundColor: Colors.white,
-        title: Text('Map Page'),
-        leading: Padding(
-          padding:
-              const EdgeInsets.only(left: 16.0), // Add padding for back button
-          child: IconButton(
-            icon: Icon(Icons.arrow_back),
-            onPressed: () {
-              Navigator.pop(context); // Navigate back to Home Page
-            },
-          ),
-        ),
+        title: Text('CSUN Campus'),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(
-                right: 16.0), // Add padding for search icon
-            child: IconButton(
-              icon: Icon(Icons.search), // Search icon
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) =>
-                          SearchPage()), // Navigate to Search Page
-                );
-              },
-            ),
-          ),
+          // Removed the search icon
         ],
       ),
       body: Center(

@@ -13,32 +13,35 @@ class DashboardPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('Dashboard'),
+        leading: IconButton(
+          icon: Icon(Icons.home), // Homepage icon
+          onPressed: () {
+            Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(builder: (context) => MyHomePage()),
+                (route) =>
+                    false); // Navigate to homepage and remove all previous routes
+          },
+        ),
       ),
-      body: WillPopScope(
-        onWillPop: () async {
-          Navigator.pushReplacementNamed(
-              context, '/'); // Redirect to the homepage
-          return false; // Prevent default back navigation
-        },
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Welcome, $name!'),
-              Text('User ID: $userID'),
-              SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () {
-                  Provider.of<MyAppState>(context, listen: false)
-                      .signOut(); // Sign out the user and set isSignedIn to false
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('Welcome, $name!'),
+            Text('User ID: $userID'),
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                Provider.of<MyAppState>(context, listen: false)
+                    .signOut(); // Sign out the user and set isSignedIn to false
 
-                  Navigator.pushReplacementNamed(
-                      context, '/'); // Redirect to the homepage
-                },
-                child: Text('Logout'),
-              ),
-            ],
-          ),
+                Navigator.pushReplacementNamed(
+                    context, '/'); // Redirect to the homepage
+              },
+              child: Text('Logout'),
+            ),
+          ],
         ),
       ),
     );

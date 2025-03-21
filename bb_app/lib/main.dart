@@ -129,7 +129,11 @@ class _MyHomePageState extends State<MyHomePage> {
                   );
                 }
               },
-              child: const Text('Sign In'),
+              child: Text(
+                Provider.of<MyAppState>(context).isSignedIn
+                    ? 'MyDash'
+                    : 'Sign In',
+              ),
             ),
           ),
         ],
