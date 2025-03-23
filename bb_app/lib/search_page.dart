@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'map_page.dart'; // Import the MapPage
+// Import the MapPage
 
 class SearchPage extends StatefulWidget {
   @override
