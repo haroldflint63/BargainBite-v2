@@ -15,7 +15,7 @@ class _MapPageState extends State<MapPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.blue,
+        backgroundColor: Colors.lightBlue[100],
         title: const Text('CSUN Campus (eventually)'),
       ),
       body: GoogleMap(
