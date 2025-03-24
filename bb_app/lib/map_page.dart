@@ -16,7 +16,7 @@ class _MapPageState extends State<MapPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.blue,
-        title: const Text('Map (2nd Page)'),
+        title: const Text('CSUN Campus (eventually)'),
       ),
       body: GoogleMap(
         initialCameraPosition: CameraPosition(
