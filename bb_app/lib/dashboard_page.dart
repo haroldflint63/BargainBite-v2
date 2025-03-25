@@ -94,7 +94,7 @@ class _DashboardPageState extends State<DashboardPage> {
                             'Ranking: Copper Tier',
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.orange,
+                              color: Colors.grey[600],
                               fontWeight: FontWeight.bold,
                             ),
                           ),
