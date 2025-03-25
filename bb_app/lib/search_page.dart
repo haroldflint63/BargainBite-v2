@@ -352,15 +352,12 @@ class FoodItemCard extends StatelessWidget {
       case 'In Stock':
         color = Colors.green;
         icon = Icons.check_circle;
-        break;
       case 'Low Stock':
         color = Colors.orange;
         icon = Icons.warning;
-        break;
       case 'Out of Stock':
         color = Colors.red;
         icon = Icons.cancel;
-        break;
       default:
         color = Colors.grey;
         icon = Icons.help;

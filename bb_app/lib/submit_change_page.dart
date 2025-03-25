@@ -10,11 +10,11 @@ class SubmitChangePage extends StatefulWidget {
   final List<String> locations; // Add locations parameter
 
   const SubmitChangePage({
-    Key? key,
+    super.key,
     required this.foodItemName,
     required this.currentPrice,
     required this.locations, // Include locations in constructor
-  }) : super(key: key);
+  });
 
   @override
   _SubmitChangePageState createState() => _SubmitChangePageState();
@@ -67,10 +67,6 @@ class _SubmitChangePageState extends State<SubmitChangePage> {
     print('New Price: $newPrice');
     print('Location: $location');
     print('Comment: $comment');
-
-    // Save to a text file
-    final file = File('submissions.txt');
-    file.writeAsStringSync(submissionText, mode: FileMode.append);
   }
 
   @override
