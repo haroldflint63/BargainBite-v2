@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 // Import the SearchPage
 
 class MapPage extends StatelessWidget {

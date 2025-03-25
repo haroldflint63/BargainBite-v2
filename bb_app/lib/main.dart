@@ -182,8 +182,7 @@ class _MyHomePageState extends State<MyHomePage> {
 class HomeContent extends StatelessWidget {
   final VoidCallback onFindDealsPressed;
 
-  const HomeContent({Key? key, required this.onFindDealsPressed})
-      : super(key: key);
+  const HomeContent({super.key, required this.onFindDealsPressed});
 
   @override
   Widget build(BuildContext context) {

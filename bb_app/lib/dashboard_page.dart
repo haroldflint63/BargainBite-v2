@@ -3,7 +3,7 @@ import 'package:provider/provider.dart'; // Import Provider
 import 'main.dart'; // Import MyAppState
 
 class DashboardPage extends StatelessWidget {
-  DashboardPage({Key? key}) : super(key: key);
+  DashboardPage({super.key});
 
   @override
   Widget build(BuildContext context) {
