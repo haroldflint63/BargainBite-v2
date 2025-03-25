@@ -48,13 +48,10 @@ class LoginPage extends StatelessWidget {
                 String enteredUserID = userIDController.text;
                 String enteredPassword = passwordController.text;
 
-                if (enteredUserID != user.userID &&
+                if (enteredUserID != user.userID ||
                     enteredPassword != user.password) {
-                  errorMessage = 'Both User ID and Password are incorrect.';
-                } else if (enteredUserID != user.userID) {
-                  errorMessage = 'User ID is incorrect.';
-                } else if (enteredPassword != user.password) {
-                  errorMessage = 'Password is incorrect.';
+                  errorMessage =
+                      'The UserID or Password is incorrect. Please try again';
                 } else {
                   errorMessage = 'Login successful!';
                   // Call signIn method to update the sign-in status
