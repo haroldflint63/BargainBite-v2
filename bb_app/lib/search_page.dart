@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-// Import the MapPage
+import 'submit_change_page.dart'; // Import the SubmitChangePage
 
 class SearchPage extends StatefulWidget {
   @override
@@ -310,7 +310,32 @@ class FoodItemCard extends StatelessWidget {
                   // TODO: Implement view details functionality
                   // This will navigate to a detailed page for this food item
                 },
-                child: const Text('View Details'),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('View Details'),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => SubmitChangePage(
+                              foodItemName: foodItem.name,
+                              currentPrice: _getLowestPrice(foodItem.prices),
+                              locations: foodItem
+                                  .markets, // Pass the markets as locations
+                            ),
+                          ),
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors
+                            .lightBlue, // Set the button color to light blue
+                      ),
+                      child: const Text('Submit Change'),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -327,12 +352,15 @@ class FoodItemCard extends StatelessWidget {
       case 'In Stock':
         color = Colors.green;
         icon = Icons.check_circle;
+        break;
       case 'Low Stock':
         color = Colors.orange;
         icon = Icons.warning;
+        break;
       case 'Out of Stock':
         color = Colors.red;
         icon = Icons.cancel;
+        break;
       default:
         color = Colors.grey;
         icon = Icons.help;
