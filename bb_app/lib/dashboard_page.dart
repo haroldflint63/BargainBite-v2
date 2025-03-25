@@ -3,13 +3,15 @@ import 'package:provider/provider.dart'; // Import Provider
 import 'main.dart'; // Import MyAppState
 
 class DashboardPage extends StatelessWidget {
-  final String userID;
-  final String name;
-
-  DashboardPage({required this.userID, required this.name});
+  DashboardPage({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final userID = Provider.of<MyAppState>(context)
+        .userID; // Retrieve userID from MyAppState
+    final name =
+        Provider.of<MyAppState>(context).name; // Retrieve name from MyAppState
+
     return Scaffold(
       appBar: AppBar(
         title: Text('Dashboard'),
@@ -28,8 +30,8 @@ class DashboardPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Welcome, $name!'),
-            Text('User ID: $userID'),
+            Text('Welcome, $name!'), // Display the user's name
+            Text('User ID: $userID'), // Display the user's ID
             SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {

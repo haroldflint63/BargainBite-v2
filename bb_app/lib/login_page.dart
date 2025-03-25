@@ -58,16 +58,17 @@ class LoginPage extends StatelessWidget {
                 } else {
                   errorMessage = 'Login successful!';
                   // Call signIn method to update the sign-in status
-                  Provider.of<MyAppState>(context, listen: false)
-                      .signIn(); // Update sign-in status
+                  Provider.of<MyAppState>(context, listen: false).signIn(
+                      user.userID,
+                      user.name); // Update sign-in status with user info
                   // Navigate to the DashboardPage upon successful login
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
                       builder: (context) => DashboardPage(
-                        userID: user.userID,
-                        name: user.name,
-                      ),
+                          // No longer passing userID and name as parameters
+
+                          ),
                     ),
                   );
                 }

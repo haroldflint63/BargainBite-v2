@@ -55,8 +55,8 @@ class MyApp extends StatelessWidget {
         initialRoute: '/',
         routes: {
           '/': (context) => MyHomePage(),
-          '/dashboard': (context) => DashboardPage(
-              userID: '', name: ''), // Define the route for DashboardPage
+          '/dashboard': (context) =>
+              DashboardPage(), // Define the route for DashboardPage without parameters
         },
       ),
     );
@@ -65,9 +65,14 @@ class MyApp extends StatelessWidget {
 
 class MyAppState extends ChangeNotifier {
   var current = WordPair.random();
+  String userID = ''; // Store user ID
+  String name = ''; // Store user name
   bool isSignedIn = false; // Track if the user is signed in
 
-  void signIn() {
+  void signIn(String userID, String name) {
+    this.userID = userID; // Store userID
+    this.name = name; // Store name
+
     isSignedIn = true; // Set the sign-in status to true
     notifyListeners(); // Notify listeners of the change
   }
