@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'dashboard_page.dart'; // Import the DashboardPage
-import 'package:provider/provider.dart'; // Import Provider
-import 'main.dart'; // Import MyAppState
+import 'dashboard_page.dart';
+import 'package:provider/provider.dart';
+import 'main.dart';
 
 class User {
   String userID;
@@ -16,7 +16,6 @@ class User {
       required this.rank});
 }
 
-// Initialize a user instance
 final User user = User(
   userID: "Jay12",
   name: "James Nill",
@@ -24,79 +23,187 @@ final User user = User(
   rank: "Admin",
 );
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
+  @override
+  _LoginPageState createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
   final TextEditingController userIDController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+
+  bool _obscureText = true;
   String errorMessage = '';
+
+  void _togglePasswordVisibility() {
+    setState(() {
+      _obscureText = !_obscureText;
+    });
+  }
+
+  void _handleLogin(BuildContext context) {
+    String enteredUserID = userIDController.text;
+    String enteredPassword = passwordController.text;
+
+    if (enteredUserID != user.userID || enteredPassword != user.password) {
+      _showErrorDialog('Invalid UserID or Password');
+    } else {
+      Provider.of<MyAppState>(context, listen: false)
+          .signIn(user.userID, user.name);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => DashboardPage()),
+      );
+    }
+  }
+
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          'Login Error',
+          style: TextStyle(
+            color: Colors.red,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('OK'),
+          ),
+        ],
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Login Page'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: userIDController,
-              decoration: InputDecoration(labelText: 'User ID'),
-            ),
-            TextField(
-              controller: passwordController,
-              decoration: InputDecoration(labelText: 'Password'),
-              obscureText: true,
-            ),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                String enteredUserID = userIDController.text;
-                String enteredPassword = passwordController.text;
+      backgroundColor: const Color(0xFFF5F5F5),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Logo or App Name
+                Text(
+                  'Bargain Bites',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF2C3E50),
+                  ),
+                ),
+                SizedBox(height: 40),
 
-                if (enteredUserID != user.userID ||
-                    enteredPassword != user.password) {
-                  errorMessage =
-                      'The UserID or Password is incorrect. Please try again';
-                } else {
-                  errorMessage = 'Login successful!';
-                  // Call signIn method to update the sign-in status
-                  Provider.of<MyAppState>(context, listen: false).signIn(
-                      user.userID,
-                      user.name); // Update sign-in status with user info
-                  // Navigate to the DashboardPage upon successful login
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => DashboardPage(
-                          // No longer passing userID and name as parameters
-
+                // Login Card
+                Card(
+                  elevation: 8,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Login',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF2C3E50),
                           ),
-                    ),
-                  );
-                }
+                        ),
+                        SizedBox(height: 20),
 
-                // Show the error message
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return AlertDialog(
-                      content: Text(errorMessage),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: Text('OK'),
+                        // UserID TextField
+                        TextField(
+                          controller: userIDController,
+                          decoration: InputDecoration(
+                            labelText: 'User ID',
+                            prefixIcon: Icon(Icons.person),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 16),
+
+                        // Password TextField
+                        TextField(
+                          controller: passwordController,
+                          obscureText: _obscureText,
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: Icon(Icons.lock),
+                            suffixIcon: IconButton(
+                              icon: Icon(_obscureText
+                                  ? Icons.visibility
+                                  : Icons.visibility_off),
+                              onPressed: _togglePasswordVisibility,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 24),
+
+                        // Login Button
+                        ElevatedButton(
+                          onPressed: () => _handleLogin(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF3498DB),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 50, vertical: 15),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: Text(
+                            'Login',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ],
-                    );
-                  },
-                );
-              },
-              child: Text('Login'),
+                    ),
+                  ),
+                ),
+
+                // Forgot Password and Sign Up
+                SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        // Implement forgot password functionality
+                      },
+                      child: Text(
+                        'Forgot Password?',
+                        style: TextStyle(
+                          color: const Color(0xFF3498DB),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
