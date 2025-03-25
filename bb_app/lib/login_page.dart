@@ -7,8 +7,13 @@ class User {
   String userID;
   String name;
   String password;
+  String rank;
 
-  User({required this.userID, required this.name, required this.password});
+  User(
+      {required this.userID,
+      required this.name,
+      required this.password,
+      required this.rank});
 }
 
 // Initialize a user instance
@@ -16,6 +21,7 @@ final User user = User(
   userID: "Jay12",
   name: "James Nill",
   password: "cheeseTacos14!",
+  rank: "Admin",
 );
 
 class LoginPage extends StatelessWidget {

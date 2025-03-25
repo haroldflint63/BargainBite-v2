@@ -32,6 +32,8 @@ class DashboardPage extends StatelessWidget {
           children: [
             Text('Welcome, $name!'), // Display the user's name
             Text('User ID: $userID'), // Display the user's ID
+            Text('Ranking: Copper'), // Display the user's ranking
+
             SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {
