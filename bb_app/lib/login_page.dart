@@ -23,6 +23,13 @@ final User user = User(
   rank: "Admin",
 );
 
+final User adminUser = User(
+  userID: "Admin01",
+  name: "Admin User",
+  password: "adminPassword123!",
+  rank: "Admin",
+);
+
 class LoginPage extends StatefulWidget {
   @override
   _LoginPageState createState() => _LoginPageState();
@@ -45,11 +52,16 @@ class _LoginPageState extends State<LoginPage> {
     String enteredUserID = userIDController.text;
     String enteredPassword = passwordController.text;
 
-    if (enteredUserID != user.userID || enteredPassword != user.password) {
+    if ((enteredUserID != user.userID && enteredUserID != adminUser.userID) ||
+        (enteredPassword != user.password &&
+            enteredPassword != adminUser.password)) {
       _showErrorDialog('Invalid UserID or Password');
     } else {
+      User loggedInUser =
+          (enteredUserID == adminUser.userID) ? adminUser : user;
       Provider.of<MyAppState>(context, listen: false)
-          .signIn(user.userID, user.name);
+          .signIn(loggedInUser.userID, loggedInUser.name);
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => DashboardPage()),
