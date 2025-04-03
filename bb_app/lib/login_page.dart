@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dashboard_page.dart';
+import 'admin_dashboard_page.dart';
 import 'package:provider/provider.dart';
 import 'main.dart';
 
@@ -20,7 +21,7 @@ final User user = User(
   userID: "Jay12",
   name: "James Nill",
   password: "cheeseTacos14!",
-  rank: "Admin",
+  rank: "User",
 );
 
 final User adminUser = User(
@@ -62,10 +63,17 @@ class _LoginPageState extends State<LoginPage> {
       Provider.of<MyAppState>(context, listen: false)
           .signIn(loggedInUser.userID, loggedInUser.name);
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => DashboardPage()),
-      );
+      if (loggedInUser.rank == "Admin") {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => AdminDashboardPage()),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => DashboardPage()),
+        );
+      }
     }
   }
 
