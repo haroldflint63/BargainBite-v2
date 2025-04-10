@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'main.dart';
 
 class AdminDashboardPage extends StatefulWidget {
-  const AdminDashboardPage({Key? key}) : super(key: key);
+  const AdminDashboardPage({super.key});
 
   @override
   _AdminDashboardPageState createState() => _AdminDashboardPageState();
