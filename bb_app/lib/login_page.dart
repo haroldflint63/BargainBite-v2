@@ -3,6 +3,7 @@ import 'dashboard_page.dart';
 import 'admin_dashboard_page.dart';
 import 'package:provider/provider.dart';
 import 'main.dart';
+import 'signup_page.dart';
 
 class User {
   String userID;
@@ -212,23 +213,25 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
 
-                // Forgot Password and Sign Up
+                // Sign Up option
                 SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        // Implement forgot password functionality
-                      },
-                      child: Text(
-                        'Forgot Password?',
-                        style: TextStyle(
-                          color: const Color(0xFF3498DB),
-                        ),
+                Center(
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => SignUpPage()),
+                      );
+                    },
+                    child: Text(
+                      'Sign Up',
+                      style: TextStyle(
+                        color: const Color(0xFF3498DB),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
