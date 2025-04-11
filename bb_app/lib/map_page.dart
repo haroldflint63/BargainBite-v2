@@ -11,19 +11,40 @@ class MapPage extends StatefulWidget {
 }
 
 class _MapPageState extends State<MapPage> {
+  late GoogleMapController _googleMapController;
+
+  @override
+  void dispose() {
+    _googleMapController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.lightBlue[100],
-        title: const Text('CSUN Campus (eventually)'),
+        title: const Text('CSUN Campus'),
       ),
       body: GoogleMap(
         initialCameraPosition: CameraPosition(
-          target: LatLng(37, -122), //san francisco apparently
-          zoom: 12,
+          target: LatLng(34.2383, -118.53), //san francisco apparently
+          zoom: 16,
         ),
+        onMapCreated: (controller) => _googleMapController = controller,
       ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Theme.of(context).primaryColor,
+        foregroundColor: Colors.black,
+        onPressed: () => _googleMapController.animateCamera(
+          CameraUpdate.newCameraPosition(CameraPosition(
+            target: LatLng(34.2383, -118.53), //san francisco apparently
+            zoom: 16,
+          ))
+        ),
+        child: const Icon(Icons.center_focus_strong),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.miniEndTop,
     );
   }
 }
