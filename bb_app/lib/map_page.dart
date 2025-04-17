@@ -13,6 +13,48 @@ class MapPage extends StatefulWidget {
 class _MapPageState extends State<MapPage> {
   late GoogleMapController _googleMapController;
 
+  Set<Marker> _markers = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _markers.add(
+      Marker(
+        markerId: MarkerId('marker1'),
+        position: LatLng(34.2374, -118.5279),
+        infoWindow: InfoWindow(title: 'CSUN Bookstore')
+      )
+    );
+    _markers.add(
+      Marker(
+        markerId: MarkerId('marker2'),
+        position: LatLng(34.23907, -118.53124),
+        infoWindow: InfoWindow(title: 'Sierra Center')
+      )
+    );
+    _markers.add(
+      Marker(
+        markerId: MarkerId('marker3'),
+        position: LatLng(34.241235, -118.529778),
+        infoWindow: InfoWindow(title: 'Arbor Court')
+      )
+    );
+    _markers.add(
+      Marker(
+        markerId: MarkerId('marker4'),
+        position: LatLng(34.23957, -118.52704),
+        infoWindow: InfoWindow(title: 'Southwest Addition')
+      )
+    );
+    _markers.add(
+      Marker(
+        markerId: MarkerId('marker5'),
+        position: LatLng(34.24021, -118.52930),
+        infoWindow: InfoWindow(title: 'University Library')
+      )
+    );
+  }
+
   @override
   void dispose() {
     _googleMapController.dispose();
@@ -31,6 +73,7 @@ class _MapPageState extends State<MapPage> {
           target: LatLng(34.2383, -118.53), //san francisco apparently
           zoom: 16,
         ),
+        markers: _markers,
         onMapCreated: (controller) => _googleMapController = controller,
       ),
       floatingActionButton: FloatingActionButton(
