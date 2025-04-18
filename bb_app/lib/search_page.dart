@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'map_page.dart'; // Import the MapPage
+import 'submit_change_page.dart'; // Import the SubmitChangePage
 
 class SearchPage extends StatefulWidget {
   @override
@@ -9,6 +9,8 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  bool _showNutritionalInfo =
+      false; // State variable to track nutritional info visibility
 
   // TODO: Replace with actual API/database call
   // This will be replaced with a call to fetch data from the backend
@@ -21,6 +23,12 @@ class _SearchPageState extends State<SearchPage> {
         markets: ['Arbor Grill', 'Pollo Loco'],
         prices: {'Arbor Grill': 2.99, 'Pollo Loco': 3.49},
         stockStatus: {'Arbor Grill': 'In Stock', 'Pollo Loco': 'Low Stock'},
+        nutritionalValues: {
+          'Calories': '365',
+          'Protein': '3g',
+          'Fat': '17g',
+          'Carbohydrates': '63g',
+        },
       ),
       FoodItem(
         name: 'Fresh Bread',
@@ -36,6 +44,12 @@ class _SearchPageState extends State<SearchPage> {
           'Arbor Grill': 'In Stock',
           'Sierra Marketplace': 'Out of Stock'
         },
+        nutritionalValues: {
+          'Calories': '80',
+          'Protein': '3g',
+          'Fat': '1g',
+          'Carbohydrates': '15g',
+        },
       ),
       FoodItem(
         name: 'Organic Milk',
@@ -46,6 +60,12 @@ class _SearchPageState extends State<SearchPage> {
           'Pollo Loco': 'In Stock',
           'Sierra Marketplace': 'In Stock'
         },
+        nutritionalValues: {
+          'Calories': '150',
+          'Protein': '8g',
+          'Fat': '8g',
+          'Carbohydrates': '12g',
+        },
       ),
       FoodItem(
         name: 'Pizza',
@@ -53,6 +73,12 @@ class _SearchPageState extends State<SearchPage> {
         markets: ['Arbor Grill', 'Juice It Up!'],
         prices: {'Arbor Grill': 7.99, 'Juice It Up!': 6.99},
         stockStatus: {'Arbor Grill': 'In Stock', 'Juice It Up!': 'Low Stock'},
+        nutritionalValues: {
+          'Calories': '285',
+          'Protein': '12g',
+          'Fat': '10g',
+          'Carbohydrates': '36g',
+        },
       ),
       FoodItem(
         name: 'Fresh Tomatoes',
@@ -63,6 +89,12 @@ class _SearchPageState extends State<SearchPage> {
           'Arbor Grill': 'In Stock',
           'Pollo Loco': 'In Stock',
           'Juice It Up!': 'In Stock'
+        },
+        nutritionalValues: {
+          'Calories': '22',
+          'Protein': '1g',
+          'Fat': '0g',
+          'Carbohydrates': '5g',
         },
       ),
     ];
@@ -183,7 +215,15 @@ class _SearchPageState extends State<SearchPage> {
                               itemCount: filteredItems.length,
                               itemBuilder: (context, index) {
                                 return FoodItemCard(
-                                    foodItem: filteredItems[index]);
+                                  foodItem: filteredItems[index],
+                                  showNutritionalInfo: _showNutritionalInfo,
+                                  onToggleNutritionalInfo: () {
+                                    setState(() {
+                                      _showNutritionalInfo =
+                                          !_showNutritionalInfo;
+                                    });
+                                  },
+                                );
                               },
                             ),
                     ),
@@ -206,8 +246,15 @@ class _SearchPageState extends State<SearchPage> {
 
 class FoodItemCard extends StatelessWidget {
   final FoodItem foodItem;
+  final bool showNutritionalInfo;
+  final VoidCallback onToggleNutritionalInfo;
 
-  const FoodItemCard({super.key, required this.foodItem});
+  const FoodItemCard({
+    super.key,
+    required this.foodItem,
+    required this.showNutritionalInfo,
+    required this.onToggleNutritionalInfo,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -306,13 +353,47 @@ class FoodItemCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: () {
-                  // TODO: Implement view details functionality
-                  // This will navigate to a detailed page for this food item
-                },
-                child: const Text('View Details'),
+                onPressed: onToggleNutritionalInfo,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('View Details'),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => SubmitChangePage(
+                              foodItemName: foodItem.name,
+                              currentPrice: _getLowestPrice(foodItem.prices),
+                              locations: foodItem
+                                  .markets, // Pass the markets as locations
+                            ),
+                          ),
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors
+                            .lightBlue, // Set the button color to light blue
+                      ),
+                      child: const Text('Submit Change'),
+                    ),
+                  ],
+                ),
               ),
             ),
+            if (showNutritionalInfo) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Nutritional Information:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text('Calories: ${foodItem.nutritionalValues['Calories']}'),
+              Text('Protein: ${foodItem.nutritionalValues['Protein']}'),
+              Text('Fat: ${foodItem.nutritionalValues['Fat']}'),
+              Text(
+                  'Carbohydrates: ${foodItem.nutritionalValues['Carbohydrates']}'),
+            ],
           ],
         ),
       ),
@@ -367,6 +448,8 @@ class FoodItem {
   final List<String> markets;
   final Map<String, double> prices; // Market name -> price
   final Map<String, String> stockStatus; // Market name -> stock status
+  final Map<String, String>
+      nutritionalValues; // New property for nutritional values
 
   FoodItem({
     required this.name,
@@ -374,6 +457,7 @@ class FoodItem {
     required this.markets,
     required this.prices,
     required this.stockStatus,
+    required this.nutritionalValues, // Initialize nutritional values
   });
 
   // TODO: Add methods to fetch data from the backend

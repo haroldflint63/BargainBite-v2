@@ -55,8 +55,8 @@ class MyApp extends StatelessWidget {
         initialRoute: '/',
         routes: {
           '/': (context) => MyHomePage(),
-          '/dashboard': (context) => DashboardPage(
-              userID: '', name: ''), // Define the route for DashboardPage
+          '/dashboard': (context) =>
+              DashboardPage(), // Define the route for DashboardPage without parameters
         },
       ),
     );
@@ -65,9 +65,14 @@ class MyApp extends StatelessWidget {
 
 class MyAppState extends ChangeNotifier {
   var current = WordPair.random();
+  String userID = ''; // Store user ID
+  String name = ''; // Store user name
   bool isSignedIn = false; // Track if the user is signed in
 
-  void signIn() {
+  void signIn(String userID, String name) {
+    this.userID = userID; // Store userID
+    this.name = name; // Store name
+
     isSignedIn = true; // Set the sign-in status to true
     notifyListeners(); // Notify listeners of the change
   }
@@ -86,11 +91,21 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = [
-    HomeContent(),
-    SearchPage(),
-    MapPage(),
-  ];
+  late List<Widget> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    _pages = [
+      HomeContent(onFindDealsPressed: () {
+        setState(() {
+          _selectedIndex = 1; // Set to the index of SearchPage
+        });
+      }),
+      SearchPage(),
+      MapPage(),
+    ];
+  }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -165,6 +180,10 @@ class _MyHomePageState extends State<MyHomePage> {
 }
 
 class HomeContent extends StatelessWidget {
+  final VoidCallback onFindDealsPressed;
+
+  const HomeContent({super.key, required this.onFindDealsPressed});
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -197,12 +216,7 @@ class HomeContent extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => SearchPage()),
-                      );
-                    },
+                    onPressed: onFindDealsPressed,
                     icon: const Icon(Icons.search, color: Colors.white),
                     label: const Text('Find Deals'),
                   ),

@@ -1,0 +1,2 @@
+C:/Users/nic12/BargainBite-6/bb_app/android/app/.cxx/Debug/e4y5x6m5/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/nic12/BargainBite-6/bb_app/android/app/.cxx/Debug/e4y5x6m5/arm64-v8a/CMakeFiles/rebuild_cache.dir
