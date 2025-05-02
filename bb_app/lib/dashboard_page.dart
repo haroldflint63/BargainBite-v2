@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'main.dart';
 import 'backend_service.dart';
+import 'search_page_dbtest.dart'; // Import FoodItem class
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -11,7 +12,7 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  List<String> items = [];
+  List<FoodItem> items = [];
   bool isLoading = false;
   String? error;
 
@@ -250,7 +251,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     return ListTile(
-                      title: Text(items[index]),
+                      title: Text(items[index].name),
                     );
                   },
                 ),
