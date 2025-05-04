@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'main.dart';
+import 'backend_service.dart';
+import 'search_page_dbtest.dart'; // Import FoodItem class
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -10,6 +12,38 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
+  List<FoodItem> items = [];
+  bool isLoading = false;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchItems();
+  }
+
+  Future<void> fetchItems() async {
+    setState(() {
+      isLoading = true;
+      error = null;
+    });
+    try {
+      final backendService = BackendService();
+      final fetchedItems = await backendService.fetchItems();
+      setState(() {
+        items = fetchedItems;
+      });
+    } catch (e) {
+      setState(() {
+        error = e.toString();
+      });
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final userID = Provider.of<MyAppState>(context).userID;
@@ -189,6 +223,38 @@ class _DashboardPageState extends State<DashboardPage> {
                   ],
                 ),
               ),
+
+              SizedBox(height: 20),
+
+              // Backend Items Section
+              Text(
+                'Backend Items',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF2C3E50),
+                ),
+              ),
+              SizedBox(height: 10),
+
+              if (isLoading)
+                Center(child: CircularProgressIndicator())
+              else if (error != null)
+                Text(
+                  'Error: \$error',
+                  style: TextStyle(color: Colors.red),
+                )
+              else
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    return ListTile(
+                      title: Text(items[index].name),
+                    );
+                  },
+                ),
             ],
           ),
         ),
