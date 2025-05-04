@@ -21,6 +21,7 @@ dependencies:
   provider: ^6.1.2
   #colby
   google_maps_flutter: ^2.0.6
+  postgres: ^2.5.4
 
 dev_dependencies:
   flutter_test:

@@ -1,16 +1,35 @@
+package com.bargainbits;
+
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.ResultSet;
 
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
-// Replace with your password and database name
-// This class is used to connect to the PostgreSQL database
-public class backend_database_connection {
-    private static final String URL = "jdbc:postgresql://localhost:5432/postgres";
-    private static final String USER = "postgres";
-    private static final String PASSWORD = "";
+@SpringBootApplication
+@EnableCaching
+@EnableScheduling
+public class BargainBitsApplication {
 
-    public static Connection connect() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASSWORD);
+    public static void main(String[] args) {
+        SpringApplication.run(BargainBitsApplication.class, args);
+
+        // Ensure your backend_database_connection class is imported properly:
+        try (Connection conn = backend_database_connection.connect()) {
+
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT version();");
+
+            while (rs.next()) {
+                System.out.println("PostgreSQL version: " + rs.getString(1));
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Connection failed: " + e.getMessage());
+        }
     }
 }

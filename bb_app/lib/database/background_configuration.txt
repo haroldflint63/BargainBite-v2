@@ -1,0 +1,94 @@
+As of 5/4/25 you should use the following instrustion if you wish to test connection to your server
+with the command: dart lib/database/database_tester.dart
+In the database_tester.dart you will see the following code:
+AppDatabase() {
+    connection = PostgreSQLConnection(
+      // for external device like mobile phone use domain.com or
+      // your computer machine IP address (i.e,192.168.0.1,etc)
+      // when using AVD add this IP 10.0.2.2
+      '192.168.1.125',
+      5432,
+      'local_BB',
+      username: 'postgres',
+      password: 'tiredspider',
+      timeoutInSeconds: 30,
+      queryTimeoutInSeconds: 30,
+      timeZone: 'UTC',
+      useSSL: false,
+      isUnixSocket: false,
+    );
+  }
+  For now fill in the IP with your host IP and personal server information.
+  You can get your host IP by using the following command in your terminal: ipconfig (for Windows)
+  or ifconfig (for Linux/Mac)
+
+  Based on errors expicanced there are a few reasons for the connection to fail:
+  1. The server is not running or your server information is incorrect
+  2. Your host machine firewall or anitvirus is blocking connections
+  3. Your postgres was not not launched with acceptance of incoming connections
+  NOTE: You must do the following corrections of terminal commands under 'Administrator' to ensure changes.
+
+  (1) The first reason you need to check your server information is correct and the server is running.
+  Use PgAdmin4 to verify your server information. Then move to checking the running.
+  On Windows, I can use the command: netstat -ano | findstr :5432 //replace port if you are not using 5432
+    A sucessful result show look similar to:
+    TCP 0.0.0.0:5432 0.0.0.0:0 LISTENING 7424
+    TCP [::]:5432 [::]:0 LISTENING 7424
+    The output shows that port 5432 is listening on all IPv4 and IPv6 addresses, and the process ID is 7424.
+    It will look slightly different for your machine as the ID will not be idetentical.
+    You can verify the process ID by using the tasklist command: tasklist /FI "PID eq 7424"
+    The sucessful result show look like this:
+            Image Name PID Session Name Session# Mem Usage
+        ========================= ======== ================ =========== ============
+        postgres.exe 7424 Services 0 2,900 K
+    On Linux/Mac (I think), you can use the command: netstat -tlnp | grep 5432 
+
+  (2) The Second reason you need to check your host machine firewall or antivirus is blocking connections.
+  I was adviced to make an allowed instance for Postgres in my firewall settings. 
+  I did the following based on my server's port:
+    Open the Windows Start menu and type "Windows Defender Firewall" and open it. 
+
+    In the left sidebar, click on "Advanced settings" to open the Windows Defender Firewall with Advanced Security.
+
+    In the left pane, click on "Inbound Rules".
+
+    In the right pane, click on "New Rule...".
+
+    In the New Inbound Rule Wizard:
+
+    Select "Port" and click Next.
+    Select "TCP" and specify "5432" in the "Specific local ports" field, then click Next.
+    Select "Allow the connection" and click Next.
+    Choose when the rule applies (Domain, Private, Public). Usually, select all three for testing, then click Next.
+    Give the rule a name like "PostgreSQL Port 5432" and click Finish.
+    Repeat the same steps for Outbound Rules if you desire.
+
+    Restart your PostgreSQL server to ensure the changes take effect.
+
+   (3) The third reason you need to check your postgres was not launched with acceptance of incoming connections.
+   This error comes specifically from runnning dart lib/database/database_tester.dart::
+   Connection test failed: PostgreSQLSeverity.fatal 28000: no pg_hba.conf entry for host "192.168.1.125", user "postgres", database "local_BB", no encryption
+   Database connection test failed.
+
+   This is a  is a PostgreSQL server configuration issue and requires modifying pg_hba.conf
+     before restarting and reloading the server.
+   1. Find the file pg_hba.conf in your PostgreSQL server's data directory.
+      In Windows it's the command: psql -U postgres -c "show hba_file;" 
+   2. Open the file in a text editor and add the following line at the end of the file:
+
+    host    local_BB    postgres    192.168.1.125/32    md5
+    Note: replace the local_BB, postgres, 192.168.1.125/32, with your database name,username, & IPv4
+
+    It should be placed in the following area like so: 
+        # IPv4 local connections:
+        host    all             all             127.0.0.1/32            scram-sha-256
+        host    local_BB        postgres        192.168.1.125/32        md5
+        # IPv6 local connections:
+        host    all             all             ::1/128                 scram-sha-256
+        
+    3. Save the file and then reload and restart the PostgreSQL service.
+      In Windows, use: pg_ctl reload -D "C:\Program Files\PostgreSQL\17\data"
+      Ands you should recieve: server signaled. Then restart.
+
+This document will be updated as I learn more about the different issue.  
+If you have any suggestions, please let me know.
