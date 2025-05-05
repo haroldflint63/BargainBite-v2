@@ -1,5 +1,5 @@
 import 'model_foodstore.dart';
-import 'model_fooditem.dart';
+import 'model_foodItem.dart';
 import 'model_storefooditemid.dart';
 
 class StoreFoodItem {

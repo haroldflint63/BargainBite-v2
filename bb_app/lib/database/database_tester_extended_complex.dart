@@ -229,7 +229,9 @@ class DatabaseTesterExtended {
 
   Future<void> insertStoreFoodItem() async {
     final storeFoodItem = StoreFoodItem(
-      id: StoreFoodItemId(storeId: 1, foodId: 1),
+      id: StoreFoodItemId(1, 1),
+      store: FoodStore(id: 1, name: 'Test Food Store'),
+      food: FoodItem(id: 1, name: 'Test Food Item'),
       price: 5.99,
       quantity: 10,
       available: true,
