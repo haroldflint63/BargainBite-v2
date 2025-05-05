@@ -5,6 +5,7 @@ import 'search_page.dart'; // Import the SearchPage
 import 'login_page.dart'; // Import the LoginPage
 import 'map_page.dart'; // Import the MapPage
 import 'dashboard_page.dart'; // Import the DashboardPage
+import 'database/app_database.dart';
 
 void main() {
   runApp(MyApp());
@@ -68,6 +69,31 @@ class MyAppState extends ChangeNotifier {
   String userID = ''; // Store user ID
   String name = ''; // Store user name
   bool isSignedIn = false; // Track if the user is signed in
+
+  final AppDatabase _appDatabase = AppDatabase();
+
+  MyAppState() {
+    initDatabase();
+  }
+
+  Future<void> initDatabase() async {
+    try {
+      await _appDatabase.open();
+      print('Database connection opened');
+    } catch (e) {
+      print('Error opening database connection: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _appDatabase.close().then((_) {
+      print('Database connection closed');
+    }).catchError((e) {
+      print('Error closing database connection: $e');
+    });
+    super.dispose();
+  }
 
   void signIn(String userID, String name) {
     this.userID = userID; // Store userID

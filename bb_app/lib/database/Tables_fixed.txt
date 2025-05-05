@@ -1,0 +1,119 @@
+
+-- Sequences
+CREATE SEQUENCE IF NOT EXISTS admin_admin_id_seq START 1;
+CREATE SEQUENCE IF NOT EXISTS food_items_food_id_seq START 1;
+CREATE SEQUENCE IF NOT EXISTS food_stores_store_id_seq START 1;
+CREATE SEQUENCE IF NOT EXISTS price_submissions_submission_id_seq START 1;
+CREATE SEQUENCE IF NOT EXISTS users_user_id_seq START 1;
+
+-- Table: public.admin
+DROP TABLE IF EXISTS public.admin;
+CREATE TABLE public.admin
+(
+    admin_id integer NOT NULL DEFAULT nextval('admin_admin_id_seq'::regclass),
+    username character varying(50) COLLATE pg_catalog."default" NOT NULL,
+    email character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    password character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT admin_pkey PRIMARY KEY (admin_id),
+    CONSTRAINT admin_email_key UNIQUE (email),
+    CONSTRAINT admin_username_key UNIQUE (username)
+);
+
+ALTER TABLE public.admin OWNER TO postgres;
+
+-- Table: public.food_items
+DROP TABLE IF EXISTS public.food_items;
+CREATE TABLE public.food_items
+(
+    food_id integer NOT NULL DEFAULT nextval('food_items_food_id_seq'::regclass),
+    name character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    description text COLLATE pg_catalog."default",
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    calories integer,
+    carbohydrates integer,
+    fat integer,
+    is_vegan boolean DEFAULT false,
+    protein numeric NOT NULL DEFAULT 0,
+    ingredients_list character varying(100) COLLATE pg_catalog."default",
+    nutrition text COLLATE pg_catalog."default",
+    CONSTRAINT food_items_pkey PRIMARY KEY (food_id),
+    CONSTRAINT food_items_name_key UNIQUE (name),
+    CONSTRAINT food_items_calories_check CHECK (calories >= 0),
+    CONSTRAINT food_items_carbohydrates_check CHECK (carbohydrates >= 0),
+    CONSTRAINT food_items_fat_check CHECK (fat >= 0)
+);
+
+ALTER TABLE public.food_items OWNER TO postgres;
+
+-- Table: public.food_stores
+DROP TABLE IF EXISTS public.food_stores;
+CREATE TABLE public.food_stores
+(
+    store_id integer NOT NULL DEFAULT nextval('food_stores_store_id_seq'::regclass),
+    name character varying(50) COLLATE pg_catalog."default" NOT NULL,
+    location character varying(200) COLLATE pg_catalog."default" NOT NULL,
+    opening time without time zone DEFAULT '08:00:00',
+    closing time without time zone DEFAULT '22:00:00',
+    days_open text[] COLLATE pg_catalog."default" DEFAULT ARRAY['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    days_closed text[] COLLATE pg_catalog."default" DEFAULT ARRAY['Saturday', 'Sunday'],
+    CONSTRAINT food_stores_pkey PRIMARY KEY (store_id)
+);
+
+ALTER TABLE public.food_stores OWNER TO postgres;
+
+-- Table: public.price_submissions
+DROP TABLE IF EXISTS public.price_submissions;
+CREATE TABLE public.price_submissions
+(
+    submission_id integer NOT NULL DEFAULT nextval('price_submissions_submission_id_seq'::regclass),
+    food_id integer NOT NULL,
+    store_id integer NOT NULL,
+    submitted_price numeric(6,2) NOT NULL,
+    comment text COLLATE pg_catalog."default",
+    submitted_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    status character varying(20) COLLATE pg_catalog."default" DEFAULT 'pending',
+    reviewed_by integer,
+    reviewed_at timestamp without time zone,
+    review_comment text COLLATE pg_catalog."default",
+    submitted_by character varying(50) COLLATE pg_catalog."default",
+    CONSTRAINT price_submissions_pkey PRIMARY KEY (submission_id),
+    CONSTRAINT price_submissions_food_id_fkey FOREIGN KEY (food_id) REFERENCES public.food_items (food_id),
+    CONSTRAINT price_submissions_reviewed_by_fkey FOREIGN KEY (reviewed_by) REFERENCES public.admin (admin_id),
+    CONSTRAINT price_submissions_store_id_fkey FOREIGN KEY (store_id) REFERENCES public.food_stores (store_id)
+);
+
+ALTER TABLE public.price_submissions OWNER TO postgres;
+
+-- Table: public.store_food_items
+DROP TABLE IF EXISTS public.store_food_items;
+CREATE TABLE public.store_food_items
+(
+    store_id integer NOT NULL,
+    food_id integer NOT NULL,
+    price numeric(6,2) NOT NULL,
+    quantity integer NOT NULL DEFAULT 0,
+    available boolean DEFAULT true,
+    CONSTRAINT store_food_items_pkey PRIMARY KEY (store_id, food_id),
+    CONSTRAINT store_food_items_food_id_fkey FOREIGN KEY (food_id) REFERENCES public.food_items (food_id),
+    CONSTRAINT store_food_items_store_id_fkey FOREIGN KEY (store_id) REFERENCES public.food_stores (store_id),
+    CONSTRAINT store_food_items_price_check CHECK (price >= 0)
+);
+
+ALTER TABLE public.store_food_items OWNER TO postgres;
+
+-- Table: public.users
+DROP TABLE IF EXISTS public.users;
+CREATE TABLE public.users
+(
+    username character varying(50) COLLATE pg_catalog."default" NOT NULL,
+    email character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    password character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    user_id integer NOT NULL DEFAULT nextval('users_user_id_seq'::regclass),
+    CONSTRAINT users_pkey PRIMARY KEY (user_id),
+    CONSTRAINT users_email_key UNIQUE (email),
+    CONSTRAINT users_email_check CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
+);
+
+ALTER TABLE public.users OWNER TO postgres;
