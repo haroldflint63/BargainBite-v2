@@ -67,17 +67,50 @@ class AppDatabaseStoreFoodItemCrud {
   }
 
   Future<List<StoreFoodItem>> getAllStoreFoodItems() async {
-    List<List<dynamic>> results = await connection.query(
-      'SELECT store_id, food_id, price, quantity, available FROM public.store_food_items',
-    );
-    return results.map((row) {
-      final json = <String, dynamic>{
-        'id': {'storeId': row[0], 'foodId': row[1]},
-        'price': row[2],
-        'quantity': row[3],
-        'available': row[4],
-      };
-      return StoreFoodItem.fromJson(json);
-    }).toList();
+    try {
+      List<List<dynamic>> results = await connection.query('''
+      SELECT sfi.store_id, sfi.food_id, sfi.price, sfi.quantity, sfi.available,
+             fs.store_id, fs.name, fs.location,
+             fi.food_id, fi.name, fi.calories, fi.protein, fi.fat, fi.carbohydrates
+      FROM public.store_food_items sfi
+      JOIN public.food_stores fs ON sfi.store_id = fs.store_id
+      JOIN public.food_items fi ON sfi.food_id = fi.food_id
+        ''');
+
+      return results.map((row) {
+        final priceValue = row[2];
+        double? priceDouble;
+        if (priceValue is String) {
+          priceDouble = double.tryParse(priceValue);
+        } else if (priceValue is num) {
+          priceDouble = priceValue.toDouble();
+        } else {
+          priceDouble = null;
+        }
+        final json = <String, dynamic>{
+          'id': {'storeId': row[0], 'foodId': row[1]},
+          'price': priceDouble,
+          'quantity': row[3],
+          'available': row[4],
+          'store': {
+            'id': row[5],
+            'name': row[6],
+            'location': row[7],
+          },
+          'food': {
+            'id': row[8],
+            'name': row[9],
+            'calories': row[10],
+            'protein': row[11],
+            'fat': row[12],
+            'carbohydrates': row[13],
+          },
+        };
+        return StoreFoodItem.fromJson(json);
+      }).toList();
+    } catch (e) {
+      print("ERROR in getAllStoreFoodItems query: $e");
+      rethrow;
+    }
   }
 }

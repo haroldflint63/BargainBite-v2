@@ -24,6 +24,45 @@ class AppDatabaseFoodItemCrud {
     });
   }
 
+  Future<List<FoodItem>> searchFoodItemsByName(String searchQuery) async {
+    final query = '''
+      SELECT food_id, name, description, created_at, calories, carbohydrates, fat, is_vegan, protein, ingredients_list, nutrition
+      FROM public.food_items
+      WHERE LOWER(name) LIKE @searchPattern
+    ''';
+    final searchPattern = '%${searchQuery.toLowerCase()}%';
+    List<List<dynamic>> results = await connection.query(
+      query,
+      substitutionValues: {'searchPattern': searchPattern},
+    );
+    List<FoodItem> foodItems = [];
+    for (var row in results) {
+      if (row[1] == null || (row[1] is String && (row[1] as String).isEmpty)) {
+        continue;
+      }
+      final json = <String, dynamic>{
+        'id': row[0],
+        'name': row[1],
+        'description': row[2],
+        'createdAt': row[3]?.toString(),
+        'calories': row[4],
+        'carbohydrates': row[5],
+        'fat': row[6],
+        'isVegan': row[7],
+        'protein': row[8],
+        'ingredientsList': row[9],
+        'nutrition': row[10],
+      };
+      try {
+        foodItems.add(FoodItem.fromJson(json));
+      } catch (e) {
+        print('ERROR: Failed to parse FoodItem from row: \$row');
+        print(e);
+      }
+    }
+    return foodItems;
+  }
+
   Future<void> updateFoodItem(FoodItem foodItem) async {
     if (foodItem.id == null) {
       throw ArgumentError('FoodItem id is required for update');
@@ -104,5 +143,39 @@ class AppDatabaseFoodItemCrud {
       };
       return FoodItem.fromJson(json);
     }).toList();
+  }
+
+  Future<List<FoodItem>> getFirstTenFoodItems() async {
+    List<List<dynamic>> results = await connection.query(
+      'SELECT food_id, name, description, created_at, calories, carbohydrates, fat, is_vegan, protein, ingredients_list, nutrition FROM public.food_items LIMIT 10',
+    );
+    List<FoodItem> foodItems = [];
+    for (var row in results) {
+      // Filter out rows with null or empty 'name'
+      if (row[1] == null || (row[1] is String && (row[1] as String).isEmpty)) {
+        print('DEBUG: Skipping row with invalid name: \$row');
+        continue;
+      }
+      final json = <String, dynamic>{
+        'id': row[0],
+        'name': row[1],
+        'description': row[2],
+        'createdAt': row[3]?.toString(),
+        'calories': row[4],
+        'carbohydrates': row[5],
+        'fat': row[6],
+        'isVegan': row[7],
+        'protein': row[8],
+        'ingredientsList': row[9],
+        'nutrition': row[10],
+      };
+      try {
+        foodItems.add(FoodItem.fromJson(json));
+      } catch (e) {
+        print('ERROR: Failed to parse FoodItem from row: \$row');
+        print(e);
+      }
+    }
+    return foodItems;
   }
 }

@@ -60,6 +60,24 @@ class AppDatabaseUserCrud {
     return User.fromJson(json);
   }
 
+  Future<User?> getUserByUsernameAndPassword(
+      String username, String password) async {
+    List<List<dynamic>> results = await connection.query(
+      'SELECT user_id, username, email, password, created_at FROM public.users WHERE username = @username AND password = @password',
+      substitutionValues: {'username': username, 'password': password},
+    );
+    if (results.isEmpty) return null;
+    final row = results.first;
+    final json = <String, dynamic>{
+      'user_id': row[0],
+      'username': row[1],
+      'email': row[2],
+      'password': row[3],
+      'created_at': row[4]?.toString(),
+    };
+    return User.fromJson(json);
+  }
+
   Future<List<User>> getAllUsers() async {
     List<List<dynamic>> results = await connection.query(
       'SELECT user_id, username, email, password, created_at FROM public.users',

@@ -4,33 +4,9 @@ import 'admin_dashboard_page.dart';
 import 'package:provider/provider.dart';
 import 'main.dart';
 import 'signup_page.dart';
-
-class User {
-  String userID;
-  String name;
-  String password;
-  String rank;
-
-  User(
-      {required this.userID,
-      required this.name,
-      required this.password,
-      required this.rank});
-}
-
-final User user = User(
-  userID: "Jay12",
-  name: "James Nill",
-  password: "cheeseTacos14!",
-  rank: "User",
-);
-
-final User adminUser = User(
-  userID: "Admin01",
-  name: "Admin User",
-  password: "adminPassword123!",
-  rank: "Admin",
-);
+import 'database/app_database_admin_crud.dart';
+import 'database/app_database_user_crud.dart';
+import 'package:postgres/postgres.dart';
 
 class LoginPage extends StatefulWidget {
   @override
@@ -44,37 +20,71 @@ class _LoginPageState extends State<LoginPage> {
   bool _obscureText = true;
   String errorMessage = '';
 
+  late PostgreSQLConnection connection;
+  late AppDatabaseAdminCrud adminCrud;
+  late AppDatabaseUserCrud userCrud;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize your PostgreSQL connection here
+    connection = PostgreSQLConnection(
+      '192.168.1.125', // replace with your host
+      5432, // replace with your port
+      'local_BB', // replace with your database name
+      username: 'postgres', // replace with your username
+      password: 'tiredspider', // replace with your password
+    );
+    connection.open().then((_) {
+      adminCrud = AppDatabaseAdminCrud(connection);
+      userCrud = AppDatabaseUserCrud(connection);
+    }).catchError((error) {
+      print('Error connecting to database: $error');
+    });
+  }
+
   void _togglePasswordVisibility() {
     setState(() {
       _obscureText = !_obscureText;
     });
   }
 
-  void _handleLogin(BuildContext context) {
+  Future<void> _handleLogin(BuildContext context) async {
     String enteredUserID = userIDController.text;
     String enteredPassword = passwordController.text;
 
-    if ((enteredUserID != user.userID && enteredUserID != adminUser.userID) ||
-        (enteredPassword != user.password &&
-            enteredPassword != adminUser.password)) {
-      _showErrorDialog('Invalid UserID or Password');
-    } else {
-      User loggedInUser =
-          (enteredUserID == adminUser.userID) ? adminUser : user;
-      Provider.of<MyAppState>(context, listen: false)
-          .signIn(loggedInUser.userID, loggedInUser.name);
-
-      if (loggedInUser.rank == "Admin") {
+    try {
+      // First check Admin table
+      final admin = await adminCrud.getAdminByUsernameAndPassword(
+          enteredUserID, enteredPassword);
+      if (admin != null) {
+        Provider.of<MyAppState>(context, listen: false)
+            .signIn(admin.username, 'Admin');
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => AdminDashboardPage()),
         );
-      } else {
+        return;
+      }
+
+      // Then check User table
+      final user = await userCrud.getUserByUsernameAndPassword(
+          enteredUserID, enteredPassword);
+      if (user != null) {
+        Provider.of<MyAppState>(context, listen: false)
+            .signIn(user.username, 'User');
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => DashboardPage()),
         );
+        return;
       }
+
+      // If neither found
+      _showErrorDialog('Invalid UserID or Password');
+    } catch (e) {
+      print('Login error: $e');
+      _showErrorDialog('An error occurred during login. Please try again.');
     }
   }
 

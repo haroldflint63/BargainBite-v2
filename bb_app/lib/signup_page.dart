@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'login_page.dart';
+import 'package:postgres/postgres.dart';
+import 'database/database_tester_connection.dart';
+import 'database/app_database_user_crud.dart';
+import 'models/model_user.dart';
 
 class SignUpPage extends StatefulWidget {
   @override
@@ -10,7 +13,8 @@ class _SignUpPageState extends State<SignUpPage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController userIDController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
 
   bool _obscureText = true;
   String errorMessage = '';
@@ -21,44 +25,48 @@ class _SignUpPageState extends State<SignUpPage> {
     });
   }
 
-  void _handleSignUp(BuildContext context) {
+  Future<void> _handleSignUp(BuildContext context) async {
     if (passwordController.text != confirmPasswordController.text) {
       _showErrorDialog('Passwords do not match');
       return;
     }
 
-    // Create temporary user (won't persist after app restart)
-    User newUser = User(
-      userID: userIDController.text,
-      name: nameController.text,
-      password: passwordController.text,
-      rank: "User", // Default rank for new users
-    );
+    try {
+      AppDatabase appDatabase = AppDatabase();
+      await appDatabase.connection!.open();
 
-    // Print user info to terminal
-    print('New user created:');
-    print('UserID: ${newUser.userID}');
-    print('Name: ${newUser.name}');
-    print('Password: ${newUser.password}');
-    print('Rank: ${newUser.rank}');
+      AppDatabaseUserCrud userCrud =
+          AppDatabaseUserCrud(appDatabase.connection!);
 
-    // Show success message
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Sign Up Successful'),
-        content: Text('Account created for ${newUser.name}'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).pop(); // Go back to login page
-            },
-            child: Text('OK'),
-          ),
-        ],
-      ),
-    );
+      User newUser = User(
+        username: userIDController.text,
+        email: nameController.text,
+        password: passwordController.text,
+      );
+
+      await userCrud.insertUser(newUser);
+
+      await appDatabase.connection!.close();
+
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('Sign Up Successful'),
+          content: Text('Account created successfully'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).pop(); // Go back to login page
+              },
+              child: Text('OK'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      _showErrorDialog('Failed to create account: \$e');
+    }
   }
 
   void _showErrorDialog(String message) {
@@ -132,11 +140,11 @@ class _SignUpPageState extends State<SignUpPage> {
                           ),
                         ),
                         SizedBox(height: 20),
-                        // Name TextField
+                        // Email TextField (was Full Name)
                         TextField(
                           controller: nameController,
                           decoration: InputDecoration(
-                            labelText: 'Full Name',
+                            labelText: 'Email',
                             prefixIcon: Icon(Icons.person_outline),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),

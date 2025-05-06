@@ -60,6 +60,24 @@ class AppDatabaseAdminCrud {
     return Admin.fromJson(json);
   }
 
+  Future<Admin?> getAdminByUsernameAndPassword(
+      String username, String password) async {
+    List<List<dynamic>> results = await connection.query(
+      'SELECT admin_id, username, email, password, created_at FROM public.admin WHERE username = @username AND password = @password',
+      substitutionValues: {'username': username, 'password': password},
+    );
+    if (results.isEmpty) return null;
+    final row = results.first;
+    final json = <String, dynamic>{
+      'id': row[0],
+      'username': row[1],
+      'email': row[2],
+      'password': row[3],
+      'createdAt': row[4].toString(),
+    };
+    return Admin.fromJson(json);
+  }
+
   Future<List<Admin>> getAllAdmins() async {
     List<List<dynamic>> results = await connection.query(
       'SELECT admin_id, username, email, password, created_at FROM public.admin',

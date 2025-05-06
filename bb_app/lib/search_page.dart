@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:postgres/postgres.dart';
+import 'database/app_database_fooditem_crud.dart';
+import 'database/app_database_storefooditem_crud.dart';
+import 'database/app_database_foodstore_crud.dart';
+import 'models/model_foodItem.dart';
+import 'models/model_storefooditem.dart';
+import 'models/model_foodstore.dart';
 import 'submit_change_page.dart'; // Import the SubmitChangePage
 
 class SearchPage extends StatefulWidget {
@@ -9,105 +16,123 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  bool _showNutritionalInfo =
-      false; // State variable to track nutritional info visibility
+  bool _showNutritionalInfo = false;
 
-  // TODO: Replace with actual API/database call
-  // This will be replaced with a call to fetch data from the backend
-  List<FoodItem> _getFoodItems() {
-    // Hardcoded data that will eventually come from the database
-    return [
-      FoodItem(
-        name: 'French Fries',
-        imageUrl: 'assets/images/fries.jpg',
-        markets: ['Arbor Grill', 'Pollo Loco'],
-        prices: {'Arbor Grill': 2.99, 'Pollo Loco': 3.49},
-        stockStatus: {'Arbor Grill': 'In Stock', 'Pollo Loco': 'Low Stock'},
-        nutritionalValues: {
-          'Calories': '365',
-          'Protein': '3g',
-          'Fat': '17g',
-          'Carbohydrates': '63g',
-        },
-      ),
-      FoodItem(
-        name: 'Fresh Bread',
-        imageUrl: 'assets/images/bread.jpg',
-        markets: ['Freudian Sip 1', 'Arbor Grill', 'Sierra Marketplace'],
-        prices: {
-          'Freudian Sip 1': 4.99,
-          'Arbor Grill': 5.49,
-          'Sierra Marketplace': 4.79
-        },
-        stockStatus: {
-          'Freudian Sip 1': 'In Stock',
-          'Arbor Grill': 'In Stock',
-          'Sierra Marketplace': 'Out of Stock'
-        },
-        nutritionalValues: {
-          'Calories': '80',
-          'Protein': '3g',
-          'Fat': '1g',
-          'Carbohydrates': '15g',
-        },
-      ),
-      FoodItem(
-        name: 'Organic Milk',
-        imageUrl: 'assets/images/milk.jpg',
-        markets: ['Pollo Loco', 'Sierra Marketplace'],
-        prices: {'Pollo Loco': 3.99, 'Sierra Marketplace': 3.89},
-        stockStatus: {
-          'Pollo Loco': 'In Stock',
-          'Sierra Marketplace': 'In Stock'
-        },
-        nutritionalValues: {
-          'Calories': '150',
-          'Protein': '8g',
-          'Fat': '8g',
-          'Carbohydrates': '12g',
-        },
-      ),
-      FoodItem(
-        name: 'Pizza',
-        imageUrl: 'assets/images/pizza.jpg',
-        markets: ['Arbor Grill', 'Juice It Up!'],
-        prices: {'Arbor Grill': 7.99, 'Juice It Up!': 6.99},
-        stockStatus: {'Arbor Grill': 'In Stock', 'Juice It Up!': 'Low Stock'},
-        nutritionalValues: {
-          'Calories': '285',
-          'Protein': '12g',
-          'Fat': '10g',
-          'Carbohydrates': '36g',
-        },
-      ),
-      FoodItem(
-        name: 'Fresh Tomatoes',
-        imageUrl: 'assets/images/tomato.jpg',
-        markets: ['Arbor Grill', 'Pollo Loco', 'Juice It Up!'],
-        prices: {'Arbor Grill': 2.49, 'Pollo Loco': 2.99, 'Juice It Up!': 1.99},
-        stockStatus: {
-          'Arbor Grill': 'In Stock',
-          'Pollo Loco': 'In Stock',
-          'Juice It Up!': 'In Stock'
-        },
-        nutritionalValues: {
-          'Calories': '22',
-          'Protein': '1g',
-          'Fat': '0g',
-          'Carbohydrates': '5g',
-        },
-      ),
-    ];
+  late PostgreSQLConnection connection;
+  late AppDatabaseFoodItemCrud foodItemCrud;
+  late AppDatabaseStoreFoodItemCrud storeFoodItemCrud;
+  late AppDatabaseFoodStoreCrud foodStoreCrud;
+
+  List<FoodItemDisplay> _foodItems = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _initDbAndLoadData();
+  }
+
+  Future<void> _initDbAndLoadData() async {
+    // Initialize your PostgreSQL connection here
+    connection = PostgreSQLConnection(
+      '192.168.1.125', // replace with actual host
+      5432, // replace with actual port
+      'local_BB', // replace with actual database name
+      username: 'postgres', // replace with actual username
+      password: 'tiredspider', // replace with actual password
+    );
+    await connection.open();
+
+    foodItemCrud = AppDatabaseFoodItemCrud(connection);
+    storeFoodItemCrud = AppDatabaseStoreFoodItemCrud(connection);
+    foodStoreCrud = AppDatabaseFoodStoreCrud(connection);
+
+    await _loadFoodItems();
+
+    setState(() {
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _loadFoodItems({String? searchQuery}) async {
+    try {
+      List<FoodItem> foodItems;
+      if (searchQuery == null || searchQuery.isEmpty) {
+        foodItems = await foodItemCrud.getFirstTenFoodItems();
+      } else {
+        foodItems = await foodItemCrud.searchFoodItemsByName(searchQuery);
+      }
+      print('DEBUG: Fetched \${foodItems.length} food items from database.');
+      if (foodItems.isEmpty) {
+        print('DEBUG: No food items found in the database.');
+      }
+      List<StoreFoodItem> storeFoodItems =
+          await storeFoodItemCrud.getAllStoreFoodItems();
+      List<FoodStore> foodStores = await foodStoreCrud.getAllFoodStores();
+
+      Map<int, String> storeIdToName = {
+        for (var store in foodStores) store.id!: store.name
+      };
+
+      List<FoodItemDisplay> displayItems = [];
+
+      for (var foodItem in foodItems) {
+        try {
+          List<String> markets = [];
+          Map<String, double> prices = {};
+          Map<String, String> stockStatus = {};
+
+          for (var sfi in storeFoodItems) {
+            if (sfi.id.foodId == foodItem.id) {
+              String storeName =
+                  storeIdToName[sfi.id.storeId] ?? 'Unknown Store';
+              markets.add(storeName);
+              prices[storeName] = sfi.price ?? 0.0;
+              stockStatus[storeName] =
+                  sfi.available == true ? 'In Stock' : 'Out of Stock';
+            }
+          }
+
+          Map<String, String> nutritionalValues = {
+            'Calories': foodItem.calories?.toString() ?? 'N/A',
+            'Protein': foodItem.protein?.toString() ?? 'N/A',
+            'Fat': foodItem.fat?.toString() ?? 'N/A',
+            'Carbohydrates': foodItem.carbohydrates?.toString() ?? 'N/A',
+          };
+
+          displayItems.add(FoodItemDisplay(
+            id: foodItem.id,
+            name: foodItem.name,
+            markets: markets,
+            prices: prices,
+            stockStatus: stockStatus,
+            nutritionalValues: nutritionalValues,
+          ));
+        } catch (e) {
+          print(
+              'ERROR: Failed to process FoodItem: \${foodItem.name}, error: \$e');
+        }
+      }
+
+      setState(() {
+        _foodItems = displayItems;
+      });
+    } catch (e, stacktrace) {
+      print('ERROR: Failed to load food items: \$e');
+      print(stacktrace);
+      setState(() {
+        _foodItems = [];
+      });
+    }
   }
 
   // Method to filter food items based on search query
-  List<FoodItem> _getFilteredFoodItems() {
-    final List<FoodItem> allItems = _getFoodItems();
+  List<FoodItemDisplay> _getFilteredFoodItems() {
     if (_searchQuery.isEmpty) {
-      return allItems;
+      return _foodItems;
     }
 
-    return allItems
+    return _foodItems
         .where((item) =>
             item.name.toLowerCase().contains(_searchQuery.toLowerCase()))
         .toList();
@@ -115,7 +140,7 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    final List<FoodItem> filteredItems = _getFilteredFoodItems();
+    final List<FoodItemDisplay> filteredItems = _getFilteredFoodItems();
 
     return Scaffold(
       backgroundColor: Colors.lightBlue[100],
@@ -158,9 +183,14 @@ class _SearchPageState extends State<SearchPage> {
                                 )
                               : null,
                         ),
-                        onChanged: (value) {
+                        onChanged: (value) async {
                           setState(() {
                             _searchQuery = value;
+                            _isLoading = true;
+                          });
+                          await _loadFoodItems(searchQuery: value);
+                          setState(() {
+                            _isLoading = false;
                           });
                         },
                       ),
@@ -244,8 +274,26 @@ class _SearchPageState extends State<SearchPage> {
   }
 }
 
+class FoodItemDisplay {
+  final int? id;
+  final String name;
+  final List<String> markets;
+  final Map<String, double> prices;
+  final Map<String, String> stockStatus;
+  final Map<String, String> nutritionalValues;
+
+  FoodItemDisplay({
+    required this.id,
+    required this.name,
+    required this.markets,
+    required this.prices,
+    required this.stockStatus,
+    required this.nutritionalValues,
+  });
+}
+
 class FoodItemCard extends StatelessWidget {
-  final FoodItem foodItem;
+  final FoodItemDisplay foodItem;
   final bool showNutritionalInfo;
   final VoidCallback onToggleNutritionalInfo;
 
@@ -366,15 +414,13 @@ class FoodItemCard extends StatelessWidget {
                             builder: (context) => SubmitChangePage(
                               foodItemName: foodItem.name,
                               currentPrice: _getLowestPrice(foodItem.prices),
-                              locations: foodItem
-                                  .markets, // Pass the markets as locations
+                              locations: foodItem.markets,
                             ),
                           ),
                         );
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor: Colors
-                            .lightBlue, // Set the button color to light blue
+                        foregroundColor: Colors.lightBlue,
                       ),
                       child: const Text('Submit Change'),
                     ),
@@ -439,27 +485,4 @@ class FoodItemCard extends StatelessWidget {
     return prices.values
         .reduce((value, element) => value < element ? value : element);
   }
-}
-
-// Model class for food items
-class FoodItem {
-  final String name;
-  final String imageUrl;
-  final List<String> markets;
-  final Map<String, double> prices; // Market name -> price
-  final Map<String, String> stockStatus; // Market name -> stock status
-  final Map<String, String>
-      nutritionalValues; // New property for nutritional values
-
-  FoodItem({
-    required this.name,
-    required this.imageUrl,
-    required this.markets,
-    required this.prices,
-    required this.stockStatus,
-    required this.nutritionalValues, // Initialize nutritional values
-  });
-
-  // TODO: Add methods to fetch data from the backend
-  // This would include converting JSON responses to FoodItem objects
 }
