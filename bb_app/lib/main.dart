@@ -1,3 +1,4 @@
+import 'package:bb_app/admin_dashboard_page.dart';
 import 'package:english_words/english_words.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +7,7 @@ import 'login_page.dart'; // Import the LoginPage
 import 'map_page.dart'; // Import the MapPage
 import 'dashboard_page.dart'; // Import the DashboardPage
 import 'database/app_database.dart';
+import 'database/app_database_fooditem_crud.dart';
 
 void main() {
   runApp(MyApp());
@@ -66,11 +68,13 @@ class MyApp extends StatelessWidget {
 
 class MyAppState extends ChangeNotifier {
   var current = WordPair.random();
-  String userID = ''; // Store user ID
+  String userID = 'Anon'; // Store user ID
   String name = ''; // Store user name
   bool isSignedIn = false; // Track if the user is signed in
+  bool isAdmin = false; // Track if the user is admin
 
   final AppDatabase _appDatabase = AppDatabase();
+  late final AppDatabaseFoodItemCrud _foodItemCrud;
 
   MyAppState() {
     initDatabase();
@@ -79,11 +83,14 @@ class MyAppState extends ChangeNotifier {
   Future<void> initDatabase() async {
     try {
       await _appDatabase.open();
+      _foodItemCrud = AppDatabaseFoodItemCrud(_appDatabase.connection);
       print('Database connection opened');
     } catch (e) {
       print('Error opening database connection: $e');
     }
   }
+
+  AppDatabaseFoodItemCrud get foodItemCrud => _foodItemCrud;
 
   @override
   void dispose() {
@@ -95,9 +102,10 @@ class MyAppState extends ChangeNotifier {
     super.dispose();
   }
 
-  void signIn(String userID, String name) {
+  void signIn(String userID, String name, bool isAdmin) {
     this.userID = userID; // Store userID
     this.name = name; // Store name
+    this.isAdmin = isAdmin; // Store admin status
 
     isSignedIn = true; // Set the sign-in status to true
     notifyListeners(); // Notify listeners of the change
@@ -105,6 +113,9 @@ class MyAppState extends ChangeNotifier {
 
   void signOut() {
     isSignedIn = false; // Set the sign-in status to false
+    userID = 'Anon'; // Set userID to 'Anon' when signed out
+    name = ''; // Clear name on sign out
+    isAdmin = false; // Reset admin status on sign out
     notifyListeners(); // Notify listeners of the change
   }
 }
@@ -157,10 +168,19 @@ class _MyHomePageState extends State<MyHomePage> {
             padding: const EdgeInsets.only(right: 16.0),
             child: ElevatedButton(
               onPressed: () {
-                if (Provider.of<MyAppState>(context, listen: false)
-                    .isSignedIn) {
-                  Navigator.pushReplacementNamed(
-                      context, '/dashboard'); // Navigate to dashboard
+                final appState =
+                    Provider.of<MyAppState>(context, listen: false);
+                if (appState.isSignedIn) {
+                  if (appState.isAdmin) {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => AdminDashboardPage()),
+                    );
+                  } else {
+                    Navigator.pushReplacementNamed(
+                        context, '/dashboard'); // Navigate to user dashboard
+                  }
                 } else {
                   Navigator.push(
                     context,

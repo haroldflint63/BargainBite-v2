@@ -7,6 +7,24 @@ class AppDatabase {
     _connection = _getConnection();
   }
 
+  PostgreSQLConnection get connection {
+    if (_connection == null || _connection!.isClosed) {
+      _connection = PostgreSQLConnection(
+        '192.168.1.125',
+        5432,
+        'local_BB',
+        username: 'postgres',
+        password: 'tiredspider',
+        timeoutInSeconds: 30,
+        queryTimeoutInSeconds: 30,
+        timeZone: 'UTC',
+        useSSL: false,
+        isUnixSocket: false,
+      );
+    }
+    return _connection!;
+  }
+
   PostgreSQLConnection _getConnection() {
     if (_connection == null || _connection!.isClosed) {
       return PostgreSQLConnection(

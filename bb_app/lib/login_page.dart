@@ -59,7 +59,7 @@ class _LoginPageState extends State<LoginPage> {
           enteredUserID, enteredPassword);
       if (admin != null) {
         Provider.of<MyAppState>(context, listen: false)
-            .signIn(admin.username, 'Admin');
+            .signIn(admin.username, 'Admin', true);
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => AdminDashboardPage()),
@@ -72,7 +72,7 @@ class _LoginPageState extends State<LoginPage> {
           enteredUserID, enteredPassword);
       if (user != null) {
         Provider.of<MyAppState>(context, listen: false)
-            .signIn(user.username, 'User');
+            .signIn(user.username, 'User', false);
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => DashboardPage()),

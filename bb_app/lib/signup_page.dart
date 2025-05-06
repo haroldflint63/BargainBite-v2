@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:postgres/postgres.dart';
 import 'database/database_tester_connection.dart';
 import 'database/app_database_user_crud.dart';
 import 'models/model_user.dart';

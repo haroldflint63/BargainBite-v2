@@ -20,6 +20,15 @@ class AppDatabaseFoodStoreCrud {
     });
   }
 
+  Future<int?> getFoodStoreIdByName(String name) async {
+    List<List<dynamic>> results = await connection.query(
+      'SELECT store_id FROM public.food_stores WHERE name = @name LIMIT 1',
+      substitutionValues: {'name': name},
+    );
+    if (results.isEmpty) return null;
+    return results.first[0] as int?;
+  }
+
   Future<void> updateFoodStore(FoodStore foodStore) async {
     if (foodStore.id == null) {
       throw ArgumentError('FoodStore id is required for update');

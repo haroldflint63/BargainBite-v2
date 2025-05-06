@@ -6,6 +6,7 @@ import 'database/app_database_foodstore_crud.dart';
 import 'models/model_foodItem.dart';
 import 'models/model_storefooditem.dart';
 import 'models/model_foodstore.dart';
+import 'database/app_database_pricesubmission_crud.dart'; // Added import for price submission crud
 import 'submit_change_page.dart'; // Import the SubmitChangePage
 
 class SearchPage extends StatefulWidget {
@@ -41,13 +42,20 @@ class _SearchPageState extends State<SearchPage> {
       username: 'postgres', // replace with actual username
       password: 'tiredspider', // replace with actual password
     );
-    await connection.open();
+    try {
+      await connection.open();
 
-    foodItemCrud = AppDatabaseFoodItemCrud(connection);
-    storeFoodItemCrud = AppDatabaseStoreFoodItemCrud(connection);
-    foodStoreCrud = AppDatabaseFoodStoreCrud(connection);
+      foodItemCrud = AppDatabaseFoodItemCrud(connection);
+      storeFoodItemCrud = AppDatabaseStoreFoodItemCrud(connection);
+      foodStoreCrud = AppDatabaseFoodStoreCrud(connection);
 
-    await _loadFoodItems();
+      await _loadFoodItems();
+    } catch (e) {
+      print('ERROR: Failed to open database connection: \$e');
+      setState(() {
+        _foodItems = [];
+      });
+    }
 
     setState(() {
       _isLoading = false;
@@ -253,6 +261,11 @@ class _SearchPageState extends State<SearchPage> {
                                           !_showNutritionalInfo;
                                     });
                                   },
+                                  foodItemCrud: foodItemCrud,
+                                  foodStoreCrud: foodStoreCrud,
+                                  priceSubmissionCrud:
+                                      AppDatabasePriceSubmissionCrud(
+                                          connection),
                                 );
                               },
                             ),
@@ -296,16 +309,65 @@ class FoodItemCard extends StatelessWidget {
   final FoodItemDisplay foodItem;
   final bool showNutritionalInfo;
   final VoidCallback onToggleNutritionalInfo;
+  final AppDatabaseFoodItemCrud foodItemCrud;
+  final AppDatabaseFoodStoreCrud foodStoreCrud;
+  final AppDatabasePriceSubmissionCrud priceSubmissionCrud;
 
   const FoodItemCard({
     super.key,
     required this.foodItem,
     required this.showNutritionalInfo,
     required this.onToggleNutritionalInfo,
+    required this.foodItemCrud,
+    required this.foodStoreCrud,
+    required this.priceSubmissionCrud,
   });
 
   @override
   Widget build(BuildContext context) {
+    double getLowestPrice(Map<String, double> prices) {
+      if (prices.isEmpty) return 0.0;
+      return prices.values
+          .reduce((value, element) => value < element ? value : element);
+    }
+
+    Widget _buildStockIndicator(String stockStatus) {
+      Color color;
+      IconData icon;
+
+      switch (stockStatus) {
+        case 'In Stock':
+          color = Colors.green;
+          icon = Icons.check_circle;
+          break;
+        case 'Low Stock':
+          color = Colors.orange;
+          icon = Icons.warning;
+          break;
+        case 'Out of Stock':
+          color = Colors.red;
+          icon = Icons.cancel;
+          break;
+        default:
+          color = Colors.grey;
+          icon = Icons.help;
+      }
+
+      return Row(
+        children: [
+          Icon(icon, color: color, size: 16),
+          const SizedBox(width: 4),
+          Text(
+            stockStatus,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      );
+    }
+
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
@@ -352,7 +414,7 @@ class FoodItemCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'From \$${_getLowestPrice(foodItem.prices)}',
+                        'From \$${getLowestPrice(foodItem.prices)}',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -400,32 +462,36 @@ class FoodItemCard extends StatelessWidget {
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: onToggleNutritionalInfo,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('View Details'),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => SubmitChangePage(
-                              foodItemName: foodItem.name,
-                              currentPrice: _getLowestPrice(foodItem.prices),
-                              locations: foodItem.markets,
-                            ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton(
+                    onPressed: onToggleNutritionalInfo,
+                    child: const Text('View Details'),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SubmitChangePage(
+                            foodItemName: foodItem.name,
+                            currentPrice: getLowestPrice(foodItem.prices),
+                            locations: foodItem.markets,
+                            foodItemCrud: foodItemCrud,
+                            foodStoreCrud: foodStoreCrud,
+                            priceSubmissionCrud: priceSubmissionCrud,
                           ),
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.lightBlue,
-                      ),
-                      child: const Text('Submit Change'),
+                        ),
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.lightBlue,
                     ),
-                  ],
-                ),
+                    child: const Text('Submit Change'),
+                  ),
+                ],
               ),
             ),
             if (showNutritionalInfo) ...[
@@ -454,12 +520,15 @@ class FoodItemCard extends StatelessWidget {
       case 'In Stock':
         color = Colors.green;
         icon = Icons.check_circle;
+        break;
       case 'Low Stock':
         color = Colors.orange;
         icon = Icons.warning;
+        break;
       case 'Out of Stock':
         color = Colors.red;
         icon = Icons.cancel;
+        break;
       default:
         color = Colors.grey;
         icon = Icons.help;
@@ -478,11 +547,5 @@ class FoodItemCard extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  double _getLowestPrice(Map<String, double> prices) {
-    if (prices.isEmpty) return 0.0;
-    return prices.values
-        .reduce((value, element) => value < element ? value : element);
   }
 }

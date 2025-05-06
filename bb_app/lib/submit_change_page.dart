@@ -2,17 +2,31 @@ import 'package:flutter/material.dart';
 import 'main.dart'; // Import MyHomePage
 
 import 'package:flutter/services.dart'; // Import for input formatting
+import 'package:provider/provider.dart';
+import 'database/app_database_fooditem_crud.dart';
+import 'database/app_database_foodstore_crud.dart';
+import 'database/app_database_pricesubmission_crud.dart';
+import 'models/model_foodItem.dart';
+import 'models/model_pricesubmission.dart';
+import 'models/model_foodstore.dart'; // Added missing import for FoodStore
 
 class SubmitChangePage extends StatefulWidget {
   final String foodItemName;
   final double currentPrice;
   final List<String> locations; // Add locations parameter
+  final AppDatabaseFoodItemCrud foodItemCrud; // Add foodItemCrud parameter
+  final AppDatabaseFoodStoreCrud foodStoreCrud; // Add foodStoreCrud parameter
+  final AppDatabasePriceSubmissionCrud
+      priceSubmissionCrud; // Add priceSubmissionCrud parameter
 
   const SubmitChangePage({
     super.key,
     required this.foodItemName,
     required this.currentPrice,
     required this.locations, // Include locations in constructor
+    required this.foodItemCrud, // Include foodItemCrud in constructor
+    required this.foodStoreCrud, // Include foodStoreCrud in constructor
+    required this.priceSubmissionCrud, // Include priceSubmissionCrud in constructor
   });
 
   @override
@@ -34,38 +48,80 @@ class _SubmitChangePageState extends State<SubmitChangePage> {
         _locations.isNotEmpty ? _locations[0] : null; // Set default location
   }
 
-  void _submitChange() {
-    Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => MyHomePage()),
-        (route) => false); // Navigate to homepage after submission
+  Future<int?> _fetchFoodID() async {
+    List<FoodItem> items =
+        await widget.foodItemCrud.searchFoodItemsByName(widget.foodItemName);
+    if (items.isNotEmpty) {
+      return items.first.id;
+    }
+    return null;
+  }
 
-    final newPrice = _priceController.text;
+  Future<int?> _fetchLocationID() async {
+    return await widget.foodStoreCrud
+        .getFoodStoreIdByName(_selectedLocation ?? '');
+  }
+
+  void _submitChange() async {
+    final newPriceText = _priceController.text;
     final location =
         _selectedLocation ?? 'Not specified'; // Use selected location
     final comment = _commentController.text;
 
-    // Create the submission text
-    final submissionText = 'Food Item: ${widget.foodItemName}\n'
-        'New Price: $newPrice\n'
-        'Location: $location\n'
-        'Comment: $comment\n'
-        '-------------------------\n';
-
     // Input validation
-    if (newPrice.isEmpty || _selectedLocation == null) {
+    if (newPriceText.isEmpty || _selectedLocation == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Please enter a price and select a location.')),
       );
       return;
     }
 
-    // Log submission details
-    print('Submission Details:');
-    print('Food Item: ${widget.foodItemName}');
-    print('New Price: $newPrice');
-    print('Location: $location');
-    print('Comment: $comment');
+    final newPrice = double.tryParse(newPriceText);
+    if (newPrice == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Please enter a valid price.')),
+      );
+      return;
+    }
+
+    int? foodID = await _fetchFoodID();
+    int? locationID = await _fetchLocationID();
+
+    if (foodID == null || locationID == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Food item or location not found.')),
+      );
+      return;
+    }
+
+    final userID = Provider.of<MyAppState>(context, listen: false).userID;
+
+    final priceSubmission = PriceSubmission(
+      food: FoodItem(id: foodID, name: userID),
+      store: FoodStore(id: locationID, name: _selectedLocation ?? ''),
+      submittedPrice: newPrice,
+      comment: comment,
+      submittedAt: DateTime.now(),
+      status: 'pending',
+      submittedBy: userID,
+    );
+
+    try {
+      await widget.priceSubmissionCrud.insertPriceSubmission(priceSubmission);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Price submission successful!')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to submit price: \$e')),
+      );
+      return;
+    }
+
+    Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => MyHomePage()),
+        (route) => false); // Navigate to homepage after submission
   }
 
   @override
