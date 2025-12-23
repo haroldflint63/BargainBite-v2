@@ -10,6 +10,36 @@ class AdminDashboardPage extends StatefulWidget {
 }
 
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
+  void _showSignOutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sign Out'),
+        content: const Text('Are you sure you want to sign out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              Provider.of<MyAppState>(context, listen: false).signOut();
+              Navigator.pushReplacementNamed(context, '/');
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+            ),
+            child: const Text('Sign Out'),
+          ),
+        ],
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final userID = Provider.of<MyAppState>(context).userID;
@@ -19,30 +49,39 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         backgroundColor: const Color(0xFF2C3E50),
-        title: Text(
-          'Admin Dashboard',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+        title: Row(
+          children: const [
+            Text(
+              'Admin Dashboard',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(width: 8),
+            Icon(
+              Icons.admin_panel_settings,
+              color: Colors.amber,
+              size: 24,
+            ),
+          ],
         ),
         leading: IconButton(
-          icon: Icon(Icons.home, color: Colors.white),
+          icon: const Icon(Icons.home, color: Colors.white),
+          tooltip: 'Home',
           onPressed: () {
             Navigator.pushAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (context) => MyHomePage()),
+              MaterialPageRoute(builder: (context) => const MyHomePage()),
               (route) => false,
             );
           },
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.logout, color: Colors.white),
-            onPressed: () {
-              Provider.of<MyAppState>(context, listen: false).signOut();
-              Navigator.pushReplacementNamed(context, '/');
-            },
+            icon: const Icon(Icons.logout, color: Colors.white),
+            tooltip: 'Sign Out',
+            onPressed: () => _showSignOutDialog(context),
           ),
         ],
       ),
@@ -65,23 +104,48 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       CircleAvatar(
                         radius: 40,
                         backgroundColor: const Color(0xFF3498DB),
-                        child: Icon(
-                          Icons.person,
-                          size: 50,
-                          color: Colors.white,
+                        child: Text(
+                          name.isNotEmpty ? name[0].toUpperCase() : 'A',
+                          style: const TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
-                      SizedBox(width: 20),
+                      const SizedBox(width: 20),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            name,
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF2C3E50),
-                            ),
+                          Row(
+                            children: [
+                              Text(
+                                name,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF2C3E50),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.amber.shade100,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: Colors.amber),
+                                ),
+                                child: const Text(
+                                  'ADMIN',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.orange,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                           Text(
                             'User ID: $userID',
@@ -96,21 +160,21 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   ),
                 ),
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               // Market Management Section
-              Text(
+              const Text(
                 'Market Management',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF2C3E50),
+                  color: Color(0xFF2C3E50),
                 ),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               GridView.count(
                 shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
+                physics: const NeverScrollableScrollPhysics(),
                 crossAxisCount: 2,
                 childAspectRatio: 1.2,
                 children: [
@@ -144,18 +208,18 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   ),
                 ],
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               // Recent Activity Section
-              Text(
+              const Text(
                 'Recent Activity',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF2C3E50),
+                  color: Color(0xFF2C3E50),
                 ),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               Card(
                 elevation: 3,
                 shape: RoundedRectangleBorder(
@@ -163,7 +227,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 ),
                 child: ListView(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   children: [
                     _buildActivityTile(
                       icon: Icons.upload_file,
@@ -171,7 +235,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       subtitle: 'Market: Central Market',
                       date: '2 hours ago',
                     ),
-                    Divider(),
+                    const Divider(),
                     _buildActivityTile(
                       icon: Icons.edit,
                       title: 'Updated Inventory',
@@ -208,13 +272,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               size: 40,
               color: const Color(0xFF3498DB),
             ),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Text(
               title,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFF2C3E50),
+                color: Color(0xFF2C3E50),
               ),
             ),
           ],
@@ -231,7 +295,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   }) {
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: const Color(0xFF3498DB).withOpacity(0.1),
+        backgroundColor: const Color(0xFF3498DB).withValues(alpha: 0.1),
         child: Icon(
           icon,
           color: const Color(0xFF3498DB),
