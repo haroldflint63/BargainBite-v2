@@ -34,9 +34,11 @@ class SubmitChangePage extends StatefulWidget {
 }
 
 class _SubmitChangePageState extends State<SubmitChangePage> {
+  final _formKey = GlobalKey<FormState>();
   final TextEditingController _priceController = TextEditingController();
   String? _selectedLocation;
   late final List<String> _locations; // Use the passed locations
+  bool _isLoading = false;
 
   final TextEditingController _commentController = TextEditingController();
 
@@ -46,6 +48,13 @@ class _SubmitChangePageState extends State<SubmitChangePage> {
     _locations = widget.locations; // Initialize locations from widget
     _selectedLocation =
         _locations.isNotEmpty ? _locations[0] : null; // Set default location
+  }
+
+  @override
+  void dispose() {
+    _priceController.dispose();
+    _commentController.dispose();
+    super.dispose();
   }
 
   Future<int?> _fetchFoodID() async {
@@ -63,6 +72,14 @@ class _SubmitChangePageState extends State<SubmitChangePage> {
   }
 
   void _submitChange() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
     final newPriceText = _priceController.text;
     final location =
         _selectedLocation ?? 'Not specified'; // Use selected location
@@ -70,16 +87,22 @@ class _SubmitChangePageState extends State<SubmitChangePage> {
 
     // Input validation
     if (newPriceText.isEmpty || _selectedLocation == null) {
+      setState(() {
+        _isLoading = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please enter a price and select a location.')),
+        const SnackBar(content: Text('Please enter a price and select a location.')),
       );
       return;
     }
 
     final newPrice = double.tryParse(newPriceText);
     if (newPrice == null) {
+      setState(() {
+        _isLoading = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please enter a valid price.')),
+        const SnackBar(content: Text('Please enter a valid price.')),
       );
       return;
     }
@@ -88,8 +111,11 @@ class _SubmitChangePageState extends State<SubmitChangePage> {
     int? locationID = await _fetchLocationID();
 
     if (foodID == null || locationID == null) {
+      setState(() {
+        _isLoading = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Food item or location not found.')),
+        const SnackBar(content: Text('Food item or location not found.')),
       );
       return;
     }
@@ -108,19 +134,28 @@ class _SubmitChangePageState extends State<SubmitChangePage> {
 
     try {
       await widget.priceSubmissionCrud.insertPriceSubmission(priceSubmission);
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Price submission successful!')),
+        const SnackBar(content: Text('Price submission successful!')),
       );
     } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to submit price: \$e')),
+        SnackBar(content: Text('Failed to submit price: $e')),
       );
       return;
     }
 
+    if (!mounted) return;
     Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => MyHomePage()),
+        MaterialPageRoute(builder: (context) => const MyHomePage()),
         (route) => false); // Navigate to homepage after submission
   }
 
@@ -132,56 +167,78 @@ class _SubmitChangePageState extends State<SubmitChangePage> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: _priceController,
-              decoration: const InputDecoration(
-                labelText: 'New Price',
-                border: OutlineInputBorder(),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _priceController,
+                decoration: const InputDecoration(
+                  labelText: 'New Price',
+                  prefixText: '\$',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                ],
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a price';
+                  }
+                  if (double.tryParse(value) == null) {
+                    return 'Please enter a valid price';
+                  }
+                  return null;
+                },
               ),
-              keyboardType: TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-              ],
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: _selectedLocation,
-              decoration: const InputDecoration(
-                labelText: 'Location',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                value: _selectedLocation,
+                decoration: const InputDecoration(
+                  labelText: 'Location',
+                  border: OutlineInputBorder(),
+                ),
+                items: _locations.map((String location) {
+                  return DropdownMenuItem<String>(
+                    value: location,
+                    child: Text(location),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    _selectedLocation = newValue;
+                  });
+                },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select a location';
+                  }
+                  return null;
+                },
               ),
-              items: _locations.map((String location) {
-                return DropdownMenuItem<String>(
-                  value: location,
-                  child: Text(location),
-                );
-              }).toList(),
-              onChanged: (String? newValue) {
-                setState(() {
-                  _selectedLocation = newValue;
-                });
-              },
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _commentController,
-              decoration: const InputDecoration(
-                labelText: 'Comment (optional)',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _commentController,
+                decoration: const InputDecoration(
+                  labelText: 'Comment (optional)',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 3,
               ),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _submitChange,
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    Colors.lightBlue, // Set the button color to light blue
-              ),
-              child: const Text('Submit'),
-            ),
-          ],
+              const SizedBox(height: 16),
+              _isLoading
+                  ? const CircularProgressIndicator()
+                  : ElevatedButton(
+                      onPressed: _submitChange,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            Colors.lightBlue, // Set the button color to light blue
+                      ),
+                      child: const Text('Submit'),
+                    ),
+            ],
+          ),
         ),
       ),
     );
