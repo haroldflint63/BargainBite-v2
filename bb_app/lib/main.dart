@@ -10,7 +10,7 @@ import 'database/app_database.dart';
 import 'database/app_database_fooditem_crud.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -33,6 +33,30 @@ class MyApp extends StatelessWidget {
             surface: Colors.white,
           ),
           fontFamily: 'Roboto',
+          inputDecorationTheme: InputDecorationTheme(
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Colors.grey.shade300),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Color(0xFF2E8B57), width: 2),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Colors.red),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Colors.red, width: 2),
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          ),
           appBarTheme: const AppBarTheme(
             elevation: 2,
             backgroundColor: Colors.white,
@@ -57,9 +81,9 @@ class MyApp extends StatelessWidget {
         ),
         initialRoute: '/',
         routes: {
-          '/': (context) => MyHomePage(),
+          '/': (context) => const MyHomePage(),
           '/dashboard': (context) =>
-              DashboardPage(), // Define the route for DashboardPage without parameters
+              const DashboardPage(), // Define the route for DashboardPage without parameters
         },
       ),
     );
@@ -84,9 +108,9 @@ class MyAppState extends ChangeNotifier {
     try {
       await _appDatabase.open();
       _foodItemCrud = AppDatabaseFoodItemCrud(_appDatabase.connection);
-      print('Database connection opened');
+      debugPrint('Database connection opened');
     } catch (e) {
-      print('Error opening database connection: $e');
+      debugPrint('Error opening database connection: $e');
     }
   }
 
@@ -95,9 +119,9 @@ class MyAppState extends ChangeNotifier {
   @override
   void dispose() {
     _appDatabase.close().then((_) {
-      print('Database connection closed');
+      debugPrint('Database connection closed');
     }).catchError((e) {
-      print('Error closing database connection: $e');
+      debugPrint('Error closing database connection: $e');
     });
     super.dispose();
   }
@@ -121,6 +145,8 @@ class MyAppState extends ChangeNotifier {
 }
 
 class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key});
+
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
@@ -139,8 +165,8 @@ class _MyHomePageState extends State<MyHomePage> {
           _selectedIndex = 1; // Set to the index of SearchPage
         });
       }),
-      SearchPage(),
-      MapPage(),
+      const SearchPage(),
+      const MapPage(),
     ];
   }
 
@@ -148,6 +174,27 @@ class _MyHomePageState extends State<MyHomePage> {
     setState(() {
       _selectedIndex = index;
     });
+  }
+
+  void _handleAuthButtonPress(BuildContext context) {
+    final appState = Provider.of<MyAppState>(context, listen: false);
+    if (appState.isSignedIn) {
+      if (appState.isAdmin) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const AdminDashboardPage()),
+        );
+      } else {
+        Navigator.pushReplacementNamed(
+            context, '/dashboard'); // Navigate to user dashboard
+      }
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => const LoginPage()), // Navigate to login page
+      );
+    }
   }
 
   @override
@@ -167,29 +214,7 @@ class _MyHomePageState extends State<MyHomePage> {
           Padding(
             padding: const EdgeInsets.only(right: 16.0),
             child: ElevatedButton(
-              onPressed: () {
-                final appState =
-                    Provider.of<MyAppState>(context, listen: false);
-                if (appState.isSignedIn) {
-                  if (appState.isAdmin) {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => AdminDashboardPage()),
-                    );
-                  } else {
-                    Navigator.pushReplacementNamed(
-                        context, '/dashboard'); // Navigate to user dashboard
-                  }
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            LoginPage()), // Navigate to login page
-                  );
-                }
-              },
+              onPressed: () => _handleAuthButtonPress(context),
               child: Text(
                 Provider.of<MyAppState>(context).isSignedIn
                     ? 'MyDash'
@@ -200,26 +225,26 @@ class _MyHomePageState extends State<MyHomePage> {
         ],
       ),
       body: _pages[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: NavigationBar(
         backgroundColor: Colors.white,
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onItemTapped,
+        destinations: const <NavigationDestination>[
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
             label: 'Home',
           ),
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(Icons.search),
             label: 'Search',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.map),
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map),
             label: 'Map',
           ),
         ],
-        currentIndex: _selectedIndex,
-        selectedItemColor: const Color(0xFF2E8B57),
-        unselectedItemColor: Colors.grey,
-        onTap: _onItemTapped,
       ),
     );
   }
