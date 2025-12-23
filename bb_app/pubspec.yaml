@@ -1,9 +1,9 @@
 name: bb_app
-description: A new Flutter project.
+description: BargainBite - Find the best food deals around you and save on your grocery bills. A mobile app for discovering local food prices and comparing deals across stores.
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 0.0.1+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.6.0
@@ -14,12 +14,8 @@ dependencies:
 
   dio: ^4.0.0
   flutter_polyline_points: ^2.1.0
-  #google_maps_flutter: ^2.6.1
-  #google_maps_flutter_android: ^2.8.0
-
   english_words: ^4.0.0
   provider: ^6.1.2
-  #colby
   google_maps_flutter: ^2.0.6
   postgres: ^2.5.4
 
