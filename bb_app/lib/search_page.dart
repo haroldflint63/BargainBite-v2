@@ -10,6 +10,8 @@ import 'database/app_database_pricesubmission_crud.dart'; // Added import for pr
 import 'submit_change_page.dart'; // Import the SubmitChangePage
 
 class SearchPage extends StatefulWidget {
+  const SearchPage({super.key});
+
   @override
   State<SearchPage> createState() => _SearchPageState();
 }
@@ -51,7 +53,7 @@ class _SearchPageState extends State<SearchPage> {
 
       await _loadFoodItems();
     } catch (e) {
-      print('ERROR: Failed to open database connection: \$e');
+      debugPrint('ERROR: Failed to open database connection: $e');
       setState(() {
         _foodItems = [];
       });
@@ -70,9 +72,9 @@ class _SearchPageState extends State<SearchPage> {
       } else {
         foodItems = await foodItemCrud.searchFoodItemsByName(searchQuery);
       }
-      print('DEBUG: Fetched \${foodItems.length} food items from database.');
+      debugPrint('DEBUG: Fetched ${foodItems.length} food items from database.');
       if (foodItems.isEmpty) {
-        print('DEBUG: No food items found in the database.');
+        debugPrint('DEBUG: No food items found in the database.');
       }
       List<StoreFoodItem> storeFoodItems =
           await storeFoodItemCrud.getAllStoreFoodItems();
@@ -117,8 +119,8 @@ class _SearchPageState extends State<SearchPage> {
             nutritionalValues: nutritionalValues,
           ));
         } catch (e) {
-          print(
-              'ERROR: Failed to process FoodItem: \${foodItem.name}, error: \$e');
+          debugPrint(
+              'ERROR: Failed to process FoodItem: ${foodItem.name}, error: $e');
         }
       }
 
@@ -126,8 +128,8 @@ class _SearchPageState extends State<SearchPage> {
         _foodItems = displayItems;
       });
     } catch (e, stacktrace) {
-      print('ERROR: Failed to load food items: \$e');
-      print(stacktrace);
+      debugPrint('ERROR: Failed to load food items: $e');
+      debugPrint(stacktrace.toString());
       setState(() {
         _foodItems = [];
       });
@@ -509,43 +511,6 @@ class FoodItemCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildStockIndicator(String stockStatus) {
-    Color color;
-    IconData icon;
-
-    switch (stockStatus) {
-      case 'In Stock':
-        color = Colors.green;
-        icon = Icons.check_circle;
-        break;
-      case 'Low Stock':
-        color = Colors.orange;
-        icon = Icons.warning;
-        break;
-      case 'Out of Stock':
-        color = Colors.red;
-        icon = Icons.cancel;
-        break;
-      default:
-        color = Colors.grey;
-        icon = Icons.help;
-    }
-
-    return Row(
-      children: [
-        Icon(icon, color: color, size: 16),
-        const SizedBox(width: 4),
-        Text(
-          stockStatus,
-          style: TextStyle(
-            color: color,
-            fontSize: 12,
-          ),
-        ),
-      ],
     );
   }
 }
