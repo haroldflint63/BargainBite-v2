@@ -9,12 +9,13 @@ class AppDatabase {
 
   PostgreSQLConnection get connection {
     if (_connection == null || _connection!.isClosed) {
+      // TODO: Replace with your database credentials
       _connection = PostgreSQLConnection(
-        '192.168.1.125',
+        'YOUR_DB_HOST',
         5432,
-        'local_BB',
-        username: 'postgres',
-        password: 'tiredspider',
+        'YOUR_DB_NAME',
+        username: 'YOUR_DB_USERNAME',
+        password: 'YOUR_DB_PASSWORD',
         timeoutInSeconds: 30,
         queryTimeoutInSeconds: 30,
         timeZone: 'UTC',
@@ -27,12 +28,13 @@ class AppDatabase {
 
   PostgreSQLConnection _getConnection() {
     if (_connection == null || _connection!.isClosed) {
+      // TODO: Replace with your database credentials
       return PostgreSQLConnection(
-        '192.168.1.125',
+        'YOUR_DB_HOST',
         5432,
-        'local_BB',
-        username: 'postgres',
-        password: 'tiredspider',
+        'YOUR_DB_NAME',
+        username: 'YOUR_DB_USERNAME',
+        password: 'YOUR_DB_PASSWORD',
         timeoutInSeconds: 30,
         queryTimeoutInSeconds: 30,
         timeZone: 'UTC',
@@ -63,9 +65,6 @@ class AppDatabase {
       await _connection!.close();
     }
   }
-
-  // Fetch Data Section
-  List<dynamic> _fetchDataFuture = [];
 
   Future<void> init() async {
     _connection ??= _getConnection();

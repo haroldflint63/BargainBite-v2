@@ -32,13 +32,13 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    // Initialize your PostgreSQL connection here
+    // TODO: Replace with your database credentials
     connection = PostgreSQLConnection(
-      '192.168.1.125', // replace with your host
-      5432, // replace with your port
-      'local_BB', // replace with your database name
-      username: 'postgres', // replace with your username
-      password: 'tiredspider', // replace with your password
+      'YOUR_DB_HOST',
+      5432,
+      'YOUR_DB_NAME',
+      username: 'YOUR_DB_USERNAME',
+      password: 'YOUR_DB_PASSWORD',
     );
     connection.open().then((_) {
       if (mounted) {

@@ -4,16 +4,17 @@ class AppDatabase {
   PostgreSQLConnection? connection;
 
   AppDatabase() {
+    // TODO: Replace with your database credentials
     connection = PostgreSQLConnection(
       // for external device like mobile phone use domain.com or
-      // your computer machine IP address (i.e,192.168.0.1,etc)
+      // your computer machine IP address (i.e,YOUR_IP_ADDRESS,etc)
       // when using AVD add this IP 10.0.2.2 if ping 10.0.2.2 works in AVD
       // AVD = Android Virtual Device
-      '192.168.1.125',
+      'YOUR_DB_HOST',
       5432,
-      'local_BB',
-      username: 'postgres',
-      password: 'tiredspider',
+      'YOUR_DB_NAME',
+      username: 'YOUR_DB_USERNAME',
+      password: 'YOUR_DB_PASSWORD',
       timeoutInSeconds: 30,
       queryTimeoutInSeconds: 30,
       timeZone: 'UTC',

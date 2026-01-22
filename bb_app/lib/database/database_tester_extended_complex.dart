@@ -258,12 +258,13 @@ class DatabaseTesterExtended {
 }
 
 Future<void> main() async {
+  // TODO: Replace with your database credentials
   final connection = PostgreSQLConnection(
-    '192.168.1.125',
+    'YOUR_DB_HOST',
     5432,
-    'local_BB',
-    username: 'postgres',
-    password: 'tiredspider',
+    'YOUR_DB_NAME',
+    username: 'YOUR_DB_USERNAME',
+    password: 'YOUR_DB_PASSWORD',
     timeoutInSeconds: 30,
     queryTimeoutInSeconds: 30,
     timeZone: 'UTC',

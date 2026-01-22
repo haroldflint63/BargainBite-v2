@@ -1,0 +1,524 @@
+import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+class MapPage extends StatefulWidget {
+  const MapPage({super.key});
+
+  @override
+  State<MapPage> createState() => _MapPageState();
+}
+
+class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
+  GoogleMapController? _googleMapController;
+  MapType _currentMapType = MapType.normal;
+  final Set<Marker> _markers = {};
+  bool _isMapLoading = true;
+  late AnimationController _animationController;
+  bool _showLegend = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        setState(() {
+          _showLegend = true;
+        });
+        _animationController.forward();
+      }
+    });
+    _markers.add(Marker(
+      markerId: const MarkerId('marker1'),
+      position: const LatLng(34.2374, -118.5279),
+      infoWindow: const InfoWindow(
+        title: 'CSUN Bookstore',
+        snippet: '🛍️ University bookstore with supplies and snacks',
+      ),
+      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+    ));
+    _markers.add(Marker(
+      markerId: const MarkerId('marker2'),
+      position: const LatLng(34.23907, -118.53124),
+      infoWindow: const InfoWindow(
+        title: 'Sierra Center',
+        snippet: '🍽️ Student dining and food services',
+      ),
+      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange),
+    ));
+    _markers.add(Marker(
+      markerId: const MarkerId('marker3'),
+      position: const LatLng(34.241235, -118.529778),
+      infoWindow: const InfoWindow(
+        title: 'Arbor Court',
+        snippet: '🍕 Food court with multiple dining options',
+      ),
+      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange),
+    ));
+    _markers.add(Marker(
+      markerId: const MarkerId('marker4'),
+      position: const LatLng(34.23957, -118.52704),
+      infoWindow: const InfoWindow(
+        title: 'Southwest Addition',
+        snippet: '🏪 Campus marketplace and dining',
+      ),
+      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
+    ));
+    _markers.add(Marker(
+      markerId: const MarkerId('marker5'),
+      position: const LatLng(34.24021, -118.52930),
+      infoWindow: const InfoWindow(
+        title: 'University Library',
+        snippet: '☕ Campus library with café',
+      ),
+      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueViolet),
+    ));
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    _googleMapController?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        elevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF6366F1), // Indigo-500
+                Color(0xFF8B5CF6), // Violet-500
+                Color(0xFFEC4899), // Pink-500
+              ],
+            ),
+          ),
+        ),
+        foregroundColor: Colors.white,
+        title: const Row(
+          children: [
+            Icon(Icons.map_rounded, color: Colors.white, size: 24),
+            SizedBox(width: 8),
+            Text(
+              'Campus Food Map',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFF8FAFC), // Slate-50
+              Color(0xFFE0E7FF), // Indigo-100
+            ],
+          ),
+        ),
+        child: Stack(
+          children: [
+            GoogleMap(
+              initialCameraPosition: const CameraPosition(
+                target: LatLng(34.2383, -118.53),
+                zoom: 16,
+              ),
+              markers: _markers,
+              mapType: _currentMapType,
+              myLocationEnabled: true,
+              myLocationButtonEnabled: false,
+              zoomControlsEnabled: false,
+              compassEnabled: true,
+              mapToolbarEnabled: false,
+              onMapCreated: (controller) {
+                _googleMapController = controller;
+                Future.delayed(const Duration(milliseconds: 500), () {
+                  if (mounted) {
+                    setState(() {
+                      _isMapLoading = false;
+                    });
+                  }
+                });
+              },
+            ),
+            if (_isMapLoading)
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFFF8FAFC),
+                      Color(0xFFDDD6FE),
+                    ],
+                  ),
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0xFF6366F1),
+                              Color(0xFF8B5CF6),
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF6366F1).withAlpha(102),
+                              blurRadius: 20,
+                              spreadRadius: 5,
+                            ),
+                          ],
+                        ),
+                        child: const CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 3,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Loading map...',
+                        style: TextStyle(
+                          color: Color(0xFF4C1D95),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            Positioned(
+              top: 16,
+              right: 16,
+              child: Column(
+                children: [
+                  _buildMapTypeButton(),
+                  const SizedBox(height: 12),
+                  _buildRecenterButton(),
+                  const SizedBox(height: 12),
+                  _buildZoomControls(),
+                ],
+              ),
+            ),
+            Positioned(
+              bottom: 20,
+              left: 20,
+              right: 20,
+              child: AnimatedOpacity(
+                opacity: _showLegend ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 600),
+                curve: Curves.easeInOut,
+                child: AnimatedSlide(
+                  offset: _showLegend ? Offset.zero : const Offset(0, 0.3),
+                  duration: const Duration(milliseconds: 600),
+                  curve: Curves.easeOutCubic,
+                  child: _buildLegendCard(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMapTypeButton() {
+    return Material(
+      elevation: 8,
+      borderRadius: BorderRadius.circular(16),
+      shadowColor: const Color(0xFF6366F1).withAlpha(102),
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            _currentMapType = _currentMapType == MapType.normal
+                ? MapType.hybrid
+                : MapType.normal;
+          });
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFFFFFFF),
+                Color(0xFFF3F4F6),
+              ],
+            ),
+            border: Border.all(
+              color: const Color(0xFF6366F1).withAlpha(51),
+              width: 1.5,
+            ),
+          ),
+          child: Icon(
+            _currentMapType == MapType.normal
+                ? Icons.satellite_alt_rounded
+                : Icons.map_rounded,
+            color: const Color(0xFF6366F1),
+            size: 26,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRecenterButton() {
+    return Material(
+      elevation: 8,
+      borderRadius: BorderRadius.circular(16),
+      shadowColor: const Color(0xFF8B5CF6).withAlpha(102),
+      child: InkWell(
+        onTap: () {
+          _googleMapController?.animateCamera(
+            CameraUpdate.newCameraPosition(
+              const CameraPosition(
+                target: LatLng(34.2383, -118.53),
+                zoom: 16,
+              ),
+            ),
+          );
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFFFFFFF),
+                Color(0xFFF3F4F6),
+              ],
+            ),
+            border: Border.all(
+              color: const Color(0xFF8B5CF6).withAlpha(51),
+              width: 1.5,
+            ),
+          ),
+          child: const Icon(
+            Icons.my_location_rounded,
+            color: Color(0xFF8B5CF6),
+            size: 26,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildZoomControls() {
+    return Material(
+      elevation: 8,
+      borderRadius: BorderRadius.circular(16),
+      shadowColor: const Color(0xFFEC4899).withAlpha(102),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFFFFFFF),
+              Color(0xFFF3F4F6),
+            ],
+          ),
+          border: Border.all(
+            color: const Color(0xFFEC4899).withAlpha(51),
+            width: 1.5,
+          ),
+        ),
+        child: Column(
+          children: [
+            InkWell(
+              onTap: () {
+                _googleMapController?.animateCamera(CameraUpdate.zoomIn());
+              },
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(16)),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                child: const Icon(
+                  Icons.add_rounded,
+                  color: Color(0xFFEC4899),
+                  size: 26,
+                ),
+              ),
+            ),
+            Container(
+              height: 1,
+              margin: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    const Color(0xFFEC4899).withAlpha(51),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+            InkWell(
+              onTap: () {
+                _googleMapController?.animateCamera(CameraUpdate.zoomOut());
+              },
+              borderRadius:
+                  const BorderRadius.vertical(bottom: Radius.circular(16)),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                child: const Icon(
+                  Icons.remove_rounded,
+                  color: Color(0xFFEC4899),
+                  size: 26,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLegendCard() {
+    return Card(
+      elevation: 12,
+      shadowColor: const Color(0xFF6366F1).withAlpha(76),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFFFFFFF),
+              Color(0xFFFAF5FF),
+              Color(0xFFF5F3FF),
+            ],
+          ),
+          border: Border.all(
+            color: const Color(0xFF8B5CF6).withAlpha(76),
+            width: 2,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFF6366F1),
+                          Color(0xFF8B5CF6),
+                          Color(0xFFEC4899),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF6366F1).withAlpha(76),
+                          blurRadius: 8,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.info_outline_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Text(
+                    'Location Guide',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: Color(0xFF4C1D95),
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildLegendItem(Colors.red, 'Store'),
+                  _buildLegendItem(Colors.orange, 'Dining'),
+                  _buildLegendItem(Colors.blue, 'Market'),
+                  _buildLegendItem(Colors.purple, 'Café'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLegendItem(Color color, String label) {
+    return Row(
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: color.withAlpha(102),
+                blurRadius: 4,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF6B7280),
+            letterSpacing: 0.3,
+          ),
+        ),
+      ],
+    );
+  }
+}

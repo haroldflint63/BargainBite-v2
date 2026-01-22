@@ -12,6 +12,12 @@
 .swiftpm/
 migrate_working_dir/
 
+# Sensitive configuration files - DO NOT COMMIT
+.env
+.env.local
+config.dart
+secrets.dart
+
 # IntelliJ related
 *.iml
 *.ipr

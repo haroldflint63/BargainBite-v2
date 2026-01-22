@@ -18,6 +18,10 @@ dependencies:
   provider: ^6.1.2
   google_maps_flutter: ^2.0.6
   postgres: ^2.5.4
+  cached_network_image: ^3.3.0
+  shimmer: ^3.0.0
+  http: ^1.1.0
+  lottie: ^3.1.0
 
 dev_dependencies:
   flutter_test:
@@ -27,3 +31,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  
+  # Add CSUN logo and assets
+  assets:
+    - assets/images/
