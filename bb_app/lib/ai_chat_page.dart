@@ -227,7 +227,7 @@ class _AIChatPageState extends State<AIChatPage> with TickerProviderStateMixin {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFFD22630).withOpacity(0.1),
+                    const Color(0xFFD22630).withValues(alpha: 0.1),
                     Colors.white,
                   ],
                 ),
@@ -272,7 +272,7 @@ class _AIChatPageState extends State<AIChatPage> with TickerProviderStateMixin {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.white,
-                    const Color(0xFFD22630).withOpacity(0.02),
+                    const Color(0xFFD22630).withValues(alpha: 0.02),
                   ],
                 ),
               ),
@@ -313,7 +313,7 @@ class _AIChatPageState extends State<AIChatPage> with TickerProviderStateMixin {
                                 width: 8,
                                 height: 8,
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.withOpacity(0.5 + value * 0.5),
+                                  color: Colors.grey.withValues(alpha: 0.5 + value * 0.5),
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -336,7 +336,7 @@ class _AIChatPageState extends State<AIChatPage> with TickerProviderStateMixin {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFFD22630).withOpacity(0.1),
+                      const Color(0xFFD22630).withValues(alpha: 0.1),
                       Colors.white,
                     ],
                   ),
@@ -363,7 +363,7 @@ class _AIChatPageState extends State<AIChatPage> with TickerProviderStateMixin {
                   color: Colors.white,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 10,
                       offset: const Offset(0, -2),
                     ),
@@ -451,7 +451,7 @@ class _AIChatPageState extends State<AIChatPage> with TickerProviderStateMixin {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 5,
                     offset: const Offset(0, 2),
                   ),
@@ -473,7 +473,7 @@ class _AIChatPageState extends State<AIChatPage> with TickerProviderStateMixin {
                     _formatTime(message.timestamp),
                     style: TextStyle(
                       color: message.isUser 
-                          ? Colors.white.withOpacity(0.7) 
+                          ? Colors.white.withValues(alpha: 0.7) 
                           : Colors.grey[600],
                       fontSize: 11,
                     ),

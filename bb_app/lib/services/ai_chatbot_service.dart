@@ -1,90 +1,174 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as developer;
+
 import 'package:http/http.dart' as http;
 
-/// AI Chatbot service for food ordering assistance
-/// Uses Groq API (FREE tier - very fast inference)
-/// Alternative: Hugging Face conversational models
+import '../config/app_config.dart';
+
+/// Result returned from a chatbot turn. `usedFallback` lets the UI surface
+/// whether the response came from the LLM or the offline rule-based engine.
+class ChatbotResponse {
+  final String text;
+  final bool usedFallback;
+  final String? errorReason;
+
+  const ChatbotResponse(this.text, {this.usedFallback = false, this.errorReason});
+}
+
+/// Conversational assistant for BargainBite.
+///
+/// Network calls go to Cohere's `/v2/chat` endpoint. Failures are logged via
+/// `dart:developer` and degrade gracefully to a deterministic rule-based
+/// responder so the UI is always interactive — even offline or without a key.
+///
+/// The HTTP client is injectable for unit testing.
 class AIChatbotService {
-  // Groq API - Free tier available at https://console.groq.com
-  static const String _groqApiUrl = 'https://api.groq.com/openai/v1/chat/completions';
-  static const String _groqApiKey = '***REMOVED***';
-  
+  AIChatbotService({http.Client? httpClient})
+      : _http = httpClient ?? http.Client();
+
+  static const String _logName = 'bb_app.AIChatbotService';
+
+  final http.Client _http;
   final List<Map<String, String>> _conversationHistory = [];
-  
-  /// Send a message to the AI chatbot and get a response
-  Future<String> sendMessage(String userMessage, {
+
+  /// Whether the LLM backend is configured. UI can use this to show a badge.
+  bool get isLlmEnabled => AppConfig.hasCohere;
+
+  /// Send a message and return a response. Always succeeds — falls back to a
+  /// rule-based responder if the LLM is unavailable.
+  Future<ChatbotResponse> sendMessageDetailed(
+    String userMessage, {
     required List<Map<String, dynamic>> availableFoods,
     required Map<String, dynamic>? userContext,
   }) async {
-    // Add user message to history
-    _conversationHistory.add({
-      'role': 'user',
-      'content': userMessage,
-    });
-    
-    // Build system prompt with context
+    _conversationHistory.add({'role': 'user', 'content': userMessage});
     final systemPrompt = _buildSystemPrompt(availableFoods, userContext);
-    
-    try {
-      // Try Groq API first (fastest)
-      final response = await _callGroqAPI(systemPrompt, userMessage);
-      if (response != null) {
-        _conversationHistory.add({
-          'role': 'assistant',
-          'content': response,
-        });
-        return response;
+
+    if (AppConfig.hasCohere) {
+      try {
+        final response = await _callCohereAPI(systemPrompt);
+        if (response != null) {
+          _conversationHistory.add({'role': 'assistant', 'content': response});
+          return ChatbotResponse(response);
+        }
+      } catch (e, st) {
+        developer.log(
+          'Cohere call failed; falling back to rule-based responder',
+          name: _logName,
+          error: e,
+          stackTrace: st,
+        );
       }
-    } catch (e) {
-      // Fallback to rule-based responses
     }
-    
-    // Use intelligent fallback
-    final fallbackResponse = _generateIntelligentResponse(
+
+    final fallback = _generateIntelligentResponse(
       userMessage,
       availableFoods,
       userContext,
     );
-    
-    _conversationHistory.add({
-      'role': 'assistant',
-      'content': fallbackResponse,
-    });
-    
-    return fallbackResponse;
+    _conversationHistory.add({'role': 'assistant', 'content': fallback});
+    return ChatbotResponse(
+      fallback,
+      usedFallback: true,
+      errorReason: AppConfig.hasCohere ? 'llm_unavailable' : 'no_api_key',
+    );
   }
-  
-  /// Call Groq API for fast AI inference
-  Future<String?> _callGroqAPI(String systemPrompt, String userMessage) async {
-    try {
-      final messages = [
-        {'role': 'system', 'content': systemPrompt},
-        ..._conversationHistory.take(10), // Last 10 messages for context
-      ];
-      
-      final response = await http.post(
-        Uri.parse(_groqApiUrl),
-        headers: {
-          'Authorization': 'Bearer $_groqApiKey',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'model': 'mixtral-8x7b-32768', // Fast and free
-          'messages': messages,
-          'temperature': 0.7,
-          'max_tokens': 500,
-        }),
-      ).timeout(const Duration(seconds: 10));
-      
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['choices'][0]['message']['content'] as String;
+
+  /// Backward-compatible wrapper returning just the text.
+  Future<String> sendMessage(
+    String userMessage, {
+    required List<Map<String, dynamic>> availableFoods,
+    required Map<String, dynamic>? userContext,
+  }) async {
+    final r = await sendMessageDetailed(
+      userMessage,
+      availableFoods: availableFoods,
+      userContext: userContext,
+    );
+    return r.text;
+  }
+
+  /// Calls Cohere `/v2/chat` with retry + timeout. Returns `null` on
+  /// non-retryable failures so the caller can fall back.
+  Future<String?> _callCohereAPI(String systemPrompt) async {
+    final messages = <Map<String, String>>[
+      {'role': 'system', 'content': systemPrompt},
+      ..._conversationHistory.take(AppConfig.aiHistoryWindow),
+    ];
+
+    final body = jsonEncode({
+      'model': AppConfig.cohereModel,
+      'messages': messages,
+      'temperature': 0.7,
+      'max_tokens': AppConfig.aiMaxTokens,
+    });
+
+    final headers = {
+      'Authorization': 'Bearer ${AppConfig.cohereApiKey}',
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+    final uri = Uri.parse(AppConfig.cohereBaseUrl);
+
+    Object? lastError;
+    for (var attempt = 0; attempt <= AppConfig.aiMaxRetries; attempt++) {
+      try {
+        final response = await _http
+            .post(uri, headers: headers, body: body)
+            .timeout(AppConfig.aiRequestTimeout);
+
+        if (response.statusCode == 200) {
+          return _parseCohereResponse(response.body);
+        }
+
+        // Auth / client errors are not worth retrying.
+        if (response.statusCode == 401 || response.statusCode == 403) {
+          developer.log(
+            'Cohere auth failed (${response.statusCode}). Check COHERE_API_KEY.',
+            name: _logName,
+          );
+          return null;
+        }
+
+        // 429 / 5xx — retry with backoff
+        lastError = 'HTTP ${response.statusCode}';
+      } on TimeoutException catch (e) {
+        lastError = e;
+      } on http.ClientException catch (e) {
+        lastError = e;
       }
-    } catch (e) {
-      return null;
+
+      if (attempt < AppConfig.aiMaxRetries) {
+        final delayMs = 250 * (1 << attempt); // 250, 500, 1000...
+        await Future<void>.delayed(Duration(milliseconds: delayMs));
+      }
+    }
+
+    developer.log(
+      'Cohere request failed after ${AppConfig.aiMaxRetries + 1} attempts: $lastError',
+      name: _logName,
+    );
+    return null;
+  }
+
+  /// Parses Cohere v2 `/chat` response: `{ message: { content: [{ text }] } }`.
+  static String? _parseCohereResponse(String body) {
+    try {
+      final data = jsonDecode(body);
+      final content = data['message']?['content'];
+      if (content is List && content.isNotEmpty) {
+        final first = content.first;
+        if (first is Map && first['text'] is String) {
+          return (first['text'] as String).trim();
+        }
+      }
+    } catch (_) {
+      // fall through to null
     }
     return null;
   }
+
   
   String _buildSystemPrompt(
     List<Map<String, dynamic>> foods,
@@ -104,7 +188,7 @@ class AIChatbotService {
       
       if (temp != null && condition != null) {
         weatherContext = '''\n\nCurrent Weather in Northridge:
-- Temperature: ${temp}°F
+- Temperature: $temp°F
 - Condition: $condition
 - Recommended food types: ${suggestions?.join(', ') ?? 'various options'}''';
       }
@@ -151,12 +235,14 @@ Focus on value, taste, and student budget.''';
           
           String foodList = '';
           if (matchingFoods.isNotEmpty) {
-            foodList = '\n\nPerfect for this weather:\n' + matchingFoods.map((f) => 
-              '• ${f['name']} - \$${(f['price'] as double).toStringAsFixed(2)}'
-            ).join('\n');
+            final lines = matchingFoods
+                .map((f) =>
+                    '• ${f['name']} - \$${(f['price'] as double).toStringAsFixed(2)}')
+                .join('\n');
+            foodList = '\n\nPerfect for this weather:\n$lines';
           }
           
-          return "$icon It's ${temp}°F outside - $condition!\n\nGreat weather for: ${suggestions.join(', ')}$foodList";
+          return "$icon It's $temp°F outside - $condition!\n\nGreat weather for: ${suggestions.join(', ')}$foodList";
         }
       }
       return "I'd love to give you weather-based suggestions! The weather service is updating right now. 🌤️";
@@ -172,7 +258,7 @@ Focus on value, taste, and student budget.''';
         final temp = weather['temperature'] as int?;
         if (temp != null) {
           final tempDesc = temp > 80 ? 'hot' : temp > 60 ? 'nice' : temp > 40 ? 'cool' : 'cold';
-          weatherGreeting = ' It\'s a $tempDesc day at ${temp}°F!';
+          weatherGreeting = ' It\'s a $tempDesc day at $temp°F!';
         }
       }
       return "Hey! 👋 I'm your BargainBites AI assistant.$weatherGreeting I can help you find great food deals, recommend meals based on your preferences and the weather, or answer questions about our menu. What are you hungry for?";

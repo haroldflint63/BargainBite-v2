@@ -126,7 +126,7 @@ class _EnhancedHomeContentState extends State<EnhancedHomeContent>
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFD22630).withOpacity(0.3),
+            color: const Color(0xFFD22630).withValues(alpha: 0.3),
             blurRadius: 24,
             spreadRadius: 0,
             offset: const Offset(0, 12),
@@ -161,7 +161,7 @@ class _EnhancedHomeContentState extends State<EnhancedHomeContent>
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withOpacity(0.1),
+                    Colors.white.withValues(alpha: 0.1),
                     Colors.transparent,
                   ],
                 ),
@@ -179,10 +179,10 @@ class _EnhancedHomeContentState extends State<EnhancedHomeContent>
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.3),
+                            color: Colors.white.withValues(alpha: 0.3),
                             width: 1.5,
                           ),
                         ),
@@ -242,7 +242,7 @@ class _EnhancedHomeContentState extends State<EnhancedHomeContent>
                           borderRadius: BorderRadius.circular(16),
                         ),
                         elevation: 8,
-                        shadowColor: Colors.black.withOpacity(0.3),
+                        shadowColor: Colors.black.withValues(alpha: 0.3),
                       ),
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -307,7 +307,7 @@ class _EnhancedHomeContentState extends State<EnhancedHomeContent>
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.2),
+            color: Colors.blue.withValues(alpha: 0.2),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),
@@ -431,7 +431,7 @@ class _EnhancedHomeContentState extends State<EnhancedHomeContent>
         border: Border.all(color: color.shade200),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.2),
+            color: color.withValues(alpha: 0.2),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -518,7 +518,7 @@ class _EnhancedHomeContentState extends State<EnhancedHomeContent>
               border: Border.all(color: color.shade200),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.3),
+                  color: color.withValues(alpha: 0.3),
                   blurRadius: 12,
                   offset: const Offset(0, 6),
                 ),
@@ -542,7 +542,7 @@ class _EnhancedHomeContentState extends State<EnhancedHomeContent>
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
+                              color: Colors.black.withValues(alpha: 0.1),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -688,7 +688,7 @@ class _EnhancedHomeContentState extends State<EnhancedHomeContent>
           border: Border.all(color: Colors.grey.shade200),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),

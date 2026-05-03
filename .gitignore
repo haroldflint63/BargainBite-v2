@@ -1,0 +1,29 @@
+# BargainBite Root .gitignore
+
+# Sensitive configuration - NEVER commit actual credentials
+.env
+.env.local
+*.credentials
+*_secrets.*
+
+# Database dumps with sensitive data
+*.sql.backup
+database_backup/
+
+# Configuration files with actual values
+config_actual.md
+actual_config/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+

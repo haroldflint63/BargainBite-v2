@@ -1,0 +1,14 @@
+{
+  "name": "bargainbite-simulation",
+  "version": "1.0.0",
+  "description": "BargainBite 3D Simulation",
+  "type": "module",
+  "main": "simulation3d.js",
+  "scripts": {
+    "start": "npx http-server -p 8080 -o index3d.html",
+    "dev": "npx http-server -p 8080"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  }
+}

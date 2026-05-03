@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏙️ Enhanced Smallville 3D - Stanford Generative Agents</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        #container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        #ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            pointer-events: none;
+        }
+        
+        header {
+            background: linear-gradient(135deg, rgba(26, 115, 232, 0.95) 0%, rgba(21, 87, 176, 0.95) 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            pointer-events: auto;
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        
+        .info-panel {
+            position: absolute;
+            top: 140px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            min-width: 300px;
+            max-width: 400px;
+            max-height: calc(100vh - 180px);
+            overflow-y: auto;
+            pointer-events: auto;
+        }
+        
+        .info-section {
+            margin-bottom: 20px;
+        }
+        
+        .info-section h3 {
+            color: #1A73E8;
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8edf3 100%);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #1A73E8;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1A73E8;
+        }
+        
+        .agent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .agent-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            border-left: 3px solid #1A73E8;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .agent-item:hover {
+            background: #e8f0fe;
+            transform: translateX(4px);
+        }
+        
+        .agent-name {
+            font-weight: 600;
+            color: #1A73E8;
+            margin-bottom: 4px;
+        }
+        
+        .agent-status {
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            pointer-events: auto;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #1A73E8 0%, #1557B0 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(26, 115, 232, 0.4);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 115, 232, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #5f6368 0%, #3c4043 100%);
+            box-shadow: 0 4px 15px rgba(95, 99, 104, 0.4);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(95, 99, 104, 0.6);
+        }
+        
+        .legend {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            pointer-events: auto;
+        }
+        
+        .legend h4 {
+            color: #1A73E8;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .architecture-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .memory-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34A853;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: #1A73E8;
+            border-radius: 3px;
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+            background: #1557B0;
+        }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    
+    <div id="ui">
+        <header>
+            <h1>
+                🏙️ Enhanced Smallville 3D Simulation
+                <span class="architecture-badge">Stanford Architecture</span>
+            </h1>
+            <div class="subtitle">
+                Production-grade generative agents with memory, planning, and reflection
+            </div>
+        </header>
+        
+        <div class="info-panel scrollbar-custom">
+            <div class="info-section">
+                <h3>📊 Simulation Statistics</h3>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Interactions</div>
+                        <div class="stat-value" id="interactionCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Sim Time</div>
+                        <div class="stat-value" id="simTime" style="font-size: 14px;">--:--</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Active Agents</div>
+                        <div class="stat-value">7</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Memories</div>
+                        <div class="stat-value" id="memoryCount">0</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>👥 Active Agents</h3>
+                <div class="agent-list" id="agentList">
+                    <!-- Agents will be populated dynamically -->
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3>🧠 Architecture Features</h3>
+                <div style="font-size: 13px; line-height: 1.6; color: #555;">
+                    <div style="margin-bottom: 8px;">
+                        <span class="memory-indicator"></span>
+                        <strong>Associative Memory</strong> - Recency, importance, relevance scoring
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <span class="memory-indicator"></span>
+                        <strong>Reflection System</strong> - Periodic insight generation
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <span class="memory-indicator"></span>
+                        <strong>Planning Module</strong> - Daily and hourly scheduling
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <span class="memory-indicator"></span>
+                        <strong>Emergent Behavior</strong> - Natural interactions and conversations
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="playBtn">
+                <span id="playIcon">▶</span>
+                <span id="playText">Play</span>
+            </button>
+            <button class="btn btn-secondary" id="resetBtn">
+                <span>🔄</span>
+                <span>Reset</span>
+            </button>
+        </div>
+        
+        <div class="legend">
+            <h4>Location Types</h4>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #4285F4;"></div>
+                <span>Campus / Education</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #FBBC04;"></div>
+                <span>Shopping / Retail</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #34A853;"></div>
+                <span>Parks / Recreation</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #EA4335;"></div>
+                <span>Residential</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #FF6F00;"></div>
+                <span>Dining / Cafes</span>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="./simulation3d_enhanced.js"></script>
+</body>
+</html>

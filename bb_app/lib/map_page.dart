@@ -735,7 +735,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
         // Filter chips
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          color: Colors.white.withOpacity(0.9),
+          color: Colors.white.withValues(alpha: 0.9),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -760,8 +760,8 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                const Color(0xFFD22630).withOpacity(0.1),
-                Colors.black.withOpacity(0.05),
+                const Color(0xFFD22630).withValues(alpha: 0.1),
+                Colors.black.withValues(alpha: 0.05),
               ],
             ),
           ),
@@ -812,7 +812,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                         end: Alignment.bottomRight,
                         colors: [
                           Colors.white,
-                          const Color(0xFFD22630).withOpacity(0.05),
+                          const Color(0xFFD22630).withValues(alpha: 0.05),
                         ],
                       ),
                     ),
@@ -855,7 +855,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFD22630).withOpacity(0.1),
+                                          color: const Color(0xFFD22630).withValues(alpha: 0.1),
                                           borderRadius: BorderRadius.circular(8),
                                         ),
                                         child: Text(
@@ -875,7 +875,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                                             vertical: 4,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.orange.withOpacity(0.2),
+                                            color: Colors.orange.withValues(alpha: 0.2),
                                             borderRadius: BorderRadius.circular(8),
                                           ),
                                           child: const Row(
@@ -1090,7 +1090,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                     gradient: LinearGradient(
                       colors: [
                         Colors.white,
-                        const Color(0xFFD22630).withOpacity(0.05),
+                        const Color(0xFFD22630).withValues(alpha: 0.05),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(12),
@@ -1117,7 +1117,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.orange.withOpacity(0.2),
+                                  color: Colors.orange.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Row(
@@ -1201,13 +1201,13 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
             borderRadius: BorderRadius.circular(20),
             gradient: isSelected
                 ? LinearGradient(
-                    colors: [color, color.withOpacity(0.7)],
+                    colors: [color, color.withValues(alpha: 0.7)],
                   )
                 : const LinearGradient(
                     colors: [Colors.white, Color(0xFFF3F4F6)],
                   ),
             border: Border.all(
-              color: isSelected ? color : color.withOpacity(0.3),
+              color: isSelected ? color : color.withValues(alpha: 0.3),
               width: 2,
             ),
           ),
@@ -1259,8 +1259,8 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFF6366F1).withOpacity(0.1),
-                    const Color(0xFF8B5CF6).withOpacity(0.1),
+                    const Color(0xFF6366F1).withValues(alpha: 0.1),
+                    const Color(0xFF8B5CF6).withValues(alpha: 0.1),
                   ],
                 ),
                 borderRadius: const BorderRadius.only(
@@ -1344,7 +1344,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: _getCategoryColor(store.category).withOpacity(0.2),
+                                color: _getCategoryColor(store.category).withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -1480,8 +1480,8 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: hasDeal
-                                  ? const Color(0xFFEF4444).withOpacity(0.3)
-                                  : const Color(0xFF6366F1).withOpacity(0.2),
+                                  ? const Color(0xFFEF4444).withValues(alpha: 0.3)
+                                  : const Color(0xFF6366F1).withValues(alpha: 0.2),
                               width: 1.5,
                             ),
                           ),

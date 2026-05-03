@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏙️ Smallville - Northridge, CA | Mini City Simulation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #app {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            width: 95vw;
+            height: 95vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1A73E8 0%, #1557B0 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        
+        .controls {
+            padding: 15px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-play {
+            background: linear-gradient(135deg, #34A853 0%, #2E7D32 100%);
+            color: white;
+        }
+        
+        .btn-step {
+            background: linear-gradient(135deg, #1A73E8 0%, #1557B0 100%);
+            color: white;
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, #EA4335 0%, #C5221F 100%);
+            color: white;
+        }
+        
+        .day-counter {
+            margin-left: auto;
+            background: linear-gradient(135deg, #FBBC04 0%, #F9AB00 100%);
+            color: #1a1a1a;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(251, 188, 4, 0.3);
+        }
+        
+        #canvas-container {
+            flex: 1;
+            display: flex;
+            background: #f0f0f0;
+            position: relative;
+        }
+        
+        canvas {
+            display: block;
+            margin: auto;
+            background: white;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e0e0e0;
+            border-top-color: #1A73E8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>🏙️ Smallville - Northridge, CA</h1>
+            <div class="subtitle">Multi-Agent Generative City Simulation • Premium Material Design</div>
+        </header>
+        
+        <div class="controls">
+            <button class="btn-play" id="playBtn">
+                <span id="playIcon">▶</span>
+                <span id="playText">Play</span>
+            </button>
+            <button class="btn-step" id="stepBtn">
+                → Step
+            </button>
+            <button class="btn-reset" id="resetBtn">
+                ↺ Reset
+            </button>
+            <div class="day-counter">
+                Day <span id="dayCount">1</span>
+            </div>
+        </div>
+        
+        <div id="canvas-container">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                Initializing simulation...
+            </div>
+            <canvas id="cityCanvas"></canvas>
+        </div>
+    </div>
+    
+    <script src="simulation.js"></script>
+</body>
+</html>

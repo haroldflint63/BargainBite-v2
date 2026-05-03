@@ -457,7 +457,7 @@ class _SearchPageEnhancedState extends State<SearchPageEnhanced> with TickerProv
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.3),
+            color: const Color(0xFF6366F1).withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -468,10 +468,10 @@ class _SearchPageEnhancedState extends State<SearchPageEnhanced> with TickerProv
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
                 width: 2,
               ),
             ),
@@ -508,7 +508,7 @@ class _SearchPageEnhancedState extends State<SearchPageEnhanced> with TickerProv
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -534,12 +534,12 @@ class _SearchPageEnhancedState extends State<SearchPageEnhanced> with TickerProv
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: const Color(0xFF8B5CF6).withOpacity(0.3),
+            color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6366F1).withOpacity(0.15),
+              color: const Color(0xFF6366F1).withValues(alpha: 0.15),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -581,12 +581,12 @@ class _SearchPageEnhancedState extends State<SearchPageEnhanced> with TickerProv
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [color, color.withOpacity(0.7)],
+              colors: [color, color.withValues(alpha: 0.7)],
             ),
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.3),
+                color: color.withValues(alpha: 0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -641,7 +641,7 @@ class _SearchPageEnhancedState extends State<SearchPageEnhanced> with TickerProv
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6366F1).withOpacity(0.2),
+              color: const Color(0xFF6366F1).withValues(alpha: 0.2),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -719,7 +719,7 @@ class _SearchPageEnhancedState extends State<SearchPageEnhanced> with TickerProv
                 });
               },
               backgroundColor: Colors.white,
-              selectedColor: const Color(0xFF6366F1).withOpacity(0.2),
+              selectedColor: const Color(0xFF6366F1).withValues(alpha: 0.2),
               checkmarkColor: const Color(0xFF6366F1),
               side: BorderSide(
                 color: isSelected ? const Color(0xFF6366F1) : Colors.grey.shade300,
@@ -731,7 +731,7 @@ class _SearchPageEnhancedState extends State<SearchPageEnhanced> with TickerProv
                 fontSize: 14,
               ),
               elevation: isSelected ? 4 : 0,
-              shadowColor: const Color(0xFF6366F1).withOpacity(0.3),
+              shadowColor: const Color(0xFF6366F1).withValues(alpha: 0.3),
             ),
           );
         },
@@ -979,11 +979,11 @@ class _EnhancedFoodItemCardState extends State<EnhancedFoodItemCard>
     return Card(
       margin: const EdgeInsets.only(bottom: 20),
       elevation: 8,
-      shadowColor: const Color(0xFF6366F1).withOpacity(0.2),
+      shadowColor: const Color(0xFF6366F1).withValues(alpha: 0.2),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
         side: BorderSide(
-          color: const Color(0xFF8B5CF6).withOpacity(0.1),
+          color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
           width: 1,
         ),
       ),
@@ -1105,13 +1105,13 @@ class _EnhancedFoodItemCardState extends State<EnhancedFoodItemCard>
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFF10B981).withOpacity(0.1),
-                                const Color(0xFF10B981).withOpacity(0.2),
+                                const Color(0xFF10B981).withValues(alpha: 0.1),
+                                const Color(0xFF10B981).withValues(alpha: 0.2),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: const Color(0xFF10B981).withOpacity(0.3),
+                              color: const Color(0xFF10B981).withValues(alpha: 0.3),
                             ),
                           ),
                           child: Text(
@@ -1202,13 +1202,13 @@ class _EnhancedFoodItemCardState extends State<EnhancedFoodItemCard>
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            const Color(0xFF6366F1).withOpacity(0.05),
-                            const Color(0xFF8B5CF6).withOpacity(0.05),
+                            const Color(0xFF6366F1).withValues(alpha: 0.05),
+                            const Color(0xFF8B5CF6).withValues(alpha: 0.05),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: const Color(0xFF6366F1).withOpacity(0.2),
+                          color: const Color(0xFF6366F1).withValues(alpha: 0.2),
                         ),
                       ),
                       child: Column(
@@ -1319,7 +1319,7 @@ class _EnhancedFoodItemCardState extends State<EnhancedFoodItemCard>
                         backgroundColor: const Color(0xFF6366F1),
                         foregroundColor: Colors.white,
                         elevation: 4,
-                        shadowColor: const Color(0xFF6366F1).withOpacity(0.5),
+                        shadowColor: const Color(0xFF6366F1).withValues(alpha: 0.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

@@ -3,6 +3,7 @@ import 'package:english_words/english_words.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'search_page.dart'; // Import the SearchPage
+import 'screens/receipt_scan_page.dart';
 import 'login_page.dart'; // Import the LoginPage
 import 'map_page.dart'; // Import the MapPage
 import 'dashboard_page.dart'; // Import the DashboardPage
@@ -10,6 +11,9 @@ import 'ai_chat_page.dart'; // Import the AI Chat Page
 import 'database/app_database.dart';
 import 'database/app_database_fooditem_crud.dart';
 import 'widgets/enhanced_home_content.dart'; // Import enhanced home
+import 'v2/shell.dart';
+import 'v2/theme/bb_theme.dart';
+import 'v2/data/bb_state.dart';
 
 void main() {
   runApp(const MyApp());
@@ -20,78 +24,27 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => MyAppState(),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false, // Remove the debug banner
-        title: 'BargainBites App',
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFFD22630), // CSUN Red
-            primary: const Color(0xFFD22630), // CSUN Red
-            secondary: const Color(0xFF000000), // CSUN Black
-            tertiary: const Color(0xFFD22630), // CSUN Red
-            surface: Colors.white,
-          ),
-          fontFamily: 'Roboto',
-          inputDecorationTheme: InputDecorationTheme(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.grey.shade200, width: 2),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide:
-                  const BorderSide(color: Color(0xFFD22630), width: 2.5),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Colors.red),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Colors.red, width: 2.5),
-            ),
-            filled: true,
-            fillColor: Colors.grey.shade50,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          ),
-          appBarTheme: const AppBarTheme(
-            elevation: 0,
-            backgroundColor: Colors.transparent,
-            iconTheme: IconThemeData(color: Colors.white),
-          ),
-          elevatedButtonTheme: ElevatedButtonThemeData(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFD22630),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-            ),
-          ),
-          cardTheme: CardTheme(
-            color: Colors.white,
-            elevation: 4,
-            shadowColor: const Color(0xFFD22630).withAlpha(51),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-        ),
-        initialRoute: '/',
-        routes: {
-          '/': (context) => const MyHomePage(),
-          '/dashboard': (context) =>
-              const DashboardPage(), // Define the route for DashboardPage without parameters
-        },
-      ),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => MyAppState()),
+        ChangeNotifierProvider(create: (_) => BBAppState()),
+      ],
+      child: Builder(builder: (context) {
+        final dark = context.watch<BBAppState>().darkMode;
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'BargainByte',
+          theme: BBTheme.light(),
+          darkTheme: BBTheme.dark(),
+          themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+          initialRoute: '/',
+          routes: {
+            '/': (context) => const BBV2Shell(),
+            '/legacy': (context) => const MyHomePage(),
+            '/dashboard': (context) => const DashboardPage(),
+          },
+        );
+      }),
     );
   }
 }
@@ -181,6 +134,7 @@ class _MyHomePageState extends State<MyHomePage> {
       ),
       const SearchPage(),
       const MapPage(),
+      const ReceiptScanPage(),
     ];
   }
 
@@ -407,6 +361,12 @@ class _MyHomePageState extends State<MyHomePage> {
               selectedIcon:
                   Icon(Icons.map_rounded, color: Color(0xFFD22630), size: 28),
               label: 'Map',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.document_scanner_outlined),
+              selectedIcon: Icon(Icons.document_scanner,
+                  color: Color(0xFFD22630), size: 28),
+              label: 'Scan',
             ),
           ],
         ),

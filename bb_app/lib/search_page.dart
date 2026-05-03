@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:postgres/postgres.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:http/http.dart' as http;
-import 'package:lottie/lottie.dart';
-import 'dart:convert';
-import 'dart:math';
 import 'database/app_database_fooditem_crud.dart';
 import 'database/app_database_storefooditem_crud.dart';
 import 'database/app_database_foodstore_crud.dart';
@@ -72,10 +68,11 @@ class _SearchPageState extends State<SearchPage> {
   String _searchQuery = '';
   bool _showNutritionalInfo = false;
 
-  late PostgreSQLConnection connection;
-  late AppDatabaseFoodItemCrud foodItemCrud;
-  late AppDatabaseStoreFoodItemCrud storeFoodItemCrud;
-  late AppDatabaseFoodStoreCrud foodStoreCrud;
+  PostgreSQLConnection? connection;
+  AppDatabaseFoodItemCrud? foodItemCrud;
+  AppDatabaseStoreFoodItemCrud? storeFoodItemCrud;
+  AppDatabaseFoodStoreCrud? foodStoreCrud;
+  bool get _dbReady => foodItemCrud != null && foodStoreCrud != null && storeFoodItemCrud != null;
 
   List<FoodItemDisplay> _foodItems = [];
   bool _isLoading = true;
@@ -651,11 +648,11 @@ class _SearchPageState extends State<SearchPage> {
       password: 'YOUR_DB_PASSWORD',
     );
     try {
-      await connection.open();
+      await connection!.open();
 
-      foodItemCrud = AppDatabaseFoodItemCrud(connection);
-      storeFoodItemCrud = AppDatabaseStoreFoodItemCrud(connection);
-      foodStoreCrud = AppDatabaseFoodStoreCrud(connection);
+      foodItemCrud = AppDatabaseFoodItemCrud(connection!);
+      storeFoodItemCrud = AppDatabaseStoreFoodItemCrud(connection!);
+      foodStoreCrud = AppDatabaseFoodStoreCrud(connection!);
 
       await _loadFoodItems();
     } catch (e) {
@@ -671,11 +668,13 @@ class _SearchPageState extends State<SearchPage> {
 
   Future<void> _loadFoodItems({String? searchQuery}) async {
     try {
+      final crud = foodItemCrud;
+      if (crud == null) return;
       List<FoodItem> foodItems;
       if (searchQuery == null || searchQuery.isEmpty) {
-        foodItems = await foodItemCrud.getFirstTenFoodItems();
+        foodItems = await crud.getFirstTenFoodItems();
       } else {
-        foodItems = await foodItemCrud.searchFoodItemsByName(searchQuery);
+        foodItems = await crud.searchFoodItemsByName(searchQuery);
       }
       debugPrint(
           'DEBUG: Fetched ${foodItems.length} food items from database.');
@@ -688,8 +687,8 @@ class _SearchPageState extends State<SearchPage> {
       }
 
       List<StoreFoodItem> storeFoodItems =
-          await storeFoodItemCrud.getAllStoreFoodItems();
-      List<FoodStore> foodStores = await foodStoreCrud.getAllFoodStores();
+          await storeFoodItemCrud!.getAllStoreFoodItems();
+      List<FoodStore> foodStores = await foodStoreCrud!.getAllFoodStores();
 
       Map<int, String> storeIdToName = {
         for (var store in foodStores) store.id!: store.name
@@ -1155,9 +1154,11 @@ class _SearchPageState extends State<SearchPage> {
                                           },
                                           foodItemCrud: foodItemCrud,
                                           foodStoreCrud: foodStoreCrud,
-                                          priceSubmissionCrud:
-                                              AppDatabasePriceSubmissionCrud(
-                                                  connection),
+                                          priceSubmissionCrud: connection ==
+                                                  null
+                                              ? null
+                                              : AppDatabasePriceSubmissionCrud(
+                                                  connection!),
                                         );
                                       },
                                     ),
@@ -1411,9 +1412,9 @@ class FoodItemCard extends StatelessWidget {
   final FoodItemDisplay foodItem;
   final bool showNutritionalInfo;
   final VoidCallback onToggleNutritionalInfo;
-  final AppDatabaseFoodItemCrud foodItemCrud;
-  final AppDatabaseFoodStoreCrud foodStoreCrud;
-  final AppDatabasePriceSubmissionCrud priceSubmissionCrud;
+  final AppDatabaseFoodItemCrud? foodItemCrud;
+  final AppDatabaseFoodStoreCrud? foodStoreCrud;
+  final AppDatabasePriceSubmissionCrud? priceSubmissionCrud;
 
   const FoodItemCard({
     super.key,
@@ -1701,21 +1702,26 @@ class FoodItemCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => SubmitChangePage(
-                            foodItemName: foodItem.name,
-                            currentPrice: getLowestPrice(foodItem.prices),
-                            locations: foodItem.markets,
-                            foodItemCrud: foodItemCrud,
-                            foodStoreCrud: foodStoreCrud,
-                            priceSubmissionCrud: priceSubmissionCrud,
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: (foodItemCrud == null ||
+                            foodStoreCrud == null ||
+                            priceSubmissionCrud == null)
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => SubmitChangePage(
+                                  foodItemName: foodItem.name,
+                                  currentPrice:
+                                      getLowestPrice(foodItem.prices),
+                                  locations: foodItem.markets,
+                                  foodItemCrud: foodItemCrud!,
+                                  foodStoreCrud: foodStoreCrud!,
+                                  priceSubmissionCrud: priceSubmissionCrud!,
+                                ),
+                              ),
+                            );
+                          },
                     icon: const Icon(Icons.edit, size: 18),
                     label: const Text('Update Price'),
                     style: ElevatedButton.styleFrom(

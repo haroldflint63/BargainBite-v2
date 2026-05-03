@@ -1,0 +1,202 @@
+import 'package:flutter/material.dart';
+
+import '../widgets/bb_widgets.dart';
+
+enum DealBadge { bestValue, highProtein, cheapestNearby, bulkDeal }
+
+extension DealBadgeUI on DealBadge {
+  AIBadge build() {
+    switch (this) {
+      case DealBadge.bestValue:
+        return AIBadge.bestValue();
+      case DealBadge.highProtein:
+        return AIBadge.highProtein();
+      case DealBadge.cheapestNearby:
+        return AIBadge.cheapestNearby();
+      case DealBadge.bulkDeal:
+        return AIBadge.bulkDeal();
+    }
+  }
+}
+
+class Store {
+  const Store({
+    required this.id,
+    required this.name,
+    required this.emoji,
+    required this.distanceMiles,
+    required this.brandColor,
+    required this.lat,
+    required this.lng,
+  });
+  final String id;
+  final String name;
+  final String emoji;
+  final double distanceMiles;
+  final Color brandColor;
+  final double lat;
+  final double lng;
+}
+
+class Deal {
+  const Deal({
+    required this.id,
+    required this.name,
+    required this.emoji,
+    required this.store,
+    required this.price,
+    required this.servings,
+    required this.calories,
+    required this.proteinGrams,
+    required this.badges,
+    this.regularPrice,
+    this.bulkSavings,
+    this.aiReasoning =
+        'Selected because the price-per-protein is well below the campus median, and the store is a short walk from the USU.',
+    this.alternatives = const [],
+    this.storeBrandSwap,
+  });
+
+  final String id;
+  final String name;
+  final String emoji;
+  final Store store;
+  final double price;
+  final double? regularPrice;
+  final int servings;
+  final int calories;
+  final int proteinGrams;
+  final List<DealBadge> badges;
+  final double? bulkSavings;
+  final String aiReasoning;
+  final List<String> alternatives;
+  final String? storeBrandSwap;
+
+  double get pricePerServing => price / servings;
+  double get caloriesPerDollar => calories / price;
+  double get proteinPerDollar => proteinGrams / price;
+  double? get savingsPct =>
+      regularPrice == null ? null : ((regularPrice! - price) / regularPrice!) * 100;
+}
+
+class Meal {
+  const Meal({
+    required this.name,
+    required this.emoji,
+    required this.deals,
+    required this.prepMinutes,
+  });
+  final String name;
+  final String emoji;
+  final List<Deal> deals;
+  final int prepMinutes;
+
+  double get cost => deals.fold(0, (s, d) => s + d.pricePerServing);
+  int get protein => deals.fold(0, (s, d) => s + (d.proteinGrams ~/ d.servings));
+  int get calories => deals.fold(0, (s, d) => s + (d.calories ~/ d.servings));
+}
+
+enum BudgetTier { lean, balanced, comfort }
+
+extension BudgetTierExt on BudgetTier {
+  double get amount {
+    switch (this) {
+      case BudgetTier.lean:
+        return 20;
+      case BudgetTier.balanced:
+        return 40;
+      case BudgetTier.comfort:
+        return 60;
+    }
+  }
+
+  String get label => '\$${amount.toStringAsFixed(0)}';
+
+  String get subtitle {
+    switch (this) {
+      case BudgetTier.lean:
+        return 'Bare-bones — staples only';
+      case BudgetTier.balanced:
+        return 'Most CSUN students pick this';
+      case BudgetTier.comfort:
+        return 'Variety + treats';
+    }
+  }
+}
+
+enum MealGoal { highProtein, cheapest, balanced }
+
+extension MealGoalExt on MealGoal {
+  String get label {
+    switch (this) {
+      case MealGoal.highProtein:
+        return 'High protein';
+      case MealGoal.cheapest:
+        return 'Cheapest';
+      case MealGoal.balanced:
+        return 'Balanced';
+    }
+  }
+
+  IconData get icon {
+    switch (this) {
+      case MealGoal.highProtein:
+        return Icons.fitness_center_rounded;
+      case MealGoal.cheapest:
+        return Icons.savings_rounded;
+      case MealGoal.balanced:
+        return Icons.balance_rounded;
+    }
+  }
+}
+
+enum Transport { walk, bus, car }
+
+extension TransportExt on Transport {
+  String get label {
+    switch (this) {
+      case Transport.walk:
+        return 'Walk';
+      case Transport.bus:
+        return 'Bus';
+      case Transport.car:
+        return 'Car';
+    }
+  }
+
+  IconData get icon {
+    switch (this) {
+      case Transport.walk:
+        return Icons.directions_walk_rounded;
+      case Transport.bus:
+        return Icons.directions_bus_rounded;
+      case Transport.car:
+        return Icons.directions_car_rounded;
+    }
+  }
+
+  double maxRadiusMiles() {
+    switch (this) {
+      case Transport.walk:
+        return 1.2;
+      case Transport.bus:
+        return 4;
+      case Transport.car:
+        return 8;
+    }
+  }
+}
+
+class WeeklyPlan {
+  const WeeklyPlan({
+    required this.budget,
+    required this.meals,
+  });
+  final double budget;
+  final List<Meal> meals;
+
+  double get totalCost => meals.fold(0, (s, m) => s + m.cost);
+  double get savingsVsBudget => budget - totalCost;
+  int get totalProtein => meals.fold(0, (s, m) => s + m.protein);
+  int get totalCalories => meals.fold(0, (s, m) => s + m.calories);
+}
