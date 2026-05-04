@@ -52,6 +52,20 @@ class AppConfig {
     defaultValue: 'https://api.groq.com/openai/v1/chat/completions',
   );
 
+  // Pinecone — semantic search & rerank (https://app.pinecone.io).
+  static const String pineconeApiKey = String.fromEnvironment(
+    'PINECONE_API_KEY',
+    defaultValue: '',
+  );
+  static const String pineconeRerankUrl = String.fromEnvironment(
+    'PINECONE_RERANK_URL',
+    defaultValue: 'https://api.pinecone.io/rerank',
+  );
+  static const String pineconeRerankModel = String.fromEnvironment(
+    'PINECONE_RERANK_MODEL',
+    defaultValue: 'bge-reranker-v2-m3',
+  );
+
   // -------- Maps --------
   static const String googleMapsApiKey = String.fromEnvironment(
     'GOOGLE_MAPS_API_KEY',
@@ -65,13 +79,26 @@ class AppConfig {
   static const String dbUser = String.fromEnvironment('DB_USER', defaultValue: '');
   static const String dbPassword = String.fromEnvironment('DB_PASSWORD', defaultValue: '');
 
+  // Supabase — managed Postgres + auth + realtime (https://supabase.com).
+  static const String supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: '',
+  );
+  static const String supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: '',
+  );
+
   static bool get hasDatabase =>
       dbHost.isNotEmpty && dbName.isNotEmpty && dbUser.isNotEmpty;
+  static bool get hasSupabase =>
+      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
   static bool get hasCohere => cohereApiKey.isNotEmpty;
   static bool get hasHuggingFace => huggingFaceApiKey.isNotEmpty;
   static bool get hasMaps => googleMapsApiKey.isNotEmpty;
   static bool get hasGroq => groqApiKey.isNotEmpty;
   static bool get hasOcr => ocrSpaceApiKey.isNotEmpty;
+  static bool get hasPinecone => pineconeApiKey.isNotEmpty;
 
   // -------- Tunables --------
   static const Duration aiRequestTimeout = Duration(seconds: 15);

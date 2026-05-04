@@ -1,0 +1,74 @@
+name: Deploy web → Vercel
+
+on:
+  push:
+    branches: [main, master, "live-demo"]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-prod
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build & deploy bb_app/build/web
+    runs-on: ubuntu-latest
+    env:
+      # Project + org IDs are public-ish (safe to commit) — Vercel uses
+      # VERCEL_TOKEN as the actual auth credential.
+      VERCEL_ORG_ID: team_8XzkRYukJAwVrryVkb9gWHrZ
+      VERCEL_PROJECT_ID: prj_8RUV6Bla1JbiQWOHZY6E7LnKTdTV
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Vercel CLI
+        run: npm i -g vercel@latest
+
+      - name: Pub get
+        working-directory: bb_app
+        run: flutter pub get
+
+      - name: Build web (release, with secrets)
+        working-directory: bb_app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          COHERE_MODEL: ${{ secrets.COHERE_MODEL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ secrets.GROQ_MODEL }}
+          PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
+          OCR_SPACE_API_KEY: ${{ secrets.OCR_SPACE_API_KEY }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+        run: |
+          flutter build web --release \
+            --pwa-strategy=offline-first \
+            --base-href=/ \
+            --dart-define=SUPABASE_URL=$SUPABASE_URL \
+            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY \
+            --dart-define=COHERE_API_KEY=$COHERE_API_KEY \
+            --dart-define=COHERE_MODEL=${COHERE_MODEL:-command-r-plus-08-2024} \
+            --dart-define=GROQ_API_KEY=$GROQ_API_KEY \
+            --dart-define=GROQ_MODEL=${GROQ_MODEL:-llama-3.1-8b-instant} \
+            --dart-define=PINECONE_API_KEY=$PINECONE_API_KEY \
+            --dart-define=OCR_SPACE_API_KEY=$OCR_SPACE_API_KEY \
+            --dart-define=GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY
+
+      - name: Deploy to Vercel (production)
+        working-directory: bb_app/build/web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          URL=$(vercel deploy --prod --yes --token="$VERCEL_TOKEN")
+          echo "Deployed → $URL"
+          echo "## 🚀 Deployed" >> $GITHUB_STEP_SUMMARY
+          echo "$URL" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Alias: https://bargainbyte-csun.vercel.app" >> $GITHUB_STEP_SUMMARY

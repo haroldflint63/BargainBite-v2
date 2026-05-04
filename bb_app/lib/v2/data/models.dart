@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/bb_widgets.dart';
+import 'csun_data.dart';
 
 enum DealBadge { bestValue, highProtein, cheapestNearby, bulkDeal }
 
@@ -49,6 +50,7 @@ class Deal {
     required this.calories,
     required this.proteinGrams,
     required this.badges,
+    this.imageUrl,
     this.regularPrice,
     this.bulkSavings,
     this.aiReasoning =
@@ -60,6 +62,7 @@ class Deal {
   final String id;
   final String name;
   final String emoji;
+  final String? imageUrl;
   final Store store;
   final double price;
   final double? regularPrice;
@@ -200,3 +203,87 @@ class WeeklyPlan {
   int get totalProtein => meals.fold(0, (s, m) => s + m.protein);
   int get totalCalories => meals.fold(0, (s, m) => s + m.calories);
 }
+
+class Recipe {
+  const Recipe({
+    required this.id,
+    required this.name,
+    required this.imageUrl,
+    required this.minutes,
+    required this.estimatedCost,
+    required this.calories,
+    required this.proteinGrams,
+    required this.tags,
+    required this.ingredients,
+    required this.steps,
+    required this.gear,
+    required this.dormFriendly,
+    this.tip,
+    this.dealId,
+    this.videoUrl,
+    this.videoCreator,
+  });
+
+  final String id;
+  final String name;
+  final String imageUrl;
+  final int minutes;
+  final double estimatedCost;
+  final int calories;
+  final int proteinGrams;
+  final List<String> tags;
+  final List<String> ingredients;
+  final List<String> steps;
+  final List<String> gear; // e.g. ['microwave', 'bowl', 'fork']
+  final bool dormFriendly; // true = no stove / oven required
+  final String? tip;
+  final String? dealId;
+  final String? videoUrl; // YouTube watch URL
+  final String? videoCreator; // channel name shown under play button
+
+  String? get videoThumbnailUrl {
+    final url = videoUrl;
+    if (url == null) return null;
+    final id = _youtubeId(url);
+    if (id == null) return null;
+    return 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+  }
+
+  static String? _youtubeId(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return null;
+    if (uri.host.contains('youtu.be')) {
+      return uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
+    }
+    if (uri.queryParameters['v'] != null) return uri.queryParameters['v'];
+    final shortsIdx = uri.pathSegments.indexOf('shorts');
+    if (shortsIdx != -1 && shortsIdx + 1 < uri.pathSegments.length) {
+      return uri.pathSegments[shortsIdx + 1];
+    }
+    return null;
+  }
+}
+
+// ---------- CSUN class schedule ----------
+
+/// One class block on the user's weekly schedule.
+class ClassBlock {
+  const ClassBlock({
+    required this.id,
+    required this.label,
+    required this.day, // 0 = Mon, 6 = Sun
+    required this.startHour, // 24h, e.g. 9
+    required this.endHour,
+    required this.location,
+  });
+
+  final String id;
+  final String label;
+  final int day;
+  final int startHour;
+  final int endHour;
+  final CampusBuilding location;
+
+  int get durationHours => endHour - startHour;
+}
+

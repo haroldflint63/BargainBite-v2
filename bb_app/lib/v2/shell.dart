@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../screens/receipt_scan_page.dart';
 import 'data/bb_state.dart';
 import 'screens/deals_screen.dart';
 import 'screens/home_dashboard_screen.dart';
+import 'screens/map_screen.dart';
 import 'screens/meal_plan_screen.dart';
+import 'screens/recipes_screen.dart';
 import 'theme/bb_theme.dart';
 
 class BBV2Shell extends StatefulWidget {
@@ -21,8 +22,9 @@ class _BBV2ShellState extends State<BBV2Shell> {
   static const _tabs = <_TabDef>[
     _TabDef('Home', Icons.home_rounded),
     _TabDef('Deals', Icons.local_offer_rounded),
+    _TabDef('Map', Icons.map_rounded),
     _TabDef('Plan', Icons.restaurant_menu_rounded),
-    _TabDef('Scan', Icons.qr_code_scanner_rounded),
+    _TabDef('Recipes', Icons.menu_book_rounded),
   ];
 
   Widget _bodyFor(int i) {
@@ -32,9 +34,11 @@ class _BBV2ShellState extends State<BBV2Shell> {
       case 1:
         return const DealsScreen();
       case 2:
-        return const MealPlanScreen();
+        return const MapScreen();
       case 3:
-        return const ReceiptScanPage();
+        return const MealPlanScreen();
+      case 4:
+        return const RecipesScreen();
       default:
         return const HomeDashboardScreen();
     }

@@ -2,16 +2,59 @@ import 'package:flutter/foundation.dart';
 
 import '../../services/groq_service.dart';
 import '../../services/weather_service.dart';
+import '../services/supabase_service.dart';
+import 'csun_data.dart';
 import 'models.dart';
 import 'sample_data.dart';
 
 class BBAppState extends ChangeNotifier {
-  BBAppState({GroqService? groq, WeatherService? weather})
-      : _groq = groq ?? GroqService(),
-        _weather = weather ?? WeatherService();
+  BBAppState({
+    GroqService? groq,
+    WeatherService? weather,
+    SupabaseService? supabase,
+  })  : _groq = groq ?? GroqService(),
+        _weather = weather ?? WeatherService(),
+        _supabase = supabase ?? SupabaseService.instance {
+    // Hydrate user-specific state from Supabase if available. Fails-soft.
+    _hydrate();
+  }
 
   final GroqService _groq;
   final WeatherService _weather;
+  final SupabaseService _supabase;
+
+  Future<void> _hydrate() async {
+    if (!_supabase.isReady) return;
+    try {
+      final rows = await _supabase.fetchUserClasses();
+      if (rows.isEmpty) return;
+      _classes
+        ..clear()
+        ..addAll(rows.map(_classFromRow).whereType<ClassBlock>());
+      notifyListeners();
+    } catch (e) {
+      debugPrint('[BBAppState] hydrate failed: $e');
+    }
+  }
+
+  ClassBlock? _classFromRow(Map<String, dynamic> r) {
+    final id = r['id'] as String?;
+    final label = r['label'] as String?;
+    final loc = r['location'] as String?;
+    if (id == null || label == null || loc == null) return null;
+    final building = CampusBuilding.values.firstWhere(
+      (b) => b.name == loc,
+      orElse: () => CampusBuilding.usu,
+    );
+    return ClassBlock(
+      id: id,
+      label: label,
+      day: (r['day'] as num?)?.toInt() ?? 0,
+      startHour: (r['start_hour'] as num?)?.toInt() ?? 9,
+      endHour: (r['end_hour'] as num?)?.toInt() ?? 10,
+      location: building,
+    );
+  }
 
   // ---- Weather ----
   WeatherData? _weatherData;
@@ -128,6 +171,98 @@ class BBAppState extends ChangeNotifier {
   double get estimatedDailyCost {
     final plan = buildPlan();
     return plan.totalCost; // 4 sample meals = a typical campus day
+  }
+
+  // ---- CSUN class schedule + dining dollars ----
+
+  // Default to a believable example schedule so first-time users see
+  // something useful instead of a blank week.
+  final List<ClassBlock> _classes = [
+    const ClassBlock(
+        id: 'c1',
+        label: 'COMP 110',
+        day: 0,
+        startHour: 9,
+        endHour: 11,
+        location: CampusBuilding.jacarandaHall),
+    const ClassBlock(
+        id: 'c2',
+        label: 'MATH 150',
+        day: 0,
+        startHour: 13,
+        endHour: 14,
+        location: CampusBuilding.sierraCenter),
+    const ClassBlock(
+        id: 'c3',
+        label: 'PHIL 230',
+        day: 1,
+        startHour: 10,
+        endHour: 12,
+        location: CampusBuilding.manzanitaHall),
+    const ClassBlock(
+        id: 'c4',
+        label: 'COMP 110 LAB',
+        day: 2,
+        startHour: 9,
+        endHour: 12,
+        location: CampusBuilding.jacarandaHall),
+    const ClassBlock(
+        id: 'c5',
+        label: 'MATH 150',
+        day: 3,
+        startHour: 13,
+        endHour: 14,
+        location: CampusBuilding.sierraCenter),
+    const ClassBlock(
+        id: 'c6',
+        label: 'ENGL 115',
+        day: 4,
+        startHour: 11,
+        endHour: 12,
+        location: CampusBuilding.oviatt),
+  ];
+  List<ClassBlock> get classes => List.unmodifiable(_classes);
+
+  void addClass(ClassBlock c) {
+    _classes.add(c);
+    notifyListeners();
+    _supabase.upsertClass({
+      'id': c.id,
+      'label': c.label,
+      'day': c.day,
+      'start_hour': c.startHour,
+      'end_hour': c.endHour,
+      'location': c.location.name,
+    });
+  }
+
+  void removeClass(String id) {
+    _classes.removeWhere((c) => c.id == id);
+    notifyListeners();
+    _supabase.deleteClass(id);
+  }
+
+  void clearClasses() {
+    _classes.clear();
+    notifyListeners();
+  }
+
+  // Matador Money / dining-dollars balance the student wants to budget for
+  // the week. Independent from cash budget — many CSUN students get a fixed
+  // amount per semester loaded onto their card.
+  double _diningBalance = 75.0;
+  double get diningBalance => _diningBalance;
+  void setDiningBalance(double v) {
+    _diningBalance = v < 0 ? 0 : v;
+    notifyListeners();
+  }
+
+  // What the student prefers when there's a meal gap.
+  bool _preferDormCooking = true;
+  bool get preferDormCooking => _preferDormCooking;
+  void setPreferDormCooking(bool v) {
+    _preferDormCooking = v;
+    notifyListeners();
   }
 
   @override

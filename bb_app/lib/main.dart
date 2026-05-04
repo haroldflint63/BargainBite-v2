@@ -14,8 +14,19 @@ import 'widgets/enhanced_home_content.dart'; // Import enhanced home
 import 'v2/shell.dart';
 import 'v2/theme/bb_theme.dart';
 import 'v2/data/bb_state.dart';
+import 'v2/data/deals_repository.dart';
+import 'v2/services/supabase_service.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SupabaseService.init();
+  // Anonymous sign-in lets per-user tables (classes, meal logs) work without
+  // forcing a login flow. If anon sign-in is disabled in the project, this
+  // is a no-op and the app falls back to local state.
+  if (SupabaseService.instance.isReady &&
+      SupabaseService.instance.currentUserId == null) {
+    await SupabaseService.instance.signInAnon();
+  }
   runApp(const MyApp());
 }
 
@@ -28,6 +39,7 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => MyAppState()),
         ChangeNotifierProvider(create: (_) => BBAppState()),
+        Provider<DealsRepository>(create: (_) => DealsRepository()),
       ],
       child: Builder(builder: (context) {
         final dark = context.watch<BBAppState>().darkMode;

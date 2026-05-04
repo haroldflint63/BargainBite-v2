@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../data/models.dart';
@@ -38,8 +39,8 @@ class _DealCardState extends State<DealCard> {
               Hero(
                 tag: 'deal-${deal.id}',
                 child: Container(
-                  width: 56,
-                  height: 56,
+                  width: 64,
+                  height: 64,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
@@ -51,9 +52,25 @@ class _DealCardState extends State<DealCard> {
                     ),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  alignment: Alignment.center,
-                  child: Text(deal.emoji,
-                      style: const TextStyle(fontSize: 28)),
+                  clipBehavior: Clip.antiAlias,
+                  child: deal.imageUrl != null
+                      ? CachedNetworkImage(
+                          imageUrl: deal.imageUrl!,
+                          fit: BoxFit.cover,
+                          placeholder: (_, __) => Center(
+                            child: Text(deal.emoji,
+                                style: const TextStyle(fontSize: 28)),
+                          ),
+                          errorWidget: (_, __, ___) => Center(
+                            child: Text(deal.emoji,
+                                style: const TextStyle(fontSize: 28)),
+                          ),
+                          fadeInDuration: const Duration(milliseconds: 220),
+                        )
+                      : Center(
+                          child: Text(deal.emoji,
+                              style: const TextStyle(fontSize: 28)),
+                        ),
                 ),
               ),
               const SizedBox(width: 14),

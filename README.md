@@ -1,6 +1,7 @@
 # 🍔 BargainBite
 
-[![CI](https://github.com/haroldflint63/BargainBite/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/haroldflint63/BargainBite-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/haroldflint63/BargainBite-v2/actions/workflows/ci.yml)
+[![Deploy](https://github.com/haroldflint63/BargainBite-v2/actions/workflows/deploy-vercel.yml/badge.svg)](https://github.com/haroldflint63/BargainBite-v2/actions/workflows/deploy-vercel.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-3.27%2B-02569B?logo=flutter)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.6%2B-0175C2?logo=dart)](https://dart.dev)
 [![Cohere](https://img.shields.io/badge/AI-Cohere%20command--r--plus-39BAFE)](https://docs.cohere.com)
@@ -8,14 +9,43 @@
 
 > **Find the cheapest meal on campus, in seconds.** A Flutter mobile/web app that surfaces real-time food deals around CSUN, with an AI assistant that recommends meals based on your budget, the weather, and what's actually open.
 
+## 🚀 Live demo
+
+| Host | URL | Notes |
+| --- | --- | --- |
+| **Vercel** (primary) | **https://bargainbyte-csun.vercel.app** | Production build, global CDN, Supabase wired in |
+| **Render** (mirror) | Provision via [`render.yaml`](render.yaml) blueprint | Optional — same bundle, different region |
+
+The Vercel deploy is fed by `bb_app/build/web` and re-deployed on `main` via:
+
+```bash
+./scripts/build_web.sh                                # builds with .env injected
+cd bb_app/build/web && vercel deploy --prod --yes    # ships to bargainbyte-csun.vercel.app
+```
+
+Or — fully automated — every push to `main` triggers [`.github/workflows/deploy-vercel.yml`](.github/workflows/deploy-vercel.yml), which builds the web bundle in CI and deploys to the same alias. Required GitHub repo secrets:
+
+| Secret | Where to get it |
+| --- | --- |
+| `VERCEL_TOKEN` | https://vercel.com/account/tokens |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Supabase project → Settings → API |
+| `COHERE_API_KEY` | https://dashboard.cohere.com/api-keys |
+| `GROQ_API_KEY` | https://console.groq.com/keys |
+| `PINECONE_API_KEY` | https://app.pinecone.io |
+| `GOOGLE_MAPS_API_KEY`, `OCR_SPACE_API_KEY` | optional |
+
+Render is wired through the [`render.yaml`](render.yaml) infrastructure-as-code blueprint at the repo root — connect the repo at <https://dashboard.render.com/blueprints> and set the same five env vars in the dashboard. Both hosts serve the exact same compiled bundle; only the env vars differ.
+
+> Tip: the live demo seeds itself from `SampleData.deals` on first visit when the Supabase `deals` table is empty, so even a brand-new project has data on screen within a second.
+
 ---
 
 ## Quick start (60 seconds)
 
 ```bash
 # 1. Clone & enter the repo
-git clone https://github.com/haroldflint63/BargainBite.git
-cd BargainBite
+git clone https://github.com/haroldflint63/BargainBite-v2.git
+cd BargainBite-v2
 
 # 2. Configure secrets
 cp .env.example .env
