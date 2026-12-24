@@ -137,6 +137,8 @@ class OcrService {
           ..fields['isOverlayRequired'] = 'false'
           ..fields['detectOrientation'] = 'true'
           ..fields['scale'] = 'true'
+          // Keeps each item on the same line as its price.
+          ..fields['isTable'] = 'true'
           ..fields['OCREngine'] = '2'
           ..files.add(http.MultipartFile.fromBytes(
             'file',

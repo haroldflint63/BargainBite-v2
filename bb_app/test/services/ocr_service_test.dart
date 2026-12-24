@@ -91,6 +91,30 @@ TOTAL ............ 16.87
     });
   });
 
+  test('asks for table layout and reads its tab-separated rows', () async {
+    late String sent;
+    final service = OcrService(
+      httpClient: MockClient((request) async {
+        sent = String.fromCharCodes(request.bodyBytes);
+        return http.Response(
+            jsonEncode({
+              'ParsedResults': [
+                {
+                  'ParsedText': 'Bean Burrito\t4.25\t\r\nDrip Coffee\t2.25\t'
+                      '\r\nTAX\t0.62\t\r\nTOTAL\t7.12\t'
+                }
+              ],
+            }),
+            200);
+      }),
+    );
+    final result = await service.scanReceipt(Uint8List(4));
+    expect(sent, contains('name="isTable"'));
+    expect([for (final item in result.items) (item.name, item.price)],
+        [('Bean Burrito', 4.25), ('Drip Coffee', 2.25)]);
+    expect(result.total, 7.12);
+  });
+
   test('ReceiptItem.copyWith preserves untouched fields', () {
     final base = ReceiptItem(name: 'Coke', price: 1.99, quantity: 2);
     final c = base.copyWith(category: 'Drinks');
