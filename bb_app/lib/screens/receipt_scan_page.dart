@@ -160,7 +160,8 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
         titlePadding: const EdgeInsetsDirectional.only(start: 56, bottom: 16),
         title: const Text(
           'Matador Receipt Scanner',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          style: TextStyle(
+              color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
         ),
         background: DecoratedBox(
           decoration: const BoxDecoration(

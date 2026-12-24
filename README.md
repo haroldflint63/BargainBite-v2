@@ -55,7 +55,7 @@ The price check covers dollar amounts only. It does not verify other claims, suc
 - **Clients cannot edit deals.** [`supabase/schema.sql`](supabase/schema.sql) makes deals read-only and limits schedules and meal logs to their owner.
 - **Deploys wait for tests.** GitHub Actions deploys `main` only after analysis and tests pass.
 
-The current app is in [`bb_app/lib/v2`](bb_app/lib/v2). The meal-planning rules are in [`planner/week_planner.dart`](bb_app/lib/v2/planner/week_planner.dart), and every AI call goes through [`ai_proxy_client.dart`](bb_app/lib/services/ai_proxy_client.dart). The original class-project screens (login, price submissions, chat, receipt scanning) are still available at the `/legacy` route. Login and price submissions there need a local Postgres server.
+The current app is in [`bb_app/lib/v2`](bb_app/lib/v2). The meal-planning rules are in [`planner/week_planner.dart`](bb_app/lib/v2/planner/week_planner.dart), and every AI call goes through [`ai_proxy_client.dart`](bb_app/lib/services/ai_proxy_client.dart). A receipt scanner is at the `/receipts` route. The original class project is in the git history.
 
 ## Run it
 

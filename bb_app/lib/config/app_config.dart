@@ -23,23 +23,6 @@ class AppConfig {
     return kIsWeb && kReleaseMode ? '${Uri.base.origin}/api/ai' : '';
   }
 
-  // -------- Maps --------
-  static const String googleMapsApiKey = String.fromEnvironment(
-    'GOOGLE_MAPS_API_KEY',
-    defaultValue: '',
-  );
-
-  // -------- Database --------
-  static const String dbHost =
-      String.fromEnvironment('DB_HOST', defaultValue: '');
-  static const int dbPort = int.fromEnvironment('DB_PORT', defaultValue: 5432);
-  static const String dbName =
-      String.fromEnvironment('DB_NAME', defaultValue: '');
-  static const String dbUser =
-      String.fromEnvironment('DB_USER', defaultValue: '');
-  static const String dbPassword =
-      String.fromEnvironment('DB_PASSWORD', defaultValue: '');
-
   // Supabase — managed Postgres + auth + realtime (https://supabase.com).
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
@@ -50,16 +33,11 @@ class AppConfig {
     defaultValue: '',
   );
 
-  static bool get hasDatabase =>
-      dbHost.isNotEmpty && dbName.isNotEmpty && dbUser.isNotEmpty;
   static bool get hasSupabase =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
   static bool get hasAiProxy => aiProxyUrl.isNotEmpty;
-  static bool get hasMaps => googleMapsApiKey.isNotEmpty;
 
   // -------- Tunables --------
   static const Duration aiRequestTimeout = Duration(seconds: 15);
   static const int aiMaxRetries = 2;
-  static const int aiHistoryWindow = 10;
-  static const int aiMaxTokens = 500;
 }

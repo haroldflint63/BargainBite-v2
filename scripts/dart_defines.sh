@@ -3,7 +3,7 @@
 # Anything passed to --dart-define can be read out of the compiled app, so only
 # public values are listed. AI provider keys belong in the host's environment
 # variables, where api/ai/[provider].mjs reads them.
-PUBLIC_VARS=(SUPABASE_URL SUPABASE_ANON_KEY GOOGLE_MAPS_API_KEY AI_PROXY_URL)
+PUBLIC_VARS=(SUPABASE_URL SUPABASE_ANON_KEY AI_PROXY_URL)
 
 DEFINES=()
 for name in "${PUBLIC_VARS[@]}"; do

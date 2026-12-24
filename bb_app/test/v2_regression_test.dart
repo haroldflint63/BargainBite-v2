@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:bb_app/services/weather_service.dart';
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/recipes.dart';
 import 'package:bb_app/v2/services/mealdb_service.dart';
@@ -89,14 +88,5 @@ void main() {
     expect(await rank(http.Response('{"data":[{"index":1},{"index":0}]}', 200)),
         ['b', 'a']);
     expect(await rank(http.Response('', 503)), isNull);
-  });
-
-  test('weather icons follow wttr.in codes', () {
-    expect(WeatherService.iconFor(113, 'Sunny'), '☀️');
-    expect(WeatherService.iconFor(113, 'Clear'), '🌙');
-    expect(WeatherService.iconFor(122, 'Overcast'), '☁️');
-    expect(WeatherService.iconFor(296, 'Light rain'), '🌧️');
-    expect(WeatherService.iconFor(338, 'Heavy snow'), '❄️');
-    expect(WeatherService.iconFor(389, 'Thunder'), '⛈️');
   });
 }
