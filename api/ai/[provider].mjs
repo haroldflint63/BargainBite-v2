@@ -36,7 +36,7 @@ const jsonProviders = {
     auth: (key) => ({ Authorization: `Bearer ${key}` }),
     valid: hasMessages,
     payload: (body) => ({
-      model: env('COHERE_MODEL') || 'command-r-plus-08-2024',
+      model: env('COHERE_MODEL') || 'command-r7b-12-2024',
       ...chatFields(body),
       ...(body.response_format?.type === 'json_object'
         ? { response_format: { type: 'json_object' } }
