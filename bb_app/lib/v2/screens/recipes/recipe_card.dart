@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../data/models.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/motion.dart';
 
 class RecipeSkeleton extends StatelessWidget {
   const RecipeSkeleton({super.key});
@@ -21,7 +22,7 @@ class RecipeSkeleton extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: c.divider),
         ),
-      ).animate(onPlay: (c) => c.repeat()).shimmer(
+      ).animate(onPlay: loopMotion).shimmer(
             duration: 1400.ms,
             color: Colors.white.withValues(alpha: 0.06),
           ),

@@ -94,7 +94,7 @@ class _DealsScreenState extends State<DealsScreen> {
                     deal: d,
                     onTap: () => AIReasoningSheet.show(context, d),
                   )
-                      .animate(delay: (60 * i).ms)
+                      .animate(key: ValueKey(d.id), delay: (60 * i).ms)
                       .fadeIn(duration: 320.ms)
                       .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic),
               ]),

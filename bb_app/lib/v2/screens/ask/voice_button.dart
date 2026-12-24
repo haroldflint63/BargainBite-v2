@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../services/ai_proxy_client.dart';
 import '../../services/voice_recorder.dart';
 import '../../theme/bb_theme.dart';
+import '../../widgets/motion.dart';
 
 /// Records a question and passes the words to [onText].
 class VoiceButton extends StatefulWidget {
@@ -87,11 +88,14 @@ class _VoiceButtonState extends State<VoiceButton> {
           onPressed: _start,
           icon: Icon(Icons.mic_none_rounded, color: c.muted),
         ),
-      _Phase.recording => IconButton.filled(
-          tooltip: 'Stop and send',
-          onPressed: _stop,
-          style: IconButton.styleFrom(backgroundColor: c.brand),
-          icon: const Icon(Icons.stop_rounded, color: Colors.white),
+      _Phase.recording => PulseRing(
+          color: c.brand,
+          child: IconButton.filled(
+            tooltip: 'Stop and send',
+            onPressed: _stop,
+            style: IconButton.styleFrom(backgroundColor: c.brand),
+            icon: const Icon(Icons.stop_rounded, color: Colors.white),
+          ),
         ),
       _Phase.transcribing => const Padding(
           padding: EdgeInsets.all(12),

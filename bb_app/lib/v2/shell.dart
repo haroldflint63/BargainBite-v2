@@ -134,25 +134,29 @@ class _SideRail extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: tab == selected,
-                child: Material(
-                  color: tab == selected
-                      ? c.brand.withValues(alpha: 0.1)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(BBTokens.r12),
-                  child: InkWell(
+                child: AnimatedContainer(
+                  duration: BBTokens.fast,
+                  decoration: BoxDecoration(
+                    color: c.brand.withValues(alpha: tab == selected ? 0.1 : 0),
                     borderRadius: BorderRadius.circular(BBTokens.r12),
-                    onTap: () => onSelect(tab),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(children: [
-                        Icon(tab.icon,
-                            size: 20,
-                            color: tab == selected ? c.brand : c.muted),
-                        const SizedBox(width: 12),
-                        Text(tab.label,
-                            style: BBText.bodyStrong.copyWith(
-                                color: tab == selected ? c.brand : c.ink)),
-                      ]),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(BBTokens.r12),
+                      onTap: () => onSelect(tab),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(children: [
+                          Icon(tab.icon,
+                              size: 20,
+                              color: tab == selected ? c.brand : c.muted),
+                          const SizedBox(width: 12),
+                          Text(tab.label,
+                              style: BBText.bodyStrong.copyWith(
+                                  color: tab == selected ? c.brand : c.ink)),
+                        ]),
+                      ),
                     ),
                   ),
                 ),

@@ -7,6 +7,7 @@ import '../../agent/dining_agent.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/deal_card.dart';
+import '../../widgets/motion.dart';
 
 /// One question, the lookups it needed, and its answer.
 class AskTurnView extends StatelessWidget {
@@ -35,7 +36,10 @@ class AskTurnView extends StatelessWidget {
               ),
               child: Text(turn.question,
                   style: BBText.body.copyWith(color: Colors.white)),
-            ),
+            )
+                .animate()
+                .fadeIn(duration: BBTokens.fast)
+                .slideY(begin: 0.4, end: 0, curve: Curves.easeOutCubic),
           ),
           for (final step in turn.steps) _step(c, step),
           if (answer == null)
@@ -43,7 +47,7 @@ class AskTurnView extends StatelessWidget {
               liveRegion: true,
               child: Text('Working on it…',
                       style: BBText.body.copyWith(color: c.muted))
-                  .animate(onPlay: (a) => a.repeat())
+                  .animate(onPlay: loopMotion)
                   .shimmer(duration: 1200.ms, color: c.divider),
             )
           else
@@ -57,13 +61,16 @@ class AskTurnView extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(children: [
           const Icon(Icons.check_circle_rounded,
-              size: 15, color: BBTokens.successGreen),
+                  size: 15, color: BBTokens.successGreen)
+              .animate()
+              .scaleXY(
+                  begin: 0, duration: BBTokens.med, curve: Curves.easeOutBack),
           const SizedBox(width: 6),
           Expanded(
             child: Text(step.summary,
                 style: BBText.caption.copyWith(color: c.muted)),
           ),
-        ]),
+        ]).animate().fadeIn(duration: BBTokens.fast),
       );
 
   List<Widget> _answer(BuildContext context, BBColors c, AgentAnswer answer) {
@@ -74,7 +81,7 @@ class AskTurnView extends StatelessWidget {
         child: SelectableText(answer.text,
             style: BBText.body
                 .copyWith(color: c.ink, fontSize: 15.5, height: 1.5)),
-      ),
+      ).animate().fadeIn(duration: BBTokens.med),
       const SizedBox(height: 8),
       Text(
         answer.source == AnswerSource.model
@@ -82,14 +89,17 @@ class AskTurnView extends StatelessWidget {
             : 'From the app, not AI · sample campus data',
         style: BBText.caption.copyWith(color: c.muted),
       ),
-      for (final meal in answer.meals)
+      for (final (i, meal) in answer.meals.indexed)
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: DealCard(
             deal: meal,
             onTap: () => AIReasoningSheet.show(context, meal),
           ),
-        ),
+        )
+            .animate(delay: (100 + 70 * i).ms)
+            .fadeIn(duration: BBTokens.med)
+            .slideY(begin: 0.1, end: 0, curve: Curves.easeOutCubic),
       for (final action in answer.actions) _proposal(c, action),
     ];
   }
@@ -119,8 +129,20 @@ class AskTurnView extends StatelessWidget {
                 ),
               ])
             else
-              Text(decision ? 'Done. Your plan is updated.' : 'Cancelled.',
-                  style: BBText.caption.copyWith(color: c.muted)),
+              Row(children: [
+                if (decision) ...[
+                  const Icon(Icons.check_circle_rounded,
+                          size: 18, color: BBTokens.successGreen)
+                      .animate()
+                      .scaleXY(
+                          begin: 0,
+                          duration: BBTokens.med,
+                          curve: Curves.easeOutBack),
+                  const SizedBox(width: 6),
+                ],
+                Text(decision ? 'Done. Your plan is updated.' : 'Cancelled.',
+                    style: BBText.caption.copyWith(color: c.muted)),
+              ]),
           ],
         ),
       ),

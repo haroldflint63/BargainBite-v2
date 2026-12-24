@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 /// Lays cards out in as many columns as fit: one on a phone, more on a desktop.
+/// Cards that have a key glide to their new place when the order changes.
 class ResponsiveGrid extends StatelessWidget {
   const ResponsiveGrid({
     super.key,
@@ -22,7 +25,10 @@ class ResponsiveGrid extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: gap,
-          children: children,
+          children: [
+            for (final child in children)
+              GlideOnMove(key: child.key, child: child),
+          ],
         );
       }
       final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
@@ -32,7 +38,10 @@ class ResponsiveGrid extends StatelessWidget {
         children: [
           for (final child in children)
             // Rounded down so rounding error cannot push a card to a new row.
-            SizedBox(width: width.floorToDouble(), child: child),
+            GlideOnMove(
+              key: child.key,
+              child: SizedBox(width: width.floorToDouble(), child: child),
+            ),
         ],
       );
     });

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../planner/week_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/motion.dart';
 
 /// Weekly cost at a glance, split into cash and dining dollars.
 class PlanSummaryCard extends StatelessWidget {
@@ -74,7 +75,7 @@ class PlanSummaryCard extends StatelessWidget {
               Flexible(
                   child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text('\$${plan.totalCost.toStringAsFixed(2)}',
+                      child: AnimatedMoney(plan.totalCost,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 40,
@@ -99,7 +100,7 @@ class PlanSummaryCard extends StatelessWidget {
               child: _miniStat(
                 icon: Icons.payments_rounded,
                 label: 'Cash',
-                value: '\$${plan.cashCost.toStringAsFixed(2)}',
+                value: plan.cashCost,
                 color: const Color(0xFF7B61FF),
               ),
             ),
@@ -111,7 +112,7 @@ class PlanSummaryCard extends StatelessWidget {
               child: _miniStat(
                 icon: Icons.credit_card_rounded,
                 label: 'Matador \$',
-                value: '\$${dining.toStringAsFixed(2)}',
+                value: dining,
                 color: const Color(0xFFE85D2C),
               ),
             ),
@@ -123,7 +124,7 @@ class PlanSummaryCard extends StatelessWidget {
               child: _miniStat(
                 icon: Icons.account_balance_wallet_rounded,
                 label: 'Left',
-                value: '\$${remaining.toStringAsFixed(2)}',
+                value: remaining,
                 color: remaining >= 0
                     ? BBTokens.successGreen
                     : Colors.orangeAccent,
@@ -133,12 +134,17 @@ class PlanSummaryCard extends StatelessWidget {
           const SizedBox(height: 14),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: pct,
-              minHeight: 8,
-              backgroundColor: Colors.white.withValues(alpha: 0.08),
-              valueColor: AlwaysStoppedAnimation(
-                remaining >= 0 ? const Color(0xFFE85D2C) : Colors.orange,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: pct),
+              duration: BBTokens.slow,
+              curve: Curves.easeOutCubic,
+              builder: (context, shown, _) => LinearProgressIndicator(
+                value: shown,
+                minHeight: 8,
+                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                valueColor: AlwaysStoppedAnimation(
+                  remaining >= 0 ? const Color(0xFFE85D2C) : Colors.orange,
+                ),
               ),
             ),
           ),
@@ -158,7 +164,7 @@ class PlanSummaryCard extends StatelessWidget {
   Widget _miniStat({
     required IconData icon,
     required String label,
-    required String value,
+    required double value,
     required Color color,
   }) {
     return Padding(
@@ -177,7 +183,7 @@ class PlanSummaryCard extends StatelessWidget {
                     letterSpacing: 0.6)),
           ]),
           const SizedBox(height: 4),
-          Text(value,
+          AnimatedMoney(value,
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 15,

@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/motion.dart';
 
 /// Weekly advice. [text] is null while the first answer is loading.
 class CoachPane extends StatelessWidget {
@@ -57,9 +58,7 @@ class CoachPane extends StatelessWidget {
                       color: c.divider,
                       borderRadius: BorderRadius.circular(4),
                     ),
-                  )
-                      .animate(onPlay: (c) => c.repeat())
-                      .shimmer(duration: 1200.ms),
+                  ).animate(onPlay: loopMotion).shimmer(duration: 1200.ms),
                 ),
             ])
           else

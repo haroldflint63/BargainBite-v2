@@ -91,14 +91,22 @@ class _AskScreenState extends State<AskScreen> {
           Expanded(
             child: turns.isEmpty
                 ? _welcome(c)
-                : ListView.builder(
+                // Not a lazy list: that would rebuild old turns, and replay
+                // their entrance, each time they scroll back into view.
+                : SingleChildScrollView(
                     controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                    itemCount: turns.length,
-                    itemBuilder: (context, i) => AskTurnView(
-                      turn: turns[i],
-                      onDecide: (action, accept) =>
-                          ask.decide(turns[i], action, accept: accept),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final turn in turns)
+                          AskTurnView(
+                            key: ObjectKey(turn),
+                            turn: turn,
+                            onDecide: (action, accept) =>
+                                ask.decide(turn, action, accept: accept),
+                          ),
+                      ],
                     ),
                   ),
           ),

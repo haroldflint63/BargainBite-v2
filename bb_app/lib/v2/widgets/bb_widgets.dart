@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/bb_theme.dart';
+import 'motion.dart';
 
 /// Clean flat card — solid surface, hairline border, soft shadow.
 /// No blur (faster + steadier on web).
@@ -71,19 +72,25 @@ class _Tappable extends StatefulWidget {
 
 class _TappableState extends State<_Tappable> {
   bool _down = false;
+  bool _hover = false;
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => setState(() => _down = true),
-      onTapCancel: () => setState(() => _down = false),
-      onTapUp: (_) => setState(() => _down = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _down ? 0.98 : 1,
-        duration: BBTokens.fast,
-        curve: Curves.easeOut,
-        child: widget.child,
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => _down = true),
+        onTapCancel: () => setState(() => _down = false),
+        onTapUp: (_) => setState(() => _down = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _down ? 0.98 : (_hover ? 1.012 : 1),
+          duration: BBTokens.fast,
+          curve: Curves.easeOut,
+          child: widget.child,
+        ),
       ),
     );
   }
@@ -314,7 +321,13 @@ class _SkeletonBoxState extends State<SkeletonBox>
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1300),
-  )..repeat();
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    loopMotion(_ctrl);
+  }
 
   @override
   void dispose() {

@@ -13,6 +13,7 @@ import 'ai_chat_page.dart'; // Import the AI Chat Page
 import 'database/app_database.dart';
 import 'database/app_database_fooditem_crud.dart';
 import 'widgets/enhanced_home_content.dart'; // Import enhanced home
+import 'v2/services/motion_preference.dart';
 import 'v2/shell.dart';
 import 'v2/theme/bb_theme.dart';
 import 'v2/data/bb_state.dart';
@@ -21,10 +22,10 @@ import 'v2/data/local_store.dart';
 import 'v2/services/supabase_service.dart';
 
 void main() async {
-  final binding = WidgetsFlutterBinding.ensureInitialized();
+  MotionAwareBinding.ensureInitialized();
   // Flutter web draws to a canvas. This adds a DOM that screen readers and
   // search engines can read.
-  if (kIsWeb) binding.ensureSemantics();
+  if (kIsWeb) WidgetsBinding.instance.ensureSemantics();
   await SupabaseService.init();
   LocalStore? store;
   try {
@@ -399,79 +400,464 @@ class _MyHomePageState extends State<MyHomePage> {
   List<Map<String, dynamic>> _getAllAvailableFoods() {
     return [
       // Trader Joe's
-      {'name': 'Organic Avocado Toast', 'price': 8.99, 'category': 'Breakfast', 'rating': 4.7, 'dealType': 'New Item', 'store': "Trader Joe's"},
-      {'name': 'California Burrito Bowl', 'price': 10.99, 'category': 'Lunch', 'rating': 4.8, 'dealType': 'Popular', 'store': "Trader Joe's"},
-      {'name': 'Mandarin Orange Chicken', 'price': 6.99, 'category': 'Lunch', 'rating': 4.9, 'dealType': 'Signature', 'store': "Trader Joe's"},
-      {'name': 'Quinoa Salad Bowl', 'price': 7.49, 'category': 'Lunch', 'rating': 4.5, 'dealType': 'Healthy', 'store': "Trader Joe's"},
-      {'name': 'Greek Yogurt Parfait', 'price': 4.99, 'category': 'Breakfast', 'rating': 4.6, 'dealType': 'Quick', 'store': "Trader Joe's"},
-      {'name': 'Cauliflower Gnocchi', 'price': 9.49, 'category': 'Dinner', 'rating': 4.4, 'dealType': 'Trending', 'store': "Trader Joe's"},
-      {'name': 'Chicken Shawarma Wrap', 'price': 8.49, 'category': 'Lunch', 'rating': 4.7, 'dealType': 'Popular', 'store': "Trader Joe's"},
-      {'name': 'Dark Chocolate Peanut Butter Cups', 'price': 3.99, 'category': 'Snack', 'rating': 4.9, 'dealType': 'Fan Favorite', 'store': "Trader Joe's"},
-      {'name': 'Everything But The Bagel Seasoning Blend', 'price': 2.49, 'category': 'Condiment', 'rating': 4.8, 'dealType': 'Best Seller', 'store': "Trader Joe's"},
-      {'name': 'Frozen Chicken Tikka Masala', 'price': 5.99, 'category': 'Dinner', 'rating': 4.6, 'dealType': 'Quick Meal', 'store': "Trader Joe's"},
-      
+      {
+        'name': 'Organic Avocado Toast',
+        'price': 8.99,
+        'category': 'Breakfast',
+        'rating': 4.7,
+        'dealType': 'New Item',
+        'store': "Trader Joe's"
+      },
+      {
+        'name': 'California Burrito Bowl',
+        'price': 10.99,
+        'category': 'Lunch',
+        'rating': 4.8,
+        'dealType': 'Popular',
+        'store': "Trader Joe's"
+      },
+      {
+        'name': 'Mandarin Orange Chicken',
+        'price': 6.99,
+        'category': 'Lunch',
+        'rating': 4.9,
+        'dealType': 'Signature',
+        'store': "Trader Joe's"
+      },
+      {
+        'name': 'Quinoa Salad Bowl',
+        'price': 7.49,
+        'category': 'Lunch',
+        'rating': 4.5,
+        'dealType': 'Healthy',
+        'store': "Trader Joe's"
+      },
+      {
+        'name': 'Greek Yogurt Parfait',
+        'price': 4.99,
+        'category': 'Breakfast',
+        'rating': 4.6,
+        'dealType': 'Quick',
+        'store': "Trader Joe's"
+      },
+      {
+        'name': 'Cauliflower Gnocchi',
+        'price': 9.49,
+        'category': 'Dinner',
+        'rating': 4.4,
+        'dealType': 'Trending',
+        'store': "Trader Joe's"
+      },
+      {
+        'name': 'Chicken Shawarma Wrap',
+        'price': 8.49,
+        'category': 'Lunch',
+        'rating': 4.7,
+        'dealType': 'Popular',
+        'store': "Trader Joe's"
+      },
+      {
+        'name': 'Dark Chocolate Peanut Butter Cups',
+        'price': 3.99,
+        'category': 'Snack',
+        'rating': 4.9,
+        'dealType': 'Fan Favorite',
+        'store': "Trader Joe's"
+      },
+      {
+        'name': 'Everything But The Bagel Seasoning Blend',
+        'price': 2.49,
+        'category': 'Condiment',
+        'rating': 4.8,
+        'dealType': 'Best Seller',
+        'store': "Trader Joe's"
+      },
+      {
+        'name': 'Frozen Chicken Tikka Masala',
+        'price': 5.99,
+        'category': 'Dinner',
+        'rating': 4.6,
+        'dealType': 'Quick Meal',
+        'store': "Trader Joe's"
+      },
+
       // Whole Foods
-      {'name': 'Kale Caesar Salad', 'price': 11.99, 'category': 'Lunch', 'rating': 4.6, 'dealType': 'Healthy Choice', 'store': 'Whole Foods'},
-      {'name': 'Grass-Fed Beef Burger', 'price': 13.99, 'category': 'Dinner', 'rating': 4.8, 'dealType': 'Premium', 'store': 'Whole Foods'},
-      {'name': 'Acai Bowl', 'price': 9.99, 'category': 'Breakfast', 'rating': 4.7, 'dealType': 'Superfood', 'store': 'Whole Foods'},
-      {'name': 'Organic Poke Bowl', 'price': 14.99, 'category': 'Lunch', 'rating': 4.9, 'dealType': 'Fresh Daily', 'store': 'Whole Foods'},
-      {'name': 'Vegan Buddha Bowl', 'price': 10.49, 'category': 'Lunch', 'rating': 4.5, 'dealType': 'Plant-Based', 'store': 'Whole Foods'},
-      
+      {
+        'name': 'Kale Caesar Salad',
+        'price': 11.99,
+        'category': 'Lunch',
+        'rating': 4.6,
+        'dealType': 'Healthy Choice',
+        'store': 'Whole Foods'
+      },
+      {
+        'name': 'Grass-Fed Beef Burger',
+        'price': 13.99,
+        'category': 'Dinner',
+        'rating': 4.8,
+        'dealType': 'Premium',
+        'store': 'Whole Foods'
+      },
+      {
+        'name': 'Acai Bowl',
+        'price': 9.99,
+        'category': 'Breakfast',
+        'rating': 4.7,
+        'dealType': 'Superfood',
+        'store': 'Whole Foods'
+      },
+      {
+        'name': 'Organic Poke Bowl',
+        'price': 14.99,
+        'category': 'Lunch',
+        'rating': 4.9,
+        'dealType': 'Fresh Daily',
+        'store': 'Whole Foods'
+      },
+      {
+        'name': 'Vegan Buddha Bowl',
+        'price': 10.49,
+        'category': 'Lunch',
+        'rating': 4.5,
+        'dealType': 'Plant-Based',
+        'store': 'Whole Foods'
+      },
+
       // Chipotle
-      {'name': 'Chicken Bowl', 'price': 9.65, 'category': 'Lunch', 'rating': 4.5, 'dealType': 'Classic', 'store': 'Chipotle'},
-      {'name': 'Steak Burrito', 'price': 11.15, 'category': 'Lunch', 'rating': 4.7, 'dealType': 'Popular', 'store': 'Chipotle'},
-      {'name': 'Veggie Bowl', 'price': 8.65, 'category': 'Lunch', 'rating': 4.4, 'dealType': 'Value', 'store': 'Chipotle'},
-      {'name': 'Carnitas Tacos', 'price': 9.95, 'category': 'Lunch', 'rating': 4.6, 'dealType': 'Signature', 'store': 'Chipotle'},
-      {'name': 'Barbacoa Burrito Bowl', 'price': 11.15, 'category': 'Lunch', 'rating': 4.8, 'dealType': 'Premium', 'store': 'Chipotle'},
-      
+      {
+        'name': 'Chicken Bowl',
+        'price': 9.65,
+        'category': 'Lunch',
+        'rating': 4.5,
+        'dealType': 'Classic',
+        'store': 'Chipotle'
+      },
+      {
+        'name': 'Steak Burrito',
+        'price': 11.15,
+        'category': 'Lunch',
+        'rating': 4.7,
+        'dealType': 'Popular',
+        'store': 'Chipotle'
+      },
+      {
+        'name': 'Veggie Bowl',
+        'price': 8.65,
+        'category': 'Lunch',
+        'rating': 4.4,
+        'dealType': 'Value',
+        'store': 'Chipotle'
+      },
+      {
+        'name': 'Carnitas Tacos',
+        'price': 9.95,
+        'category': 'Lunch',
+        'rating': 4.6,
+        'dealType': 'Signature',
+        'store': 'Chipotle'
+      },
+      {
+        'name': 'Barbacoa Burrito Bowl',
+        'price': 11.15,
+        'category': 'Lunch',
+        'rating': 4.8,
+        'dealType': 'Premium',
+        'store': 'Chipotle'
+      },
+
       // Subway
-      {'name': 'Turkey Breast Sub', 'price': 6.99, 'category': 'Lunch', 'rating': 4.3, 'dealType': 'Classic', 'store': 'Subway'},
-      {'name': 'Italian BMT', 'price': 7.49, 'category': 'Lunch', 'rating': 4.4, 'dealType': 'Popular', 'store': 'Subway'},
-      {'name': 'Veggie Delite', 'price': 5.99, 'category': 'Lunch', 'rating': 4.2, 'dealType': 'Budget', 'store': 'Subway'},
-      {'name': 'Chicken Teriyaki', 'price': 7.99, 'category': 'Lunch', 'rating': 4.5, 'dealType': 'Featured', 'store': 'Subway'},
-      {'name': 'Tuna Sub', 'price': 6.99, 'category': 'Lunch', 'rating': 4.3, 'dealType': 'Value', 'store': 'Subway'},
-      
+      {
+        'name': 'Turkey Breast Sub',
+        'price': 6.99,
+        'category': 'Lunch',
+        'rating': 4.3,
+        'dealType': 'Classic',
+        'store': 'Subway'
+      },
+      {
+        'name': 'Italian BMT',
+        'price': 7.49,
+        'category': 'Lunch',
+        'rating': 4.4,
+        'dealType': 'Popular',
+        'store': 'Subway'
+      },
+      {
+        'name': 'Veggie Delite',
+        'price': 5.99,
+        'category': 'Lunch',
+        'rating': 4.2,
+        'dealType': 'Budget',
+        'store': 'Subway'
+      },
+      {
+        'name': 'Chicken Teriyaki',
+        'price': 7.99,
+        'category': 'Lunch',
+        'rating': 4.5,
+        'dealType': 'Featured',
+        'store': 'Subway'
+      },
+      {
+        'name': 'Tuna Sub',
+        'price': 6.99,
+        'category': 'Lunch',
+        'rating': 4.3,
+        'dealType': 'Value',
+        'store': 'Subway'
+      },
+
       // In-N-Out
-      {'name': 'Double-Double', 'price': 4.45, 'category': 'Lunch', 'rating': 4.9, 'dealType': 'Iconic', 'store': 'In-N-Out'},
-      {'name': 'Cheeseburger', 'price': 3.15, 'category': 'Lunch', 'rating': 4.8, 'dealType': 'Classic', 'store': 'In-N-Out'},
-      {'name': 'Animal Style Fries', 'price': 4.20, 'category': 'Snack', 'rating': 4.9, 'dealType': 'Secret Menu', 'store': 'In-N-Out'},
-      {'name': 'Protein Style Burger', 'price': 3.45, 'category': 'Lunch', 'rating': 4.7, 'dealType': 'Low Carb', 'store': 'In-N-Out'},
-      {'name': 'Neapolitan Shake', 'price': 2.95, 'category': 'Dessert', 'rating': 4.6, 'dealType': 'Sweet', 'store': 'In-N-Out'},
-      
+      {
+        'name': 'Double-Double',
+        'price': 4.45,
+        'category': 'Lunch',
+        'rating': 4.9,
+        'dealType': 'Iconic',
+        'store': 'In-N-Out'
+      },
+      {
+        'name': 'Cheeseburger',
+        'price': 3.15,
+        'category': 'Lunch',
+        'rating': 4.8,
+        'dealType': 'Classic',
+        'store': 'In-N-Out'
+      },
+      {
+        'name': 'Animal Style Fries',
+        'price': 4.20,
+        'category': 'Snack',
+        'rating': 4.9,
+        'dealType': 'Secret Menu',
+        'store': 'In-N-Out'
+      },
+      {
+        'name': 'Protein Style Burger',
+        'price': 3.45,
+        'category': 'Lunch',
+        'rating': 4.7,
+        'dealType': 'Low Carb',
+        'store': 'In-N-Out'
+      },
+      {
+        'name': 'Neapolitan Shake',
+        'price': 2.95,
+        'category': 'Dessert',
+        'rating': 4.6,
+        'dealType': 'Sweet',
+        'store': 'In-N-Out'
+      },
+
       // Starbucks
-      {'name': 'Bacon Egg Bites', 'price': 5.45, 'category': 'Breakfast', 'rating': 4.6, 'dealType': 'Protein', 'store': 'Starbucks'},
-      {'name': 'Spinach Feta Wrap', 'price': 4.95, 'category': 'Breakfast', 'rating': 4.5, 'dealType': 'Veggie', 'store': 'Starbucks'},
-      {'name': 'Turkey Pesto Panini', 'price': 7.45, 'category': 'Lunch', 'rating': 4.4, 'dealType': 'Hot Food', 'store': 'Starbucks'},
-      {'name': 'Avocado Spread', 'price': 6.95, 'category': 'Breakfast', 'rating': 4.3, 'dealType': 'Healthy', 'store': 'Starbucks'},
-      {'name': 'Cake Pop', 'price': 2.95, 'category': 'Dessert', 'rating': 4.7, 'dealType': 'Treat', 'store': 'Starbucks'},
-      
+      {
+        'name': 'Bacon Egg Bites',
+        'price': 5.45,
+        'category': 'Breakfast',
+        'rating': 4.6,
+        'dealType': 'Protein',
+        'store': 'Starbucks'
+      },
+      {
+        'name': 'Spinach Feta Wrap',
+        'price': 4.95,
+        'category': 'Breakfast',
+        'rating': 4.5,
+        'dealType': 'Veggie',
+        'store': 'Starbucks'
+      },
+      {
+        'name': 'Turkey Pesto Panini',
+        'price': 7.45,
+        'category': 'Lunch',
+        'rating': 4.4,
+        'dealType': 'Hot Food',
+        'store': 'Starbucks'
+      },
+      {
+        'name': 'Avocado Spread',
+        'price': 6.95,
+        'category': 'Breakfast',
+        'rating': 4.3,
+        'dealType': 'Healthy',
+        'store': 'Starbucks'
+      },
+      {
+        'name': 'Cake Pop',
+        'price': 2.95,
+        'category': 'Dessert',
+        'rating': 4.7,
+        'dealType': 'Treat',
+        'store': 'Starbucks'
+      },
+
       // Panda Express
-      {'name': 'Orange Chicken Bowl', 'price': 8.80, 'category': 'Lunch', 'rating': 4.7, 'dealType': 'Signature', 'store': 'Panda Express'},
-      {'name': 'Beijing Beef', 'price': 9.30, 'category': 'Lunch', 'rating': 4.6, 'dealType': 'Popular', 'store': 'Panda Express'},
-      {'name': 'String Bean Chicken', 'price': 8.30, 'category': 'Lunch', 'rating': 4.5, 'dealType': 'Lighter', 'store': 'Panda Express'},
-      {'name': 'Honey Walnut Shrimp', 'price': 10.30, 'category': 'Lunch', 'rating': 4.8, 'dealType': 'Premium', 'store': 'Panda Express'},
-      {'name': 'Chow Mein', 'price': 4.20, 'category': 'Side', 'rating': 4.6, 'dealType': 'Classic', 'store': 'Panda Express'},
-      
+      {
+        'name': 'Orange Chicken Bowl',
+        'price': 8.80,
+        'category': 'Lunch',
+        'rating': 4.7,
+        'dealType': 'Signature',
+        'store': 'Panda Express'
+      },
+      {
+        'name': 'Beijing Beef',
+        'price': 9.30,
+        'category': 'Lunch',
+        'rating': 4.6,
+        'dealType': 'Popular',
+        'store': 'Panda Express'
+      },
+      {
+        'name': 'String Bean Chicken',
+        'price': 8.30,
+        'category': 'Lunch',
+        'rating': 4.5,
+        'dealType': 'Lighter',
+        'store': 'Panda Express'
+      },
+      {
+        'name': 'Honey Walnut Shrimp',
+        'price': 10.30,
+        'category': 'Lunch',
+        'rating': 4.8,
+        'dealType': 'Premium',
+        'store': 'Panda Express'
+      },
+      {
+        'name': 'Chow Mein',
+        'price': 4.20,
+        'category': 'Side',
+        'rating': 4.6,
+        'dealType': 'Classic',
+        'store': 'Panda Express'
+      },
+
       // Chick-fil-A
-      {'name': 'Chicken Sandwich', 'price': 4.75, 'category': 'Lunch', 'rating': 4.9, 'dealType': 'Original', 'store': 'Chick-fil-A'},
-      {'name': 'Spicy Deluxe', 'price': 5.85, 'category': 'Lunch', 'rating': 4.8, 'dealType': 'Spicy', 'store': 'Chick-fil-A'},
-      {'name': 'Grilled Nuggets', 'price': 5.45, 'category': 'Lunch', 'rating': 4.7, 'dealType': 'Healthy', 'store': 'Chick-fil-A'},
-      {'name': 'Waffle Fries', 'price': 2.45, 'category': 'Side', 'rating': 4.9, 'dealType': 'Iconic', 'store': 'Chick-fil-A'},
-      {'name': 'Cobb Salad', 'price': 9.19, 'category': 'Lunch', 'rating': 4.6, 'dealType': 'Fresh', 'store': 'Chick-fil-A'},
-      
+      {
+        'name': 'Chicken Sandwich',
+        'price': 4.75,
+        'category': 'Lunch',
+        'rating': 4.9,
+        'dealType': 'Original',
+        'store': 'Chick-fil-A'
+      },
+      {
+        'name': 'Spicy Deluxe',
+        'price': 5.85,
+        'category': 'Lunch',
+        'rating': 4.8,
+        'dealType': 'Spicy',
+        'store': 'Chick-fil-A'
+      },
+      {
+        'name': 'Grilled Nuggets',
+        'price': 5.45,
+        'category': 'Lunch',
+        'rating': 4.7,
+        'dealType': 'Healthy',
+        'store': 'Chick-fil-A'
+      },
+      {
+        'name': 'Waffle Fries',
+        'price': 2.45,
+        'category': 'Side',
+        'rating': 4.9,
+        'dealType': 'Iconic',
+        'store': 'Chick-fil-A'
+      },
+      {
+        'name': 'Cobb Salad',
+        'price': 9.19,
+        'category': 'Lunch',
+        'rating': 4.6,
+        'dealType': 'Fresh',
+        'store': 'Chick-fil-A'
+      },
+
       // Blaze Pizza
-      {'name': 'Build Your Own Pizza', 'price': 9.65, 'category': 'Dinner', 'rating': 4.6, 'dealType': 'Custom', 'store': 'Blaze Pizza'},
-      {'name': 'Meat Eater Pizza', 'price': 9.65, 'category': 'Dinner', 'rating': 4.7, 'dealType': 'Signature', 'store': 'Blaze Pizza'},
-      {'name': 'Veg Out Pizza', 'price': 9.65, 'category': 'Dinner', 'rating': 4.5, 'dealType': 'Veggie', 'store': 'Blaze Pizza'},
-      {'name': 'White Top Pizza', 'price': 9.65, 'category': 'Dinner', 'rating': 4.6, 'dealType': 'Gourmet', 'store': 'Blaze Pizza'},
-      {'name': 'BBQ Chicken Pizza', 'price': 9.65, 'category': 'Dinner', 'rating': 4.8, 'dealType': 'Popular', 'store': 'Blaze Pizza'},
-      
+      {
+        'name': 'Build Your Own Pizza',
+        'price': 9.65,
+        'category': 'Dinner',
+        'rating': 4.6,
+        'dealType': 'Custom',
+        'store': 'Blaze Pizza'
+      },
+      {
+        'name': 'Meat Eater Pizza',
+        'price': 9.65,
+        'category': 'Dinner',
+        'rating': 4.7,
+        'dealType': 'Signature',
+        'store': 'Blaze Pizza'
+      },
+      {
+        'name': 'Veg Out Pizza',
+        'price': 9.65,
+        'category': 'Dinner',
+        'rating': 4.5,
+        'dealType': 'Veggie',
+        'store': 'Blaze Pizza'
+      },
+      {
+        'name': 'White Top Pizza',
+        'price': 9.65,
+        'category': 'Dinner',
+        'rating': 4.6,
+        'dealType': 'Gourmet',
+        'store': 'Blaze Pizza'
+      },
+      {
+        'name': 'BBQ Chicken Pizza',
+        'price': 9.65,
+        'category': 'Dinner',
+        'rating': 4.8,
+        'dealType': 'Popular',
+        'store': 'Blaze Pizza'
+      },
+
       // Sweetgreen
-      {'name': 'Harvest Bowl', 'price': 12.95, 'category': 'Lunch', 'rating': 4.7, 'dealType': 'Seasonal', 'store': 'Sweetgreen'},
-      {'name': 'Kale Caesar', 'price': 11.95, 'category': 'Lunch', 'rating': 4.6, 'dealType': 'Classic', 'store': 'Sweetgreen'},
-      {'name': 'Crispy Rice Bowl', 'price': 13.50, 'category': 'Lunch', 'rating': 4.8, 'dealType': 'Trending', 'store': 'Sweetgreen'},
-      {'name': 'Fish Taco', 'price': 12.50, 'category': 'Lunch', 'rating': 4.5, 'dealType': 'Protein', 'store': 'Sweetgreen'},
-      {'name': 'Shroomami Bowl', 'price': 12.95, 'category': 'Lunch', 'rating': 4.7, 'dealType': 'Vegan', 'store': 'Sweetgreen'},
+      {
+        'name': 'Harvest Bowl',
+        'price': 12.95,
+        'category': 'Lunch',
+        'rating': 4.7,
+        'dealType': 'Seasonal',
+        'store': 'Sweetgreen'
+      },
+      {
+        'name': 'Kale Caesar',
+        'price': 11.95,
+        'category': 'Lunch',
+        'rating': 4.6,
+        'dealType': 'Classic',
+        'store': 'Sweetgreen'
+      },
+      {
+        'name': 'Crispy Rice Bowl',
+        'price': 13.50,
+        'category': 'Lunch',
+        'rating': 4.8,
+        'dealType': 'Trending',
+        'store': 'Sweetgreen'
+      },
+      {
+        'name': 'Fish Taco',
+        'price': 12.50,
+        'category': 'Lunch',
+        'rating': 4.5,
+        'dealType': 'Protein',
+        'store': 'Sweetgreen'
+      },
+      {
+        'name': 'Shroomami Bowl',
+        'price': 12.95,
+        'category': 'Lunch',
+        'rating': 4.7,
+        'dealType': 'Vegan',
+        'store': 'Sweetgreen'
+      },
     ];
   }
 }

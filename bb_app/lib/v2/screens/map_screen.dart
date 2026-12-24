@@ -24,13 +24,19 @@ class MapScreen extends StatefulWidget {
   State<MapScreen> createState() => _MapScreenState();
 }
 
-class _MapScreenState extends State<MapScreen> {
+class _MapScreenState extends State<MapScreen>
+    with SingleTickerProviderStateMixin {
   static const _csunCenter = LatLng(34.23950, -118.52850);
+  static const _startZoom = 17.2;
 
   /// About one pin's width at the starting zoom.
   static const _pinGapMeters = 36.0;
 
   final _mapController = MapController();
+  late final AnimationController _flight;
+  LatLng _flyFrom = _csunCenter, _flyEnd = _csunCenter;
+  double _zoomFrom = _startZoom, _zoomEnd = _startZoom;
+
   String _filter = 'Places'; // Places / Open now / Deals
   String? _selectedId; // currently selected venue id
   String? _selectedDealId;
@@ -41,6 +47,8 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void initState() {
     super.initState();
+    _flight = AnimationController(vsync: this, duration: BBTokens.slow)
+      ..addListener(_moveCamera);
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadDeals());
   }
 
@@ -57,8 +65,40 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   void dispose() {
+    _flight.dispose();
     _mapController.dispose();
     super.dispose();
+  }
+
+  // ---- Camera ----
+
+  void _flyTo(LatLng center, double zoom) {
+    _flyFrom = _mapController.camera.center;
+    _zoomFrom = _mapController.camera.zoom;
+    _flyEnd = center;
+    _zoomEnd = zoom;
+    _flight.forward(from: 0);
+  }
+
+  /// Quick taps add up, because each one starts from where the last will end.
+  void _zoomBy(int steps) {
+    final camera = _mapController.camera;
+    final moving = _flight.isAnimating;
+    _flyTo(
+      moving ? _flyEnd : camera.center,
+      ((moving ? _zoomEnd : camera.zoom) + steps).clamp(14, 19).toDouble(),
+    );
+  }
+
+  void _moveCamera() {
+    final t = Curves.easeInOutCubic.transform(_flight.value);
+    _mapController.move(
+      LatLng(
+        _flyFrom.latitude + (_flyEnd.latitude - _flyFrom.latitude) * t,
+        _flyFrom.longitude + (_flyEnd.longitude - _flyFrom.longitude) * t,
+      ),
+      _zoomFrom + (_zoomEnd - _zoomFrom) * t,
+    );
   }
 
   // ---- Filtering ----
@@ -95,7 +135,7 @@ class _MapScreenState extends State<MapScreen> {
       gapMeters: _pinGapMeters,
     );
     final venueMarkers = [
-      for (final (i, v) in venues.indexed) _venuePin(v, positions[i]),
+      for (final (i, v) in venues.indexed) _venuePin(v, positions[i], i),
     ];
     final dealMarkers = deals.map((d) => _dealPin(d)).toList();
 
@@ -124,13 +164,17 @@ class _MapScreenState extends State<MapScreen> {
               Positioned.fill(
                 child: FlutterMap(
                   mapController: _mapController,
-                  options: const MapOptions(
+                  options: MapOptions(
+                    // A drag or pinch takes over from a moving camera.
+                    onPositionChanged: (_, byHand) {
+                      if (byHand) _flight.stop();
+                    },
                     initialCenter: _csunCenter,
-                    initialZoom: 17.2,
+                    initialZoom: _startZoom,
                     minZoom: 14,
                     maxZoom: 19,
-                    interactionOptions:
-                        InteractionOptions(flags: ~InteractiveFlag.rotate),
+                    interactionOptions: const InteractionOptions(
+                        flags: ~InteractiveFlag.rotate),
                   ),
                   children: [
                     TileLayer(
@@ -186,25 +230,19 @@ class _MapScreenState extends State<MapScreen> {
               ),
 
               // Floating action: recenter / locate.
-              Positioned(
+              AnimatedPositioned(
+                duration: BBTokens.med,
+                curve: Curves.easeOutCubic,
                 right: 14,
                 bottom: hasSelection ? 250 : (showStrip ? 112 : 28),
                 child: Column(
                   children: [
-                    _fab(c, Icons.add_rounded, () {
-                      final z = _mapController.camera.zoom;
-                      _mapController.move(
-                          _mapController.camera.center, (z + 1).clamp(14, 19));
-                    }),
+                    _fab(c, Icons.add_rounded, () => _zoomBy(1)),
                     const SizedBox(height: 8),
-                    _fab(c, Icons.remove_rounded, () {
-                      final z = _mapController.camera.zoom;
-                      _mapController.move(
-                          _mapController.camera.center, (z - 1).clamp(14, 19));
-                    }),
+                    _fab(c, Icons.remove_rounded, () => _zoomBy(-1)),
                     const SizedBox(height: 12),
                     _fab(c, Icons.my_location_rounded, () {
-                      _mapController.move(_csunCenter, 17.2);
+                      _flyTo(_csunCenter, _startZoom);
                       setState(() {
                         _selectedId = null;
                         _selectedDealId = null;
@@ -229,42 +267,59 @@ class _MapScreenState extends State<MapScreen> {
                 ),
 
               // Bottom selection panel.
-              if (_selectedId != null)
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  bottom: 16,
-                  child: VenueCard(
-                    venue: CsunDining.byId(_selectedId!),
-                    center: _csunCenter,
-                    onClose: () => setState(() => _selectedId = null),
-                  ).animate().slideY(
-                        begin: 0.2,
-                        end: 0,
-                        duration: 220.ms,
-                        curve: Curves.easeOutCubic,
-                      ),
-                )
-              else if (_selectedDealId != null)
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  bottom: 16,
-                  child: MapDealCard(
-                    deal: _deals.firstWhere((d) => d.id == _selectedDealId),
-                    onClose: () => setState(() => _selectedDealId = null),
-                  ).animate().slideY(
-                        begin: 0.2,
-                        end: 0,
-                        duration: 220.ms,
-                        curve: Curves.easeOutCubic,
-                      ),
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 16,
+                child: AnimatedSwitcher(
+                  duration: BBTokens.med,
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.bottomCenter,
+                    children: [...previous, if (current != null) current],
+                  ),
+                  transitionBuilder: (card, show) => FadeTransition(
+                    opacity: show,
+                    child: SlideTransition(
+                      position: Tween(
+                        begin: const Offset(0, 0.2),
+                        end: Offset.zero,
+                      ).animate(show),
+                      child: card,
+                    ),
+                  ),
+                  child: _selectionCard(),
                 ),
+              ),
             ],
           )),
         ]),
       ),
     );
+  }
+
+  // ---- Selection ----
+
+  Widget _selectionCard() {
+    final venueId = _selectedId;
+    final dealId = _selectedDealId;
+    if (venueId != null) {
+      return VenueCard(
+        key: ValueKey(venueId),
+        venue: CsunDining.byId(venueId),
+        center: _csunCenter,
+        onClose: () => setState(() => _selectedId = null),
+      );
+    }
+    if (dealId != null) {
+      return MapDealCard(
+        key: ValueKey(dealId),
+        deal: _deals.firstWhere((d) => d.id == dealId),
+        onClose: () => setState(() => _selectedDealId = null),
+      );
+    }
+    return const SizedBox.shrink();
   }
 
   // ---- Pins ----
@@ -274,37 +329,48 @@ class _MapScreenState extends State<MapScreen> {
       _selectedId = v.id;
       _selectedDealId = null;
     });
-    _mapController.move(LatLng(v.lat, v.lng), 17.5);
+    _flyTo(LatLng(v.lat, v.lng), 17.5);
   }
 
-  Marker _venuePin(CsunVenue v, LatLng position) {
+  Marker _venuePin(CsunVenue v, LatLng position, int index) {
     final selected = v.id == _selectedId;
     return Marker(
+      key: ValueKey(v.id),
       point: position,
-      width: selected ? 56 : 40,
-      height: selected ? 56 : 40,
+      width: 56,
+      height: 56,
       alignment: Alignment.topCenter,
-      child: GestureDetector(
-        onTap: () => _select(v),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          decoration: BoxDecoration(
-            color: v.color,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 3),
-            boxShadow: [
-              BoxShadow(
-                color: v.color.withValues(alpha: 0.45),
-                blurRadius: selected ? 16 : 8,
-                spreadRadius: selected ? 2 : 0,
-              ),
-            ],
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: GestureDetector(
+          onTap: () => _select(v),
+          child: AnimatedContainer(
+            duration: BBTokens.med,
+            curve: Curves.easeOutCubic,
+            width: selected ? 56 : 40,
+            height: selected ? 56 : 40,
+            decoration: BoxDecoration(
+              color: v.color,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: [
+                BoxShadow(
+                  color: v.color.withValues(alpha: 0.45),
+                  blurRadius: selected ? 16 : 8,
+                  spreadRadius: selected ? 2 : 0,
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: Icon(venueIcon(v.kind),
+                color: Colors.white, size: selected ? 22 : 16),
           ),
-          alignment: Alignment.center,
-          child: Icon(venueIcon(v.kind),
-              color: Colors.white, size: selected ? 22 : 16),
         ),
-      ),
+      ).animate(delay: (30 * index).ms).fadeIn(duration: BBTokens.fast).scaleXY(
+          begin: 0.4,
+          duration: BBTokens.med,
+          curve: Curves.easeOutBack,
+          alignment: Alignment.bottomCenter),
     );
   }
 
@@ -326,7 +392,7 @@ class _MapScreenState extends State<MapScreen> {
             _selectedDealId = d.id;
             _selectedId = null;
           });
-          _mapController.move(LatLng(d.store.lat, d.store.lng), 17.5);
+          _flyTo(LatLng(d.store.lat, d.store.lng), 17.5);
         },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
