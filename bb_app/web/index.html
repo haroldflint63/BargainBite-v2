@@ -1,38 +1,85 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+  <!-- `flutter build` replaces this placeholder with --base-href. -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <title>BargainByte: cheap CSUN campus meals, planned by AI</title>
+  <meta name="description" content="Find cheap meals at Cal State Northridge, see which campus dining spots are open, and plan a week of food around your classes and dining dollars.">
+  <link rel="canonical" href="https://bargainbyte-csun.vercel.app/">
+  <meta name="theme-color" content="#CE1126">
 
-  <!-- iOS meta tags & icons -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BargainByte">
+  <meta property="og:url" content="https://bargainbyte-csun.vercel.app/">
+  <meta property="og:title" content="BargainByte: cheap CSUN campus meals, planned by AI">
+  <meta property="og:description" content="Ask what to eat, see what's open, and plan your week around classes and dining dollars.">
+  <meta property="og:image" content="https://bargainbyte-csun.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The BargainByte assistant suggesting a campus meal">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "BargainByte",
+    "url": "https://bargainbyte-csun.vercel.app/",
+    "description": "Finds cheap on-campus meals and plans a week of food around class schedules for CSUN students.",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Harold Flint", "url": "https://github.com/haroldflint63" }
+  }
+  </script>
+
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="bb_app">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BargainByte">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>bb_app</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    body { margin: 0; background: #FAF8F4; }
+    #loading {
+      box-sizing: border-box; min-height: 100vh; padding: 32px 24px;
+      display: flex; flex-direction: column; justify-content: center;
+      max-width: 560px; margin: 0 auto;
+      font: 16px/1.5 system-ui, sans-serif; color: #0B0B10;
+    }
+    #loading h1 { font-size: 30px; line-height: 1.2; margin: 0 0 12px; }
+    #loading ul { padding-left: 20px; margin: 16px 0; }
+    #loading .bar { height: 4px; border-radius: 2px; background: #EDEAE3; overflow: hidden; }
+    #loading .bar::after {
+      content: ""; display: block; width: 40%; height: 100%;
+      background: #CE1126; animation: slide 1.2s ease-in-out infinite;
+    }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) { #loading .bar::after { animation: none; } }
+  </style>
 </head>
 <body>
+  <!-- Shown until the app draws its first frame. The app draws to a canvas, so
+       this is also the page text that search engines and link previews read. -->
+  <main id="loading">
+    <h1>Cheap campus meals at CSUN, planned around your classes</h1>
+    <p>BargainByte helps Cal State Northridge students spend less on food.</p>
+    <ul>
+      <li>Ask an AI assistant what to eat within your budget</li>
+      <li>Compare on-campus meals by price and protein</li>
+      <li>See which campus dining spots are open, on a map</li>
+      <li>Plan a week of meals around classes and dining dollars</li>
+      <li>Find recipes you can make in a dorm room</li>
+    </ul>
+    <div class="bar" role="progressbar" aria-label="Loading BargainByte"></div>
+    <noscript><p>BargainByte needs JavaScript to run.</p></noscript>
+  </main>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove(), { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
