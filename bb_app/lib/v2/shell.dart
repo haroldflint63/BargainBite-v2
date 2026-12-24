@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'agent/agent_tools.dart';
+import 'agent/ask_controller.dart';
+import 'agent/dining_agent.dart';
 import 'data/bb_state.dart';
+import 'screens/ask_screen.dart';
 import 'screens/deals_screen.dart';
 import 'screens/home_dashboard_screen.dart';
 import 'screens/map_screen.dart';
@@ -9,6 +14,25 @@ import 'screens/meal_plan_screen.dart';
 import 'screens/recipes_screen.dart';
 import 'theme/bb_theme.dart';
 
+enum _Tab {
+  home('Home', Icons.home_rounded, maxWidth: 1080),
+  deals('Deals', Icons.local_offer_rounded, maxWidth: 1080),
+  ask('Ask AI', Icons.auto_awesome_rounded, maxWidth: 760),
+  map('Map', Icons.map_rounded),
+  plan('Plan', Icons.restaurant_menu_rounded, maxWidth: 760),
+  recipes('Recipes', Icons.menu_book_rounded, maxWidth: 1080);
+
+  const _Tab(this.label, this.icon, {this.maxWidth = double.infinity});
+
+  final String label;
+  final IconData icon;
+
+  /// Keeps lines readable on wide screens.
+  final double maxWidth;
+}
+
+/// The app's frame: a bottom bar on phones, a side rail on wider screens.
+/// Ctrl+K or Cmd+K opens the assistant from anywhere.
 class BBV2Shell extends StatefulWidget {
   const BBV2Shell({super.key});
 
@@ -17,107 +41,205 @@ class BBV2Shell extends StatefulWidget {
 }
 
 class _BBV2ShellState extends State<BBV2Shell> {
-  int _index = 0;
+  _Tab _tab = _Tab.home;
 
-  static const _tabs = <_TabDef>[
-    _TabDef('Home', Icons.home_rounded),
-    _TabDef('Deals', Icons.local_offer_rounded),
-    _TabDef('Map', Icons.map_rounded),
-    _TabDef('Plan', Icons.restaurant_menu_rounded),
-    _TabDef('Recipes', Icons.menu_book_rounded),
-  ];
+  late final _ask = AskController(
+    DiningAgent(tools: AgentTools(context.read<BBAppState>())),
+  );
 
-  Widget _bodyFor(int i) {
-    switch (i) {
-      case 0:
-        return const HomeDashboardScreen();
-      case 1:
-        return const DealsScreen();
-      case 2:
-        return const MapScreen();
-      case 3:
-        return const MealPlanScreen();
-      case 4:
-        return const RecipesScreen();
-      default:
-        return const HomeDashboardScreen();
-    }
+  @override
+  void dispose() {
+    _ask.dispose();
+    super.dispose();
   }
+
+  void _open(_Tab tab) => setState(() => _tab = tab);
+
+  Widget _screen() => switch (_tab) {
+        _Tab.home => HomeDashboardScreen(onAsk: () => _open(_Tab.ask)),
+        _Tab.deals => const DealsScreen(),
+        _Tab.ask => const AskScreen(),
+        _Tab.map => const MapScreen(),
+        _Tab.plan => const MealPlanScreen(),
+        _Tab.recipes => const RecipesScreen(),
+      };
 
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    return Scaffold(
-      backgroundColor: c.bg,
-      body: PageTransitionSwitcher(
-        index: _index,
-        child: _bodyFor(_index),
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: c.surface,
-          border: Border(top: BorderSide(color: c.divider)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 20,
-              offset: const Offset(0, -4),
-            ),
-          ],
+    final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
+    final body = PageTransitionSwitcher(
+      index: _tab.index,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: _tab.maxWidth),
+          child: _screen(),
         ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(_tabs.length, (i) {
-                final t = _tabs[i];
-                final active = i == _index;
-                return Expanded(
+      ),
+    );
+
+    void openAsk() => _open(_Tab.ask);
+    return ChangeNotifierProvider.value(
+      value: _ask,
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyK, meta: true): openAsk,
+          const SingleActivator(LogicalKeyboardKey.keyK, control: true):
+              openAsk,
+        },
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
+            backgroundColor: c.bg,
+            body: wide
+                ? Row(children: [
+                    _SideRail(selected: _tab, onSelect: _open),
+                    Expanded(child: body),
+                  ])
+                : body,
+            bottomNavigationBar:
+                wide ? null : _BottomBar(selected: _tab, onSelect: _open),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SideRail extends StatelessWidget {
+  const _SideRail({required this.selected, required this.onSelect});
+
+  final _Tab selected;
+  final ValueChanged<_Tab> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BBColors.of(context);
+    return Container(
+      width: 220,
+      padding: const EdgeInsets.fromLTRB(12, 20, 12, 20),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(right: BorderSide(color: c.divider)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final tab in _Tab.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Semantics(
+                button: true,
+                selected: tab == selected,
+                child: Material(
+                  color: tab == selected
+                      ? c.brand.withValues(alpha: 0.1)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(BBTokens.r12),
                   child: InkWell(
-                    onTap: () => setState(() => _index = i),
-                    splashFactory: NoSplash.splashFactory,
-                    highlightColor: Colors.transparent,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AnimatedContainer(
-                          duration: BBTokens.med,
-                          curve: Curves.easeOutCubic,
-                          width: active ? 28 : 0,
-                          height: 3,
-                          margin: const EdgeInsets.only(bottom: 6),
-                          decoration: BoxDecoration(
-                            color: BBTokens.csunRed,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        AnimatedScale(
-                          scale: active ? 1.08 : 1.0,
-                          duration: BBTokens.med,
-                          curve: Curves.easeOutBack,
-                          child: Icon(t.icon,
-                              size: 22,
-                              color: active ? BBTokens.csunRed : c.muted),
-                        ),
-                        const SizedBox(height: 3),
-                        AnimatedDefaultTextStyle(
-                          duration: BBTokens.fast,
-                          style: TextStyle(
-                              fontSize: 11,
-                              fontWeight:
-                                  active ? FontWeight.w800 : FontWeight.w600,
-                              color: active ? BBTokens.csunRed : c.muted),
-                          child: Text(t.label),
-                        ),
-                      ],
+                    borderRadius: BorderRadius.circular(BBTokens.r12),
+                    onTap: () => onSelect(tab),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(children: [
+                        Icon(tab.icon,
+                            size: 20,
+                            color: tab == selected ? c.brand : c.muted),
+                        const SizedBox(width: 12),
+                        Text(tab.label,
+                            style: BBText.bodyStrong.copyWith(
+                                color: tab == selected ? c.brand : c.ink)),
+                      ]),
                     ),
                   ),
-                );
-              }),
+                ),
+              ),
             ),
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text('Press Ctrl+K or ⌘K to ask',
+                style: BBText.caption.copyWith(color: c.muted)),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.selected, required this.onSelect});
+
+  final _Tab selected;
+  final ValueChanged<_Tab> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BBColors.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.divider)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(children: [
+            for (final tab in _Tab.values)
+              Expanded(child: _item(c, tab, active: tab == selected)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _item(BBColors c, _Tab tab, {required bool active}) {
+    final color = active ? BBTokens.csunRed : c.muted;
+    return Semantics(
+      button: true,
+      selected: active,
+      child: InkWell(
+        onTap: () => onSelect(tab),
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: BBTokens.med,
+              curve: Curves.easeOutCubic,
+              width: active ? 28 : 0,
+              height: 3,
+              margin: const EdgeInsets.only(bottom: 6),
+              decoration: BoxDecoration(
+                color: BBTokens.csunRed,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            AnimatedScale(
+              scale: active ? 1.08 : 1.0,
+              duration: BBTokens.med,
+              curve: Curves.easeOutBack,
+              child: Icon(tab.icon, size: 22, color: color),
+            ),
+            const SizedBox(height: 3),
+            AnimatedDefaultTextStyle(
+              duration: BBTokens.fast,
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                  color: color),
+              child: Text(tab.label),
+            ),
+          ],
         ),
       ),
     );
@@ -150,12 +272,6 @@ class PageTransitionSwitcher extends StatelessWidget {
       child: KeyedSubtree(key: ValueKey(index), child: child),
     );
   }
-}
-
-class _TabDef {
-  final String label;
-  final IconData icon;
-  const _TabDef(this.label, this.icon);
 }
 
 class BBV2Root extends StatelessWidget {

@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 enum CampusBuilding {
   usu, // University Student Union
   sierraCenter,
-  oviatt, // Oviatt Library
+  oviatt, // University Library, formerly Oviatt
   jacarandaHall,
   manzanitaHall,
   sequoiaHall,
@@ -29,7 +29,7 @@ extension CampusBuildingX on CampusBuilding {
   String get label => switch (this) {
         CampusBuilding.usu => 'USU',
         CampusBuilding.sierraCenter => 'Sierra Center',
-        CampusBuilding.oviatt => 'Oviatt Library',
+        CampusBuilding.oviatt => 'University Library',
         CampusBuilding.jacarandaHall => 'Jacaranda Hall',
         CampusBuilding.manzanitaHall => 'Manzanita Hall',
         CampusBuilding.sequoiaHall => 'Sequoia Hall',

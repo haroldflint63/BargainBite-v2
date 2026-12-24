@@ -5,7 +5,7 @@ import 'package:shimmer/shimmer.dart';
 import 'database/app_database_fooditem_crud.dart';
 import 'database/app_database_storefooditem_crud.dart';
 import 'database/app_database_foodstore_crud.dart';
-import 'models/model_foodItem.dart';
+import 'models/model_food_item.dart';
 import 'models/model_storefooditem.dart';
 import 'models/model_foodstore.dart';
 import 'database/app_database_pricesubmission_crud.dart'; // Added import for price submission crud
@@ -72,7 +72,6 @@ class _SearchPageState extends State<SearchPage> {
   AppDatabaseFoodItemCrud? foodItemCrud;
   AppDatabaseStoreFoodItemCrud? storeFoodItemCrud;
   AppDatabaseFoodStoreCrud? foodStoreCrud;
-  bool get _dbReady => foodItemCrud != null && foodStoreCrud != null && storeFoodItemCrud != null;
 
   List<FoodItemDisplay> _foodItems = [];
   bool _isLoading = true;

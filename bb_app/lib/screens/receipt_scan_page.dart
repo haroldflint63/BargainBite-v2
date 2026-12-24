@@ -149,7 +149,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
 
   Widget _buildHeader() {
     final hasProductionOcr = _ocr.hasProductionKey;
-    final hasLlm = AppConfig.hasCohere;
+    final hasLlm = AppConfig.hasAiProxy;
     return SliverAppBar(
       pinned: true,
       expandedHeight: 220,

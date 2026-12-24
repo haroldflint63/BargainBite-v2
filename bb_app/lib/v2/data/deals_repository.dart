@@ -8,9 +8,8 @@ import 'sample_data.dart';
 ///
 /// Behaviour:
 ///   * If Supabase is configured AND has rows in `deals`, those rows win.
-///   * If Supabase is configured but the `deals` table is empty, we
-///     opportunistically seed it from `SampleData.deals` so a fresh project
-///     comes up with realistic data on first run.
+///   * If the table is empty or unreachable, sample data is served. Clients never
+///     write deals: `supabase/schema.sql` creates and seeds the table.
 ///   * If Supabase is NOT configured (no URL/key), we serve sample data so
 ///     the app keeps working offline / in dev.
 ///
@@ -22,8 +21,6 @@ class DealsRepository {
 
   final SupabaseService _supabase;
 
-  bool _seedAttempted = false;
-
   Future<List<Deal>> fetchDeals() async {
     if (!_supabase.isReady) {
       return SampleData.deals;
@@ -31,40 +28,18 @@ class DealsRepository {
 
     try {
       final rows = await _supabase.fetchDeals();
-      if (rows.isEmpty) {
-        await _maybeSeed();
-        return SampleData.deals;
-      }
-      return rows.map(_dealFromRow).whereType<Deal>().toList();
+      final deals = rows.map(dealFromRow).whereType<Deal>().toList();
+      return deals.isEmpty ? SampleData.deals : deals;
     } catch (e, st) {
       debugPrint('[DealsRepository] fetch failed: $e\n$st');
       return SampleData.deals;
     }
   }
 
-  Future<void> _maybeSeed() async {
-    if (_seedAttempted) return;
-    _seedAttempted = true;
-    for (final d in SampleData.deals) {
-      await _supabase.upsertDeal({
-        'id': d.id,
-        'name': d.name,
-        'store_id': d.store.id,
-        'price': d.price,
-        'calories': d.calories,
-        'protein': d.proteinGrams,
-        'emoji': d.emoji,
-        'image_url': d.imageUrl,
-        'savings_pct': d.savingsPct,
-        'ai_reasoning': d.aiReasoning,
-      });
-    }
-    debugPrint('[DealsRepository] seeded ${SampleData.deals.length} deals');
-  }
-
   /// Maps a raw Supabase row to a `Deal`. Returns null if required fields
-  /// are missing or the referenced store is unknown locally.
-  Deal? _dealFromRow(Map<String, dynamic> row) {
+  /// are missing or invalid, or the referenced store is unknown locally.
+  @visibleForTesting
+  static Deal? dealFromRow(Map<String, dynamic> row) {
     final id = row['id'] as String?;
     final name = row['name'] as String?;
     final storeId = row['store_id'] as String?;
@@ -82,20 +57,27 @@ class DealsRepository {
     int toInt(Object? v, [int def = 0]) =>
         v == null ? def : (v is num ? v.toInt() : int.tryParse('$v') ?? def);
 
+    final price = toDouble(row['price']);
+    if (price == null || price <= 0) return null;
+    final badgeNames = (row['badges'] as List?) ?? const [];
+
     return Deal(
       id: id,
       name: name,
       emoji: row['emoji'] as String? ?? '🍽️',
       store: store,
-      price: toDouble(row['price']) ?? 0,
-      regularPrice: null,
+      price: price,
+      regularPrice: toDouble(row['regular_price']),
       servings: 1,
       calories: toInt(row['calories'], 400),
       proteinGrams: toInt(row['protein'], 12),
-      badges: const [],
+      badges: [
+        for (final b in DealBadge.values)
+          if (badgeNames.contains(b.name)) b,
+      ],
       imageUrl: row['image_url'] as String?,
-      aiReasoning: row['ai_reasoning'] as String? ??
-          'Pulled from the live deals feed.',
+      aiReasoning:
+          row['ai_reasoning'] as String? ?? 'Pulled from the live deals feed.',
     );
   }
 }

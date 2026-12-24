@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'database/database_tester_connection.dart';
 import 'database/app_database_user_crud.dart';
@@ -7,7 +9,7 @@ class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
 
   @override
-  _SignUpPageState createState() => _SignUpPageState();
+  State<SignUpPage> createState() => _SignUpPageState();
 }
 
 class _SignUpPageState extends State<SignUpPage> {
@@ -58,7 +60,7 @@ class _SignUpPageState extends State<SignUpPage> {
       return;
     }
 
-    if (!mounted) return;
+    if (!context.mounted) return;
     
     setState(() {
       _isLoading = true;
@@ -81,13 +83,13 @@ class _SignUpPageState extends State<SignUpPage> {
 
       await appDatabase.connection!.close();
 
-      if (!mounted) return;
+      if (!context.mounted) return;
       
       setState(() {
         _isLoading = false;
       });
 
-      showDialog(
+      unawaited(showDialog(
         context: context,
         builder: (context) => AlertDialog(
           icon: const Icon(
@@ -116,7 +118,7 @@ class _SignUpPageState extends State<SignUpPage> {
             borderRadius: BorderRadius.circular(15),
           ),
         ),
-      );
+      ));
     } catch (e) {
       if (!mounted) return;
       setState(() {

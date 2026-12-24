@@ -3,13 +3,16 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../data/bb_state.dart';
-import '../data/models.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/deal_card.dart';
+import '../widgets/responsive_grid.dart';
 
 class HomeDashboardScreen extends StatefulWidget {
-  const HomeDashboardScreen({super.key});
+  const HomeDashboardScreen({super.key, required this.onAsk});
+
+  /// Opens the assistant.
+  final VoidCallback onAsk;
 
   @override
   State<HomeDashboardScreen> createState() => _HomeDashboardScreenState();
@@ -20,9 +23,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<BBAppState>().primeLoad();
-      context.read<BBAppState>().refreshAiHint();
-      context.read<BBAppState>().refreshWeather();
+      final state = context.read<BBAppState>();
+      state.primeLoad().then((_) => state.refreshAiHint());
+      state.refreshWeather();
     });
   }
 
@@ -40,12 +43,13 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
           children: [
             _header(c, isDark),
             const SizedBox(height: 12),
+            _askBar(c),
+            const SizedBox(height: 12),
             _weatherStrip(state, c),
             const SizedBox(height: 16),
             _heroCard(state),
             const SizedBox(height: 24),
-            Text('Today on campus',
-                style: BBText.h2.copyWith(color: c.ink)),
+            Text('Today on campus', style: BBText.h2.copyWith(color: c.ink)),
             const SizedBox(height: 12),
             if (state.initialLoad)
               _skeleton()
@@ -58,36 +62,28 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             else
               DealCard(
                 deal: state.bestDealToday!,
-                onTap: () => AIReasoningSheet.show(
-                    context, state.bestDealToday!),
-              ).animate().fadeIn(duration: 320.ms).slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic),
+                onTap: () =>
+                    AIReasoningSheet.show(context, state.bestDealToday!),
+              )
+                  .animate()
+                  .fadeIn(duration: 320.ms)
+                  .slideY(begin: 0.06, end: 0, curve: Curves.easeOutCubic),
             const SizedBox(height: 24),
-            Text('All campus picks',
-                style: BBText.h2.copyWith(color: c.ink)),
+            Text('All campus picks', style: BBText.h2.copyWith(color: c.ink)),
             const SizedBox(height: 12),
             if (state.initialLoad)
-              Column(children: [
-                _skeleton(),
-                const SizedBox(height: 12),
-                _skeleton(),
-              ])
+              ResponsiveGrid(children: [_skeleton(), _skeleton()])
             else
-              ...List.generate(
-                state.visibleDeals.skip(1).take(4).length,
-                (i) {
-                  final d = state.visibleDeals.skip(1).take(4).toList()[i];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: DealCard(
-                      deal: d,
-                      onTap: () => AIReasoningSheet.show(context, d),
-                    )
-                        .animate(delay: (80 * i).ms)
-                        .fadeIn(duration: 360.ms)
-                        .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic),
-                  );
-                },
-              ),
+              ResponsiveGrid(children: [
+                for (final (i, d) in state.otherDeals.take(6).indexed)
+                  DealCard(
+                    deal: d,
+                    onTap: () => AIReasoningSheet.show(context, d),
+                  )
+                      .animate(delay: (80 * i).ms)
+                      .fadeIn(duration: 360.ms)
+                      .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic),
+              ]),
           ],
         ),
       ),
@@ -110,25 +106,45 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('BargainByte',
-                style: BBText.h3.copyWith(color: c.ink)),
+            Text('BargainByte', style: BBText.h3.copyWith(color: c.ink)),
             Text('On-campus dining intelligence',
                 style: BBText.caption.copyWith(color: c.muted)),
           ],
         ),
       ),
       IconButton(
-        icon: Icon(
-            isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+        tooltip: isDark ? 'Use light theme' : 'Use dark theme',
+        icon: Icon(isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
             color: c.muted),
         onPressed: () => context.read<BBAppState>().toggleDarkMode(),
       ),
     ]);
   }
 
+  Widget _askBar(BBColors c) => Semantics(
+        button: true,
+        child: GlassCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          radius: BBTokens.r16,
+          onTap: widget.onAsk,
+          child: Row(children: [
+            Icon(Icons.auto_awesome_rounded, size: 18, color: c.brand),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text('Ask: what can I eat for under \$5?',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: BBText.body.copyWith(color: c.muted)),
+            ),
+            Icon(Icons.arrow_forward_rounded, size: 18, color: c.muted),
+          ]),
+        ),
+      );
+
   Widget _weatherStrip(BBAppState state, BBColors c) {
     final w = state.weather;
     if (w == null) {
+      if (state.weatherUnavailable) return const SizedBox.shrink();
       return Container(
         height: 56,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -143,8 +159,12 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
               height: 16,
               child: CircularProgressIndicator(strokeWidth: 2)),
           const SizedBox(width: 12),
-          Text('Checking Northridge weather…',
-              style: BBText.caption.copyWith(color: c.muted)),
+          Expanded(
+            child: Text('Checking Northridge weather…',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: BBText.caption.copyWith(color: c.muted)),
+          ),
         ]),
       );
     }
@@ -196,7 +216,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                 color: Colors.white.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: Text('CHEAPEST EAT TODAY',
+              child: Text('BEST VALUE TODAY',
                   style: BBText.overline.copyWith(color: Colors.white)),
             ),
             const Spacer(),

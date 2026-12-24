@@ -5,40 +5,7 @@ import '../../config/app_config.dart';
 
 /// Thin wrapper around Supabase for BargainBite.
 ///
-/// Tables expected (create in Supabase SQL editor):
-///   create table if not exists deals (
-///     id text primary key,
-///     name text not null,
-///     store_id text,
-///     price numeric,
-///     calories int,
-///     protein int,
-///     emoji text,
-///     image_url text,
-///     savings_pct numeric,
-///     ai_reasoning text,
-///     created_at timestamptz default now()
-///   );
-///
-///   create table if not exists user_classes (
-///     id text primary key,
-///     user_id uuid references auth.users(id) on delete cascade,
-///     label text not null,
-///     day int not null,
-///     start_hour int not null,
-///     end_hour int not null,
-///     location text not null
-///   );
-///
-///   create table if not exists meal_logs (
-///     id bigserial primary key,
-///     user_id uuid references auth.users(id) on delete cascade,
-///     venue_id text,
-///     deal_id text,
-///     spent numeric,
-///     dining_dollars boolean,
-///     logged_at timestamptz default now()
-///   );
+/// Tables and row-level security policies are in `supabase/schema.sql`.
 ///
 /// All methods fail soft: if Supabase is not configured, they return empty
 /// or no-op so the rest of the app keeps working with local sample data.
@@ -81,23 +48,12 @@ class SupabaseService {
           .from('deals')
           .select()
           .order('created_at', ascending: false)
-          .limit(limit);
+          .limit(limit)
+          .timeout(const Duration(seconds: 6));
       return List<Map<String, dynamic>>.from(res as List);
     } catch (e) {
       debugPrint('[supabase] fetchDeals failed: $e');
       return const [];
-    }
-  }
-
-  Future<bool> upsertDeal(Map<String, dynamic> deal) async {
-    final c = _client;
-    if (c == null) return false;
-    try {
-      await c.from('deals').upsert(deal);
-      return true;
-    } catch (e) {
-      debugPrint('[supabase] upsertDeal failed: $e');
-      return false;
     }
   }
 
@@ -174,7 +130,8 @@ class SupabaseService {
     final c = _client;
     if (c == null) return null;
     try {
-      final res = await c.auth.signInAnonymously();
+      final res =
+          await c.auth.signInAnonymously().timeout(const Duration(seconds: 4));
       return res.user?.id;
     } catch (e) {
       debugPrint('[supabase] signInAnon failed: $e');

@@ -4,6 +4,7 @@
 // Run with: flutter test
 import 'dart:convert';
 
+import 'package:bb_app/config/app_config.dart';
 import 'package:bb_app/services/ai_chatbot_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -16,9 +17,9 @@ void main() {
       {'name': 'Veggie Wrap', 'price': 6.49, 'category': 'Healthy'},
     ];
 
-    test('falls back to rule-based responder when no API key is configured',
+    test('falls back to rule-based responder when no proxy is configured',
         () async {
-      // Default test environment has no COHERE_API_KEY → fallback path.
+      // Default test environment has no AI proxy → fallback path.
       final service = AIChatbotService(
         httpClient: MockClient((_) async => http.Response('unused', 500)),
       );
@@ -31,28 +32,38 @@ void main() {
 
       expect(result.usedFallback, isTrue);
       expect(result.text, isNotEmpty);
-      expect(result.errorReason, equals('no_api_key'));
+      expect(result.errorReason, equals('not_configured'));
     });
 
-    test('returns LLM response when Cohere returns 200', () async {
-      // Simulate a Cohere-backed environment by injecting a client that returns
-      // a valid v2 chat response. Note: AppConfig.hasCohere is compile-time, so
-      // we verify the parser/retry pieces directly via the public API by
-      // stubbing the network. When no key is set the call short-circuits to
-      // fallback — this test documents the parser contract.
-      const sampleBody =
-          '{"message":{"content":[{"type":"text","text":"Hello from Cohere"}]}}';
-      final response = http.Response(sampleBody, 200);
-      // Sanity-check the response shape we expect from upstream.
-      expect(response.statusCode, 200);
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final content = decoded['message']?['content'] as List;
-      expect(content.first['text'], 'Hello from Cohere');
+    test('returns the LLM reply and sends no credentials', () async {
+      late http.Request sent;
+      final service = AIChatbotService(
+        proxyUrl: 'https://app.test/api/ai',
+        httpClient: MockClient((request) async {
+          sent = request;
+          return http.Response(
+              '{"message":{"content":[{"type":"text","text":"Try the burrito"}]}}',
+              200);
+        }),
+      );
+
+      final result = await service.sendMessageDetailed(
+        'lunch?',
+        availableFoods: foods,
+        userContext: null,
+      );
+
+      expect(result.usedFallback, isFalse);
+      expect(result.text, 'Try the burrito');
+      expect(sent.url.toString(), 'https://app.test/api/ai/cohere');
+      expect(sent.headers.keys.map((k) => k.toLowerCase()),
+          isNot(contains('authorization')));
     });
 
-    test('retries on 5xx and gives up gracefully', () async {
+    test('retries on 5xx, then falls back', () async {
       var attempts = 0;
       final service = AIChatbotService(
+        proxyUrl: 'https://app.test/api/ai',
         httpClient: MockClient((_) async {
           attempts++;
           return http.Response('boom', 503);
@@ -65,11 +76,29 @@ void main() {
         userContext: null,
       );
 
-      // Without a configured API key the LLM path is skipped entirely → no
-      // retries are attempted. With a key, retries would fire. Either way the
-      // user gets a useful response.
-      expect(result.text, isNotEmpty);
-      expect(attempts, greaterThanOrEqualTo(0));
+      expect(attempts, AppConfig.aiMaxRetries + 1);
+      expect(result.usedFallback, isTrue);
+      expect(result.errorReason, 'llm_unavailable');
+    });
+
+    test('long chats still send the newest message', () async {
+      late List<dynamic> messages;
+      final service = AIChatbotService(
+        proxyUrl: 'https://app.test/api/ai',
+        httpClient: MockClient((request) async {
+          messages = jsonDecode(request.body)['messages'] as List;
+          return http.Response(
+              '{"message":{"content":[{"type":"text","text":"ok"}]}}', 200);
+        }),
+      );
+
+      for (var i = 1; i <= 8; i++) {
+        await service.sendMessage('question $i',
+            availableFoods: foods, userContext: null);
+      }
+
+      expect(messages.length, AppConfig.aiHistoryWindow + 1);
+      expect(messages.last['content'], 'question 8');
     });
 
     test('budget queries surface affordable items in fallback', () async {
@@ -107,8 +136,7 @@ void main() {
         }),
       );
       final stopwatch = Stopwatch()..start();
-      await service.sendMessage('hi',
-          availableFoods: foods, userContext: null);
+      await service.sendMessage('hi', availableFoods: foods, userContext: null);
       stopwatch.stop();
       // Should be near-instant in fallback mode.
       expect(stopwatch.elapsed.inSeconds, lessThan(5));

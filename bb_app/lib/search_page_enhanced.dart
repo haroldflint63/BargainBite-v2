@@ -10,7 +10,7 @@ import 'dart:async';
 import 'database/app_database_fooditem_crud.dart';
 import 'database/app_database_storefooditem_crud.dart';
 import 'database/app_database_foodstore_crud.dart';
-import 'models/model_foodItem.dart';
+import 'models/model_food_item.dart';
 import 'models/model_storefooditem.dart';
 import 'models/model_foodstore.dart';
 import 'database/app_database_pricesubmission_crud.dart';
@@ -948,11 +948,9 @@ class _EnhancedFoodItemCardState extends State<EnhancedFoodItemCard>
       case 'In Stock':
         color = const Color(0xFF10B981);
         icon = Icons.check_circle_rounded;
-        break;
       case 'Low Stock':
         color = const Color(0xFFF59E0B);
         icon = Icons.warning_rounded;
-        break;
       default:
         color = const Color(0xFFEF4444);
         icon = Icons.cancel_rounded;

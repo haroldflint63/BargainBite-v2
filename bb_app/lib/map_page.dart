@@ -4,7 +4,7 @@ import 'dart:math' show cos, sqrt, asin;
 
 // Note: Google Maps requires API key configuration
 // For development without API key, we show a list view
-const bool USE_GOOGLE_MAPS = false; // Set to true when API key is configured
+const bool useGoogleMaps = false; // Set to true when API key is configured
 
 // Store model with location data
 class StoreLocation {
@@ -563,7 +563,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
             ],
           ),
         ),
-        child: USE_GOOGLE_MAPS ? _buildGoogleMapsView() : _buildStoreListView(),
+        child: useGoogleMaps ? _buildGoogleMapsView() : _buildStoreListView(),
       ),
     );
   }
@@ -1151,7 +1151,7 @@ class _MapPageState extends State<MapPage> with SingleTickerProviderStateMixin {
                     ],
                   ),
                 );
-              }).toList(),
+              }),
             ],
           ),
         ),

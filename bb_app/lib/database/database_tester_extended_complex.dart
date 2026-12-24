@@ -8,7 +8,7 @@ import 'app_database_storefooditem_crud.dart';
 import 'app_database_user_crud.dart';
 
 import '../models/model_admin.dart';
-import '../models/model_foodItem.dart';
+import '../models/model_food_item.dart';
 import '../models/model_foodstore.dart';
 import '../models/model_pricesubmission.dart';
 import '../models/model_user.dart';

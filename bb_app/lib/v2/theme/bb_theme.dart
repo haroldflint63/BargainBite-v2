@@ -56,6 +56,14 @@ class BBTokens {
   static const slow = Duration(milliseconds: 520);
 }
 
+/// Window widths where the layout changes.
+class BBBreakpoints {
+  BBBreakpoints._();
+
+  /// Side rail and columns instead of a bottom bar.
+  static const wide = 900.0;
+}
+
 /// Theme-aware semantic colors, accessed via [BBColors.of(context)].
 class BBColors {
   const BBColors({

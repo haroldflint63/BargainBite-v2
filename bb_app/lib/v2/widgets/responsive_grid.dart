@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+
+/// Lays cards out in as many columns as fit: one on a phone, more on a desktop.
+class ResponsiveGrid extends StatelessWidget {
+  const ResponsiveGrid({
+    super.key,
+    required this.children,
+    this.minColumnWidth = 340,
+    this.gap = 12,
+  });
+
+  final List<Widget> children;
+  final double minColumnWidth;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final columns =
+          ((constraints.maxWidth + gap) / (minColumnWidth + gap)).floor();
+      if (columns <= 1) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
+          children: children,
+        );
+      }
+      final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final child in children)
+            // Rounded down so rounding error cannot push a card to a new row.
+            SizedBox(width: width.floorToDouble(), child: child),
+        ],
+      );
+    });
+  }
+}

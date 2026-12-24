@@ -4,6 +4,7 @@ import '../../services/groq_service.dart';
 import '../../services/weather_service.dart';
 import '../services/supabase_service.dart';
 import 'csun_data.dart';
+import 'deals_repository.dart';
 import 'models.dart';
 import 'sample_data.dart';
 
@@ -12,9 +13,11 @@ class BBAppState extends ChangeNotifier {
     GroqService? groq,
     WeatherService? weather,
     SupabaseService? supabase,
+    DealsRepository? deals,
   })  : _groq = groq ?? GroqService(),
         _weather = weather ?? WeatherService(),
-        _supabase = supabase ?? SupabaseService.instance {
+        _supabase = supabase ?? SupabaseService.instance,
+        _dealsRepository = deals ?? DealsRepository(supabase: supabase) {
     // Hydrate user-specific state from Supabase if available. Fails-soft.
     _hydrate();
   }
@@ -22,6 +25,10 @@ class BBAppState extends ChangeNotifier {
   final GroqService _groq;
   final WeatherService _weather;
   final SupabaseService _supabase;
+  final DealsRepository _dealsRepository;
+
+  List<Deal> _deals = SampleData.deals;
+  List<Deal> get deals => List.unmodifiable(_deals);
 
   Future<void> _hydrate() async {
     if (!_supabase.isReady) return;
@@ -62,13 +69,18 @@ class BBAppState extends ChangeNotifier {
   List<String> _weatherSuggestions = const [];
   List<String> get weatherSuggestions => _weatherSuggestions;
 
+  bool _weatherUnavailable = false;
+  bool get weatherUnavailable => _weatherUnavailable;
+
   Future<void> refreshWeather() async {
     final w = await _weather.getCurrentWeather('Northridge');
     if (w != null) {
       _weatherData = w;
-      _weatherSuggestions = _weather.getFoodSuggestions(w.temperature, w.condition);
-      notifyListeners();
+      _weatherSuggestions =
+          _weather.getFoodSuggestions(w.temperature, w.condition);
     }
+    _weatherUnavailable = _weatherData == null;
+    notifyListeners();
   }
 
   // ---- Search ----
@@ -105,7 +117,7 @@ class BBAppState extends ChangeNotifier {
   bool _initialLoad = true;
   bool get initialLoad => _initialLoad;
   Future<void> primeLoad() async {
-    await Future.delayed(const Duration(milliseconds: 500));
+    _deals = await _dealsRepository.fetchDeals();
     _initialLoad = false;
     notifyListeners();
   }
@@ -127,7 +139,8 @@ class BBAppState extends ChangeNotifier {
           'A CSUN student picked goal=${_goal.label} budget=${_budget.label}. '
           "The best on-campus deal right now is '${best.name}' at "
           '${best.store.name} for \$${best.price.toStringAsFixed(2)}. '
-          'Give one concrete tip in 1 short sentence.',
+          'Give one concrete tip in 1 short sentence. Do not mention any other '
+          'item, price or freebie.',
       fallback: fallback,
       maxSentences: 1,
     );
@@ -137,21 +150,25 @@ class BBAppState extends ChangeNotifier {
 
   // ---- Computed views ----
 
+  /// Deals for the current goal that match the Deals search box.
   List<Deal> get visibleDeals {
     final q = _query.trim().toLowerCase();
-    var list = SampleData.deals.where((d) {
-      if (q.isEmpty) return true;
-      return d.name.toLowerCase().contains(q) ||
-          d.store.name.toLowerCase().contains(q);
-    }).toList();
+    return _rankedDeals
+        .where((d) =>
+            d.name.toLowerCase().contains(q) ||
+            d.store.name.toLowerCase().contains(q))
+        .toList();
+  }
+
+  List<Deal> get _rankedDeals {
+    final list = [..._deals];
     switch (_goal) {
       case MealGoal.highProtein:
         list.sort((a, b) => b.proteinPerDollar.compareTo(a.proteinPerDollar));
       case MealGoal.cheapest:
         list.sort((a, b) => a.price.compareTo(b.price));
       case MealGoal.balanced:
-        list.sort(
-            (a, b) => b.caloriesPerDollar.compareTo(a.caloriesPerDollar));
+        list.sort((a, b) => b.caloriesPerDollar.compareTo(a.caloriesPerDollar));
     }
     return list;
   }
@@ -160,12 +177,18 @@ class BBAppState extends ChangeNotifier {
       WeeklyPlan(budget: _budget.amount, meals: SampleData.sampleMeals());
 
   Deal? get bestDealToday {
-    final list = visibleDeals;
+    final list = _rankedDeals;
     if (list.isEmpty) return null;
     return list.firstWhere(
       (d) => d.badges.contains(DealBadge.bestValue),
       orElse: () => list.first,
     );
+  }
+
+  /// Everything except [bestDealToday], which Home features separately.
+  Iterable<Deal> get otherDeals {
+    final best = bestDealToday;
+    return _rankedDeals.where((d) => d.id != best?.id);
   }
 
   double get estimatedDailyCost {

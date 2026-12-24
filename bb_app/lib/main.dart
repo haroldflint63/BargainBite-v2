@@ -1,5 +1,6 @@
 import 'package:bb_app/admin_dashboard_page.dart';
 import 'package:english_words/english_words.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'search_page.dart'; // Import the SearchPage
@@ -18,7 +19,10 @@ import 'v2/data/deals_repository.dart';
 import 'v2/services/supabase_service.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  // Flutter web draws to a canvas. This adds a DOM that screen readers and
+  // search engines can read.
+  if (kIsWeb) binding.ensureSemantics();
   await SupabaseService.init();
   // Anonymous sign-in lets per-user tables (classes, meal logs) work without
   // forcing a login flow. If anon sign-in is disabled in the project, this
@@ -38,14 +42,15 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => MyAppState()),
-        ChangeNotifierProvider(create: (_) => BBAppState()),
         Provider<DealsRepository>(create: (_) => DealsRepository()),
+        ChangeNotifierProvider(
+            create: (c) => BBAppState(deals: c.read<DealsRepository>())),
       ],
       child: Builder(builder: (context) {
         final dark = context.watch<BBAppState>().darkMode;
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'BargainByte',
+          title: 'BargainByte: cheap CSUN campus meals, planned by AI',
           theme: BBTheme.light(),
           darkTheme: BBTheme.dark(),
           themeMode: dark ? ThemeMode.dark : ThemeMode.light,

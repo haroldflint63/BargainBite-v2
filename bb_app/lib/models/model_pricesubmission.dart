@@ -1,4 +1,4 @@
-import 'model_foodItem.dart';
+import 'model_food_item.dart';
 import 'model_foodstore.dart';
 
 class PriceSubmission {

@@ -1,5 +1,5 @@
 import 'package:postgres/postgres.dart';
-import '../models/model_foodItem.dart';
+import '../models/model_food_item.dart';
 
 class AppDatabaseFoodItemCrud {
   final PostgreSQLConnection connection;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'main.dart'; // Import MyHomePage
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart'; // Import for input formatting
@@ -9,7 +10,7 @@ import 'package:shimmer/shimmer.dart'; // For loading animations
 import 'database/app_database_fooditem_crud.dart';
 import 'database/app_database_foodstore_crud.dart';
 import 'database/app_database_pricesubmission_crud.dart';
-import 'models/model_foodItem.dart';
+import 'models/model_food_item.dart';
 import 'models/model_pricesubmission.dart';
 import 'models/model_foodstore.dart'; // Added missing import for FoodStore
 
@@ -313,11 +314,11 @@ class SubmitChangePageState extends State<SubmitChangePage>
     }
 
     if (!mounted) return;
-    Navigator.pushAndRemoveUntil(
+    unawaited(Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => const MyHomePage()),
       (route) => false,
-    );
+    ));
   }
 
   @override

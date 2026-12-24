@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'dashboard_page.dart';
 import 'admin_dashboard_page.dart';
@@ -12,7 +14,7 @@ class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
   @override
-  _LoginPageState createState() => _LoginPageState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
@@ -76,7 +78,7 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    if (!mounted) return;
+    if (!context.mounted) return;
     
     setState(() {
       _isLoading = true;
@@ -90,13 +92,13 @@ class _LoginPageState extends State<LoginPage> {
       final admin = await adminCrud.getAdminByUsernameAndPassword(
           enteredUserID, enteredPassword);
       if (admin != null) {
-        if (!mounted) return;
+        if (!context.mounted) return;
         Provider.of<MyAppState>(context, listen: false)
             .signIn(admin.username, 'Admin', true);
-        Navigator.pushReplacement(
+        unawaited(Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const AdminDashboardPage()),
-        );
+        ));
         return;
       }
 
@@ -104,25 +106,25 @@ class _LoginPageState extends State<LoginPage> {
       final user = await userCrud.getUserByUsernameAndPassword(
           enteredUserID, enteredPassword);
       if (user != null) {
-        if (!mounted) return;
+        if (!context.mounted) return;
         Provider.of<MyAppState>(context, listen: false)
             .signIn(user.username, 'User', false);
-        Navigator.pushReplacement(
+        unawaited(Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const DashboardPage()),
-        );
+        ));
         return;
       }
 
       // If neither found
-      if (!mounted) return;
+      if (!context.mounted) return;
       setState(() {
         _isLoading = false;
       });
       _showErrorDialog('Invalid UserID or Password');
     } catch (e) {
       debugPrint('Login error: $e');
-      if (!mounted) return;
+      if (!context.mounted) return;
       setState(() {
         _isLoading = false;
       });
