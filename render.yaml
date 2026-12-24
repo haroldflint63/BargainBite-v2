@@ -1,4 +1,5 @@
 # Render blueprint — alternate static host for the BargainByte web build.
+# Static only: there is no AI proxy here, so AI features use their fallbacks.
 # Sign in at https://dashboard.render.com/, click "New +" → "Blueprint",
 # and point it at this repo. Render will provision the service below.
 services:
@@ -7,7 +8,7 @@ services:
     runtime: static
     rootDir: .
     buildCommand: |
-      curl -fsSL https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.27.0-stable.tar.xz -o /tmp/f.tar.xz \
+      curl -fsSL https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.29.2-stable.tar.xz -o /tmp/f.tar.xz \
         && tar -xJf /tmp/f.tar.xz -C $HOME \
         && export PATH=$HOME/flutter/bin:$PATH \
         && flutter --version \
@@ -15,10 +16,7 @@ services:
         && flutter pub get \
         && flutter build web --release \
             --dart-define=SUPABASE_URL=$SUPABASE_URL \
-            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY \
-            --dart-define=COHERE_API_KEY=$COHERE_API_KEY \
-            --dart-define=GROQ_API_KEY=$GROQ_API_KEY \
-            --dart-define=PINECONE_API_KEY=$PINECONE_API_KEY
+            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
     staticPublishPath: bb_app/build/web
     pullRequestPreviewsEnabled: true
     headers:
@@ -36,10 +34,4 @@ services:
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_ANON_KEY
-        sync: false
-      - key: COHERE_API_KEY
-        sync: false
-      - key: GROQ_API_KEY
-        sync: false
-      - key: PINECONE_API_KEY
         sync: false
