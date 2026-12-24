@@ -34,3 +34,6 @@ bb_app/.dart_tool/
 
 # Vercel
 .vercel
+
+# Node packages
+node_modules/
