@@ -45,6 +45,13 @@ extension CampusBuildingX on CampusBuilding {
       };
 }
 
+/// [hour] on a 12-hour clock, for example "2 PM".
+String formatHour(int hour) {
+  final h = hour % 24;
+  final twelve = h % 12 == 0 ? 12 : h % 12;
+  return '$twelve ${h < 12 ? 'AM' : 'PM'}';
+}
+
 /// Typical walking time in minutes between two campus buildings.
 /// We keep this small and symmetric — exact paths don't matter for slotting.
 int walkMinutes(CampusBuilding a, CampusBuilding b) {

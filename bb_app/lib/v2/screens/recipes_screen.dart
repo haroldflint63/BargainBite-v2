@@ -243,7 +243,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
           child: TextField(
             onChanged: _onQueryChanged,
             decoration: InputDecoration(
-              hintText: 'Search recipes or ingredients',
+              hintText: 'Try "quick breakfast before class"',
               hintStyle: BBText.body.copyWith(color: c.muted),
               border: InputBorder.none,
               isCollapsed: true,
@@ -300,24 +300,11 @@ class _RecipesScreenState extends State<RecipesScreen> {
           Icon(Icons.auto_awesome_rounded,
               size: 12, color: on ? const Color(0xFF1B6FFF) : c.muted),
           const SizedBox(width: 5),
-          Text('Smart',
+          Text('Smart search',
               style: BBText.caption.copyWith(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: on ? const Color(0xFF1B6FFF) : c.muted)),
-          const SizedBox(width: 4),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-            decoration: BoxDecoration(
-              color: on ? const Color(0xFF1B6FFF) : c.divider,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text('Pinecone',
-                style: BBText.caption.copyWith(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    color: on ? Colors.white : c.muted)),
-          ),
         ]),
       ),
     );

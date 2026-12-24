@@ -3,6 +3,7 @@ import 'package:english_words/english_words.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'search_page.dart'; // Import the SearchPage
 import 'screens/receipt_scan_page.dart';
 import 'login_page.dart'; // Import the LoginPage
@@ -16,6 +17,7 @@ import 'v2/shell.dart';
 import 'v2/theme/bb_theme.dart';
 import 'v2/data/bb_state.dart';
 import 'v2/data/deals_repository.dart';
+import 'v2/data/local_store.dart';
 import 'v2/services/supabase_service.dart';
 
 void main() async {
@@ -24,18 +26,19 @@ void main() async {
   // search engines can read.
   if (kIsWeb) binding.ensureSemantics();
   await SupabaseService.init();
-  // Anonymous sign-in lets per-user tables (classes, meal logs) work without
-  // forcing a login flow. If anon sign-in is disabled in the project, this
-  // is a no-op and the app falls back to local state.
-  if (SupabaseService.instance.isReady &&
-      SupabaseService.instance.currentUserId == null) {
-    await SupabaseService.instance.signInAnon();
+  LocalStore? store;
+  try {
+    store = LocalStore(await SharedPreferences.getInstance());
+  } catch (e) {
+    debugPrint('Settings will not be saved: $e');
   }
-  runApp(const MyApp());
+  runApp(MyApp(store: store));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.store});
+
+  final LocalStore? store;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +47,8 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => MyAppState()),
         Provider<DealsRepository>(create: (_) => DealsRepository()),
         ChangeNotifierProvider(
-            create: (c) => BBAppState(deals: c.read<DealsRepository>())),
+            create: (c) =>
+                BBAppState(deals: c.read<DealsRepository>(), store: store)),
       ],
       child: Builder(builder: (context) {
         final dark = context.watch<BBAppState>().darkMode;

@@ -144,7 +144,8 @@ class DiningAgent {
 
   Future<Map<String, dynamic>?> _nextMessage(
       List<Map<String, dynamic>> messages) async {
-    final body = await _client.post('agent', {'messages': messages});
+    final body =
+        await _client.post('agent', {'messages': messages}, retries: 1);
     return switch (body) {
       {'choices': [{'message': final Map<String, dynamic> message}, ...]} =>
         message,
@@ -182,9 +183,14 @@ class DiningAgent {
 
   /// Swaps the no-break spaces and hyphens some models write for normal ones,
   /// so that meal names and prices can be matched.
+  ///
+  /// Also keeps only the last answer when the model writes it twice, which
+  /// shows up as two sentences joined without a space: "covered.Yes, you".
   static String _plain(String text) => text
       .replaceAll(RegExp('[\u00a0\u202f\u2009]'), ' ')
       .replaceAll('\u2011', '-')
+      .split(RegExp(r'(?<=[a-z)][.!?])(?=[A-Z])'))
+      .last
       .trim();
 
   static List<Deal> _mentioned(String text, Iterable<Deal> meals) {
@@ -222,6 +228,9 @@ class DiningAgent {
                 })
               _ToolCall(id, name, arguments),
       ];
+
+  /// Forgets the conversation.
+  void reset() => _history.clear();
 
   void dispose() => _client.dispose();
 }

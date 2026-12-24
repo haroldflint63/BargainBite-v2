@@ -87,6 +87,12 @@ class _DealCardState extends State<DealCard> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: BBText.caption.copyWith(color: c.muted)),
+                    const SizedBox(height: 2),
+                    Text(
+                        '${deal.proteinGrams} g protein · ${deal.calories} cal',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: BBText.caption.copyWith(color: c.muted)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,

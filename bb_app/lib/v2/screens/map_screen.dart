@@ -10,6 +10,8 @@ import '../data/deals_repository.dart';
 import '../data/models.dart';
 import '../theme/bb_theme.dart';
 import 'map/map_cards.dart';
+import 'map/pin_layout.dart';
+import 'map/venue_list.dart';
 
 /// Interactive map of CSUN dining venues + nearby deals.
 ///
@@ -25,8 +27,11 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   static const _csunCenter = LatLng(34.23950, -118.52850);
 
+  /// About one pin's width at the starting zoom.
+  static const _pinGapMeters = 36.0;
+
   final _mapController = MapController();
-  String _filter = 'All'; // All / Open now / Matador $ / Deals
+  String _filter = 'Places'; // Places / Open now / Deals
   String? _selectedId; // currently selected venue id
   String? _selectedDealId;
 
@@ -64,8 +69,6 @@ class _MapScreenState extends State<MapScreen> {
       switch (_filter) {
         case 'Open now':
           return v.isOpenAt(hour);
-        case 'Matador \$':
-          return v.acceptsDiningDollars;
         case 'Deals':
           return false; // deals handled separately
         default:
@@ -75,7 +78,7 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   List<Deal> _visibleDeals() {
-    if (_filter == 'Deals' || _filter == 'All') return _deals;
+    if (_filter == 'Deals') return _deals;
     return const [];
   }
 
@@ -87,165 +90,202 @@ class _MapScreenState extends State<MapScreen> {
     final venues = _visibleVenues();
     final deals = _visibleDeals();
 
-    final venueMarkers = venues.map((v) => _venuePin(v)).toList();
+    final positions = spreadPins(
+      [for (final v in venues) LatLng(v.lat, v.lng)],
+      gapMeters: _pinGapMeters,
+    );
+    final venueMarkers = [
+      for (final (i, v) in venues.indexed) _venuePin(v, positions[i]),
+    ];
     final dealMarkers = deals.map((d) => _dealPin(d)).toList();
+
+    final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
+    final hasSelection = _selectedId != null || _selectedDealId != null;
+    final showStrip = !wide && !hasSelection && venues.isNotEmpty;
 
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: Stack(
-          children: [
-            // Map fills the screen.
-            Positioned.fill(
-              child: FlutterMap(
-                mapController: _mapController,
-                options: const MapOptions(
-                  initialCenter: _csunCenter,
-                  initialZoom: 17.2,
-                  minZoom: 14,
-                  maxZoom: 19,
-                  interactionOptions:
-                      InteractionOptions(flags: ~InteractiveFlag.rotate),
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.csun.bargainbite',
+        child: Row(children: [
+          if (wide && venues.isNotEmpty)
+            SizedBox(
+              width: 300,
+              child: VenueList(
+                venues: venues,
+                selectedId: _selectedId,
+                onSelect: _select,
+                axis: Axis.vertical,
+              ),
+            ),
+          Expanded(
+              child: Stack(
+            children: [
+              // Map fills the screen.
+              Positioned.fill(
+                child: FlutterMap(
+                  mapController: _mapController,
+                  options: const MapOptions(
+                    initialCenter: _csunCenter,
+                    initialZoom: 17.2,
+                    minZoom: 14,
                     maxZoom: 19,
+                    interactionOptions:
+                        InteractionOptions(flags: ~InteractiveFlag.rotate),
                   ),
-                  // CSUN ring highlight
-                  CircleLayer(circles: [
-                    CircleMarker(
-                      point: _csunCenter,
-                      radius: 280,
-                      useRadiusInMeter: true,
-                      color: BBTokens.csunRed.withValues(alpha: 0.05),
-                      borderColor: BBTokens.csunRed.withValues(alpha: 0.4),
-                      borderStrokeWidth: 1.5,
+                  children: [
+                    TileLayer(
+                      urlTemplate:
+                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      userAgentPackageName: 'com.csun.bargainbite',
+                      maxZoom: 19,
                     ),
-                  ]),
-                  MarkerLayer(markers: [...venueMarkers, ...dealMarkers]),
-                  SimpleAttributionWidget(
-                    source: const Text('OpenStreetMap contributors'),
-                    alignment: Alignment.bottomLeft,
-                    onTap: () => launchUrl(
-                        Uri.parse('https://www.openstreetmap.org/copyright')),
-                  ),
-                ],
-              ),
-            ),
-
-            // Top header + filter chips.
-            Positioned(
-              top: 8,
-              left: 12,
-              right: 12,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _topBar(c, venues.length, deals.length),
-                  const SizedBox(height: 10),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(children: [
-                      _chip(c, 'All'),
-                      const SizedBox(width: 8),
-                      _chip(c, 'Open now'),
-                      const SizedBox(width: 8),
-                      _chip(c, 'Matador \$'),
-                      const SizedBox(width: 8),
-                      _chip(c, 'Deals'),
+                    // CSUN ring highlight
+                    CircleLayer(circles: [
+                      CircleMarker(
+                        point: _csunCenter,
+                        radius: 280,
+                        useRadiusInMeter: true,
+                        color: BBTokens.csunRed.withValues(alpha: 0.05),
+                        borderColor: BBTokens.csunRed.withValues(alpha: 0.4),
+                        borderStrokeWidth: 1.5,
+                      ),
                     ]),
+                    MarkerLayer(markers: [...venueMarkers, ...dealMarkers]),
+                    SimpleAttributionWidget(
+                      source: const Text('OpenStreetMap contributors'),
+                      alignment: Alignment.bottomLeft,
+                      onTap: () => launchUrl(
+                          Uri.parse('https://www.openstreetmap.org/copyright')),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Top header + filter chips.
+              Positioned(
+                top: 8,
+                left: 12,
+                right: 12,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _topBar(c, venues.length, deals.length),
+                    const SizedBox(height: 10),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(children: [
+                        _chip(c, 'Places'),
+                        const SizedBox(width: 8),
+                        _chip(c, 'Open now'),
+                        const SizedBox(width: 8),
+                        _chip(c, 'Deals'),
+                      ]),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Floating action: recenter / locate.
+              Positioned(
+                right: 14,
+                bottom: hasSelection ? 250 : (showStrip ? 112 : 28),
+                child: Column(
+                  children: [
+                    _fab(c, Icons.add_rounded, () {
+                      final z = _mapController.camera.zoom;
+                      _mapController.move(
+                          _mapController.camera.center, (z + 1).clamp(14, 19));
+                    }),
+                    const SizedBox(height: 8),
+                    _fab(c, Icons.remove_rounded, () {
+                      final z = _mapController.camera.zoom;
+                      _mapController.move(
+                          _mapController.camera.center, (z - 1).clamp(14, 19));
+                    }),
+                    const SizedBox(height: 12),
+                    _fab(c, Icons.my_location_rounded, () {
+                      _mapController.move(_csunCenter, 17.2);
+                      setState(() {
+                        _selectedId = null;
+                        _selectedDealId = null;
+                      });
+                    }, color: BBTokens.csunRed),
+                  ],
+                ),
+              ),
+
+              if (showStrip)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 28,
+                  height: 72,
+                  child: VenueList(
+                    venues: venues,
+                    selectedId: _selectedId,
+                    onSelect: _select,
+                    axis: Axis.horizontal,
                   ),
-                ],
-              ),
-            ),
+                ),
 
-            // Floating action: recenter / locate.
-            Positioned(
-              right: 14,
-              bottom: _selectedId != null || _selectedDealId != null ? 250 : 28,
-              child: Column(
-                children: [
-                  _fab(c, Icons.add_rounded, () {
-                    final z = _mapController.camera.zoom;
-                    _mapController.move(
-                        _mapController.camera.center, (z + 1).clamp(14, 19));
-                  }),
-                  const SizedBox(height: 8),
-                  _fab(c, Icons.remove_rounded, () {
-                    final z = _mapController.camera.zoom;
-                    _mapController.move(
-                        _mapController.camera.center, (z - 1).clamp(14, 19));
-                  }),
-                  const SizedBox(height: 12),
-                  _fab(c, Icons.my_location_rounded, () {
-                    _mapController.move(_csunCenter, 17.2);
-                    setState(() {
-                      _selectedId = null;
-                      _selectedDealId = null;
-                    });
-                  }, color: BBTokens.csunRed),
-                ],
-              ),
-            ),
-
-            // Bottom selection panel.
-            if (_selectedId != null)
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 16,
-                child: VenueCard(
-                  venue: CsunDining.byId(_selectedId!),
-                  center: _csunCenter,
-                  onClose: () => setState(() => _selectedId = null),
-                ).animate().slideY(
-                      begin: 0.2,
-                      end: 0,
-                      duration: 220.ms,
-                      curve: Curves.easeOutCubic,
-                    ),
-              )
-            else if (_selectedDealId != null)
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 16,
-                child: MapDealCard(
-                  deal: _deals.firstWhere((d) => d.id == _selectedDealId),
-                  onClose: () => setState(() => _selectedDealId = null),
-                ).animate().slideY(
-                      begin: 0.2,
-                      end: 0,
-                      duration: 220.ms,
-                      curve: Curves.easeOutCubic,
-                    ),
-              ),
-          ],
-        ),
+              // Bottom selection panel.
+              if (_selectedId != null)
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 16,
+                  child: VenueCard(
+                    venue: CsunDining.byId(_selectedId!),
+                    center: _csunCenter,
+                    onClose: () => setState(() => _selectedId = null),
+                  ).animate().slideY(
+                        begin: 0.2,
+                        end: 0,
+                        duration: 220.ms,
+                        curve: Curves.easeOutCubic,
+                      ),
+                )
+              else if (_selectedDealId != null)
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: 16,
+                  child: MapDealCard(
+                    deal: _deals.firstWhere((d) => d.id == _selectedDealId),
+                    onClose: () => setState(() => _selectedDealId = null),
+                  ).animate().slideY(
+                        begin: 0.2,
+                        end: 0,
+                        duration: 220.ms,
+                        curve: Curves.easeOutCubic,
+                      ),
+                ),
+            ],
+          )),
+        ]),
       ),
     );
   }
 
   // ---- Pins ----
 
-  Marker _venuePin(CsunVenue v) {
+  void _select(CsunVenue v) {
+    setState(() {
+      _selectedId = v.id;
+      _selectedDealId = null;
+    });
+    _mapController.move(LatLng(v.lat, v.lng), 17.5);
+  }
+
+  Marker _venuePin(CsunVenue v, LatLng position) {
     final selected = v.id == _selectedId;
     return Marker(
-      point: LatLng(v.lat, v.lng),
+      point: position,
       width: selected ? 56 : 40,
       height: selected ? 56 : 40,
       alignment: Alignment.topCenter,
       child: GestureDetector(
-        onTap: () {
-          setState(() {
-            _selectedId = v.id;
-            _selectedDealId = null;
-          });
-          _mapController.move(LatLng(v.lat, v.lng), 17.5);
-        },
+        onTap: () => _select(v),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
@@ -354,9 +394,9 @@ class _MapScreenState extends State<MapScreen> {
               Text('CSUN Campus Map',
                   style: BBText.bodyStrong.copyWith(color: c.ink)),
               Text(
-                  _loadingDeals
-                      ? 'Loading deals…'
-                      : '$venueCount venues · $dealCount deals nearby',
+                  _filter == 'Deals'
+                      ? (_loadingDeals ? 'Loading deals…' : '$dealCount deals')
+                      : '$venueCount places to eat',
                   style: BBText.caption.copyWith(color: c.muted)),
             ],
           ),

@@ -126,6 +126,13 @@ class SupabaseService {
 
   // ---- Auth helpers ----
 
+  Future<void>? _signIn;
+
+  /// Signs in anonymously, once, so per-user tables work without a login page.
+  /// Nothing on screen waits for this, because the network may be down.
+  Future<void> ensureSignedIn() =>
+      _signIn ??= currentUserId == null ? signInAnon() : Future.value();
+
   Future<String?> signInAnon() async {
     final c = _client;
     if (c == null) return null;

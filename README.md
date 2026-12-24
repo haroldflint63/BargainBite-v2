@@ -10,10 +10,11 @@ A Flutter app that helps CSUN students find cheap meals on campus and plan their
 
 ## What it does
 
-- **Ask AI:** ask "what can I eat for under $5?" or "add COMP 380 on Tuesday 2 to 4 PM", and an agent looks it up in the app's data
+- **Ask AI:** ask "what can I eat for under $5?" or "add COMP 380 on Tuesday 2 to 4 PM", and an agent looks it up in the app's data. Type or speak
+- **Import a schedule:** a vision model reads classes from a photo, and you choose which to add
 - **Deals:** search on-campus meals by name or store, and sort by price, protein per dollar or calories per dollar
-- **Map:** nine campus dining venues with opening hours, plus pins for current deals
-- **Plan:** a weekly meal plan built around class times and dining-dollar balance, with AI coaching
+- **Map:** nine campus dining venues with opening hours, as pins and a list
+- **Plan:** a weekly meal plan built around class times and dining-dollar balance, with AI coaching and calendar export. It is saved on the device
 - **Recipes:** dorm-friendly recipes with semantic search
 
 Prices and venue details are sample data, not a live feed from campus dining.
@@ -22,6 +23,8 @@ Prices and venue details are sample data, not a live feed from campus dining.
 
 ```
 Flutter app ──► Supabase (Postgres + anonymous auth, row-level security)
+     │
+     ├───────► Open-Meteo · TheMealDB · OpenStreetMap (free, no key)
      │
      └───────► /api/ai/* (Vercel function, holds the provider keys)
                     └──► Groq · Cohere · Pinecone rerank · OCR.space
@@ -40,8 +43,8 @@ question ─► model ─► tool call ─► AgentTools (Dart, app data) ─►
 - **Prices are checked in code.** [`price_check.dart`](bb_app/lib/v2/agent/price_check.dart) compares every dollar amount in an answer with what the tools returned. A mismatch goes back to the model once. If it is still wrong, the app shows matching meals from its own data instead.
 - **The student approves every change.** The agent can propose a class or a goal, but only the Confirm button applies it.
 - **The prompt and tools live on the server**, in [`api/_agent.mjs`](api/_agent.mjs), so a caller cannot replace them. A test checks that they match the Dart tools.
-- **A second model takes over** when the first is rate limited or returns an invalid tool call.
-- **Evals score the real model** on 11 questions, including off-topic requests and a prompt injection: [`agent_eval_test.dart`](bb_app/evals/agent_eval_test.dart). The last run passed all 11.
+- **Three models back each other up.** The next one takes over when a model is rate limited or returns an invalid tool call. Groq's free plan allows 100 requests a day per model, so the app calls AI only when someone asks for it.
+- **Evals score the real model** on 12 questions, including off-topic requests and a prompt injection: [`agent_eval_test.dart`](bb_app/evals/agent_eval_test.dart). CI does not run them.
 
 The price check covers dollar amounts only. It does not verify other claims, such as opening hours.
 

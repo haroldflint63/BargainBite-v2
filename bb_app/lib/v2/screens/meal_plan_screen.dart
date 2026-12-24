@@ -1,15 +1,21 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
-import '../../services/groq_service.dart';
+import '../../config/app_config.dart';
 import '../data/bb_state.dart';
 import '../data/models.dart';
+import '../planner/calendar_export.dart';
 import '../planner/week_planner.dart';
 import '../services/week_coach_service.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
+import 'meal_plan/import_schedule_sheet.dart';
 import 'meal_plan/add_class_sheet.dart';
 import 'meal_plan/coach_pane.dart';
 import 'meal_plan/day_card.dart';
@@ -37,88 +43,94 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
   int _activePane = 0; // 0 schedule, 1 dining $, 2 coach
   int _expandedDay = 0;
 
+  static const _coachPane = 2;
+
   String? _coachText;
-  String? _quickTip;
+  String? _coachPrompt;
   bool _coachIsAi = false;
-  bool _tipIsAi = false;
   bool _coachLoading = false;
 
   final _coach = WeekCoachService();
-  final _groq = GroqService();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshAi());
-  }
 
   @override
   void dispose() {
     _coach.dispose();
-    _groq.dispose();
     super.dispose();
   }
-
-  WeekPlan _planFor(BBAppState state) => WeekPlanner(
-        classes: state.classes,
-        goal: state.goal,
-        preferDorm: state.preferDormCooking,
-      ).plan();
 
   Future<void> _addClass(BBAppState state) async {
     final added = await AddClassSheet.show(context);
     if (added == null) return;
     state.addClass(added);
-    await _refreshAi();
+  }
+
+  Future<void> _importClasses(BBAppState state) async {
+    final added = await ImportScheduleSheet.show(context);
+    if (added == null) return;
+    added.forEach(state.addClass);
+  }
+
+  Future<void> _exportCalendar(WeekPlan plan) async {
+    final ics = weekPlanToIcs(plan, from: DateTime.now());
+    try {
+      await XFile.fromData(
+        utf8.encode(ics),
+        mimeType: 'text/calendar',
+        name: 'bargainbyte-week.ics',
+      ).saveTo('bargainbyte-week.ics');
+    } catch (e) {
+      debugPrint('[MealPlan] export failed: $e');
+      _notify('Could not save the calendar file.');
+      return;
+    }
+    _notify('Saved. Open the file to add it to your calendar.');
+  }
+
+  void _notify(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(message),
+      behavior: SnackBarBehavior.floating,
+    ));
   }
 
   // ---- AI ----
 
-  Future<void> _refreshAi() async {
-    if (!mounted) return;
+  /// Asks for advice when the Coach tab is open. The free AI plan allows few
+  /// requests a day, so an unchanged plan is not sent again unless [force].
+  Future<void> _loadCoach({bool force = false}) async {
+    if (!mounted || _activePane != _coachPane) return;
     final state = context.read<BBAppState>();
-    final plan = _planFor(state);
+    final plan = state.weekPlan;
     final pacing = plan.diningPacing(state.diningBalance);
     final classes = state.classes
         .map((c) =>
             '${c.label} day ${c.day + 1} ${c.startHour}:00-${c.endHour}:00')
         .join('; ');
 
+    final prompt =
+        'Dining-dollar fact, already calculated, do not contradict it: '
+        '$pacing\n'
+        'Classes this week (day 1 is Monday, 24-hour times): $classes\n'
+        'Meal plan:\n${plan.toText()}\n'
+        'Goal: ${state.goal.label}. '
+        'Daily cash budget: \$${state.budget.amount.toStringAsFixed(0)}.\n'
+        'Give 3 short bullets: 1 restating the dining-dollar fact, 1 on an '
+        '"eat at" meal from the plan with its day and time (or a "cook" meal '
+        'if there are none), 1 prep tip for a "cook" meal in the plan. '
+        'Use only the facts above.';
+    if (_coachLoading || (!force && prompt == _coachPrompt)) return;
     setState(() => _coachLoading = true);
 
-    final coachFallback = '• $pacing\n'
+    final fallback = '• $pacing\n'
         '• Long gap between classes? Cooking in your dorm usually costs less than eating at the USU.\n'
         '• Prep two recipes Sunday so post-class you just heat and eat.';
-    const tipFallback =
-        'Under 45 min between classes? Pick a grab-and-go spot at the USU.';
-
-    final coachF = _coach.coach(
-      prompt: 'Dining-dollar fact, already calculated, do not contradict it: '
-          '$pacing\n'
-          'Classes this week (day 1 is Monday, 24-hour times): $classes\n'
-          'Meal plan:\n${plan.toText()}\n'
-          'Goal: ${state.goal.label}. '
-          'Daily cash budget: \$${state.budget.amount.toStringAsFixed(0)}.\n'
-          'Give 3 short bullets: 1 restating the dining-dollar fact, 1 on an '
-          '"eat at" meal from the plan with its day and time (or a "cook" '
-          'meal if there are none), 1 prep tip for a "cook" meal in the plan. '
-          'Use only the facts above.',
-      fallback: coachFallback,
-    );
-    final tipF = _groq.shortHint(
-      prompt: 'In one sentence: a tactical CSUN tip for a student whose next '
-          'meal is in a class gap, choosing between dorm cooking and the USU.',
-      fallback: tipFallback,
-      maxSentences: 1,
-    );
-
-    final results = await Future.wait([coachF, tipF]);
+    final text = await _coach.coach(prompt: prompt, fallback: fallback);
     if (!mounted) return;
     setState(() {
-      _coachText = results[0];
-      _quickTip = results[1];
-      _coachIsAi = results[0] != coachFallback;
-      _tipIsAi = results[1] != tipFallback;
+      _coachText = text;
+      _coachIsAi = text != fallback;
+      _coachPrompt = prompt;
       _coachLoading = false;
     });
   }
@@ -129,7 +141,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
   Widget build(BuildContext context) {
     final state = context.watch<BBAppState>();
     final c = BBColors.of(context);
-    final plan = _planFor(state);
+    final plan = state.weekPlan;
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -144,8 +156,6 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                 .fadeIn(duration: 240.ms)
                 .slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic),
             const SizedBox(height: 14),
-            _quickTipChip(c),
-            const SizedBox(height: 18),
             _segmented(c),
             const SizedBox(height: 14),
             AnimatedSwitcher(
@@ -154,10 +164,11 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                 key: ValueKey(_activePane),
                 child: switch (_activePane) {
                   1 => DiningPane(plan: plan),
-                  2 => CoachPane(
+                  _coachPane => CoachPane(
                       text: _coachText,
                       isAi: _coachIsAi,
-                      onRefresh: _coachLoading ? null : _refreshAi,
+                      onRefresh:
+                          _coachLoading ? null : () => _loadCoach(force: true),
                     ),
                   _ => _schedulePane(c, state, plan),
                 },
@@ -169,6 +180,19 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
               icon: Icons.copy_rounded,
               onPressed: () => _copyPlan(plan),
             ),
+            if (kIsWeb) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => _exportCalendar(plan),
+                icon: const Icon(Icons.calendar_month_rounded, size: 18),
+                label: const Text('Add to calendar'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: c.ink,
+                  side: BorderSide(color: c.divider),
+                  minimumSize: const Size.fromHeight(48),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -183,11 +207,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
     } catch (_) {
       message = 'Could not copy the plan.';
     }
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
-      behavior: SnackBarBehavior.floating,
-    ));
+    _notify(message);
   }
 
   Widget _header(BBColors c, BBAppState state) {
@@ -207,51 +227,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
             ],
           ),
         ),
-        IconButton(
-          tooltip: 'Refresh AI',
-          onPressed: _coachLoading ? null : _refreshAi,
-          icon: _coachLoading
-              ? SizedBox(
-                  width: 18,
-                  height: 18,
-                  child:
-                      CircularProgressIndicator(strokeWidth: 2, color: c.brand),
-                )
-              : Icon(Icons.refresh_rounded, color: c.brand),
-        ),
       ],
-    );
-  }
-
-  Widget _quickTipChip(BBColors c) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: c.divider),
-      ),
-      child: Row(children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: c.brand,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(_tipIsAi ? 'AI tip' : 'Tip',
-              style: BBText.caption.copyWith(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800)),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(_quickTip ?? 'Loading next-meal tip…',
-              style: BBText.caption.copyWith(color: c.ink),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis),
-        ),
-      ]),
     );
   }
 
@@ -269,7 +245,10 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
           final active = _activePane == i;
           return Expanded(
             child: GestureDetector(
-              onTap: () => setState(() => _activePane = i),
+              onTap: () {
+                setState(() => _activePane = i);
+                _loadCoach();
+              },
               child: AnimatedContainer(
                 duration: BBTokens.fast,
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -305,6 +284,14 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
         Row(children: [
           Text('Day-by-day', style: BBText.h3.copyWith(color: c.ink)),
           const Spacer(),
+          if (AppConfig.hasAiProxy)
+            TextButton.icon(
+              onPressed: () => _importClasses(state),
+              icon: Icon(Icons.photo_camera_rounded, size: 16, color: c.brand),
+              label: Text('From photo',
+                  style: BBText.caption
+                      .copyWith(color: c.brand, fontWeight: FontWeight.w800)),
+            ),
           TextButton.icon(
             onPressed: () => _addClass(state),
             icon: Icon(Icons.add_rounded, size: 16, color: c.brand),

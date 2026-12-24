@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -68,6 +69,16 @@ class AiProxyClient {
     };
   }
 
+  /// Turns recorded speech into text. Returns null when nothing was heard.
+  Future<String?> transcribe(Uint8List audio,
+      {required String mimeType}) async {
+    final body = await _send('transcribe', audio, mimeType, retries: 1);
+    return switch (body) {
+      {'text': final String text} => _nonEmpty(text),
+      _ => null,
+    };
+  }
+
   /// Posts [payload] and returns the decoded JSON object.
   ///
   /// Timeouts, connection errors, 429 and 5xx are retried with backoff. Other
@@ -76,10 +87,18 @@ class AiProxyClient {
     String provider,
     Map<String, dynamic> payload, {
     int retries = AppConfig.aiMaxRetries,
+  }) =>
+      _send(provider, utf8.encode(jsonEncode(payload)), 'application/json',
+          retries: retries);
+
+  Future<Map<String, dynamic>?> _send(
+    String provider,
+    Uint8List body,
+    String contentType, {
+    required int retries,
   }) async {
     if (!isConfigured) return null;
     final uri = Uri.parse('$_baseUrl/$provider');
-    final body = jsonEncode(payload);
 
     for (var attempt = 0; attempt <= retries; attempt++) {
       if (attempt > 0) {
@@ -90,7 +109,7 @@ class AiProxyClient {
         final response = await _client
             .post(
               uri,
-              headers: const {'Content-Type': 'application/json'},
+              headers: {'Content-Type': contentType},
               body: body,
             )
             .timeout(AppConfig.aiRequestTimeout);

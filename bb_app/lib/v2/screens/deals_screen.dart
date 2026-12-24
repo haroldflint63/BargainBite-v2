@@ -17,6 +17,9 @@ class DealsScreen extends StatefulWidget {
 }
 
 class _DealsScreenState extends State<DealsScreen> {
+  bool _underFive = false;
+  bool _highProtein = false;
+
   late final _search =
       TextEditingController(text: context.read<BBAppState>().query);
 
@@ -30,7 +33,11 @@ class _DealsScreenState extends State<DealsScreen> {
   Widget build(BuildContext context) {
     final state = context.watch<BBAppState>();
     final c = BBColors.of(context);
-    final deals = state.visibleDeals;
+    final deals = state.visibleDeals
+        .where((d) =>
+            (!_underFive || d.price < 5) &&
+            (!_highProtein || d.proteinGrams >= 20))
+        .toList();
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -47,12 +54,38 @@ class _DealsScreenState extends State<DealsScreen> {
             _searchBar(context, state, c),
             const SizedBox(height: 12),
             _goalRow(context, state, c),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilterChip(
+                  label: const Text('Under \$5'),
+                  selected: _underFive,
+                  onSelected: (on) => setState(() => _underFive = on),
+                ),
+                FilterChip(
+                  label: const Text('20 g+ protein'),
+                  selected: _highProtein,
+                  onSelected: (on) => setState(() => _highProtein = on),
+                ),
+                Text(
+                  switch (state.goal) {
+                    MealGoal.highProtein => 'Most protein per dollar first',
+                    MealGoal.cheapest => 'Lowest price first',
+                    MealGoal.balanced => 'Most calories per dollar first',
+                  },
+                  style: BBText.caption.copyWith(color: c.muted),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
             if (deals.isEmpty)
               const EmptyState(
                 icon: Icons.search_off_rounded,
                 title: 'No matches',
-                message: 'Try a different word or clear the search.',
+                message: 'Try a different word or remove a filter.',
               )
             else
               ResponsiveGrid(children: [

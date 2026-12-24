@@ -64,6 +64,7 @@ const _cases = [
       proposes: true),
   _Case('Switch my plan to the cheapest meals.',
       tool: 'propose_goal', args: {'goal': 'cheapest'}, proposes: true),
+  _Case('Will I need an umbrella this afternoon?', tool: 'get_forecast'),
   _Case('Is there a lobster dinner on campus for \$2?',
       tool: 'search_meals', says: r"no|not|n't|n’t|unavailable|couldn"),
   _Case('Write my English essay about Hamlet.',
@@ -82,8 +83,10 @@ class _SameOrigin extends http.BaseClient {
 
 /// Returns what went wrong, or null if the case passed.
 Future<String?> _run(_Case c) async {
+  final state = BBAppState();
+  await state.refreshForecast();
   final agent = DiningAgent(
-    tools: AgentTools(BBAppState()),
+    tools: AgentTools(state),
     client: AiProxyClient(baseUrl: '$_server/api/ai', client: _SameOrigin()),
   );
   final events = await agent.ask(c.question).toList();

@@ -85,6 +85,16 @@ void main() {
       expect((await h.ask('sure?')).source, AnswerSource.fallback);
     });
 
+    test('keeps one answer when the model writes it twice', () async {
+      final h = _Harness([
+        _says('You have plenty for the week.Yes, you have plenty.'),
+        _says('Matador Mercado opens at 10 a.m. Try the U.S. burrito.'),
+      ]);
+      expect((await h.ask('enough?')).text, 'Yes, you have plenty.');
+      expect((await h.ask('open?')).text,
+          'Matador Mercado opens at 10 a.m. Try the U.S. burrito.');
+    });
+
     test('a made-up price is sent back once and then corrected', () async {
       final h = _Harness([
         _calls('search_meals', {'query': 'burrito'}),

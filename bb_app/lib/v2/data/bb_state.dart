@@ -1,40 +1,81 @@
 import 'package:flutter/foundation.dart';
 
-import '../../services/groq_service.dart';
-import '../../services/weather_service.dart';
+import '../planner/week_planner.dart';
+import '../services/forecast_service.dart';
 import '../services/supabase_service.dart';
 import 'csun_data.dart';
 import 'deals_repository.dart';
+import 'local_store.dart';
 import 'models.dart';
 import 'sample_data.dart';
 
 class BBAppState extends ChangeNotifier {
   BBAppState({
-    GroqService? groq,
-    WeatherService? weather,
+    ForecastService? forecast,
+    LocalStore? store,
     SupabaseService? supabase,
     DealsRepository? deals,
-  })  : _groq = groq ?? GroqService(),
-        _weather = weather ?? WeatherService(),
+  })  : _forecasts = forecast ?? ForecastService(),
+        _store = store,
         _supabase = supabase ?? SupabaseService.instance,
         _dealsRepository = deals ?? DealsRepository(supabase: supabase) {
+    _restore();
     // Hydrate user-specific state from Supabase if available. Fails-soft.
     _hydrate();
   }
 
-  final GroqService _groq;
-  final WeatherService _weather;
+  final ForecastService _forecasts;
+
+  /// Null in tests and when the device has no storage.
+  final LocalStore? _store;
   final SupabaseService _supabase;
   final DealsRepository _dealsRepository;
 
   List<Deal> _deals = SampleData.deals;
   List<Deal> get deals => List.unmodifiable(_deals);
 
+  bool _edited = false;
+
+  void _restore() {
+    final saved = _store?.load() ?? const {};
+    _goal = MealGoal.values.asNameMap()[saved['goal']] ?? _goal;
+    _budget = BudgetTier.values.asNameMap()[saved['budget']] ?? _budget;
+    if (saved['dark'] case final bool dark) _darkMode = dark;
+    if (saved['prefer_dorm'] case final bool dorm) _preferDormCooking = dorm;
+    if (saved['dining_balance'] case final num balance when balance >= 0) {
+      _diningBalance = balance.toDouble();
+    }
+    if (saved['classes'] case final List<dynamic> rows) {
+      _classes
+        ..clear()
+        ..addAll(rows
+            .whereType<Map<String, dynamic>>()
+            .map(_classFromRow)
+            .whereType<ClassBlock>());
+    }
+  }
+
+  /// Tells the screens about a change and saves it on this device.
+  void _changed() {
+    _edited = true;
+    notifyListeners();
+    _store?.save({
+      'goal': _goal.name,
+      'budget': _budget.name,
+      'dark': _darkMode,
+      'prefer_dorm': _preferDormCooking,
+      'dining_balance': _diningBalance,
+      'classes': [for (final c in _classes) _classToRow(c)],
+    });
+  }
+
   Future<void> _hydrate() async {
     if (!_supabase.isReady) return;
     try {
+      await _supabase.ensureSignedIn();
       final rows = await _supabase.fetchUserClasses();
-      if (rows.isEmpty) return;
+      // Keep an edit made while this was loading.
+      if (rows.isEmpty || _edited) return;
       _classes
         ..clear()
         ..addAll(rows.map(_classFromRow).whereType<ClassBlock>());
@@ -63,23 +104,21 @@ class BBAppState extends ChangeNotifier {
     );
   }
 
+  static Map<String, dynamic> _classToRow(ClassBlock c) => {
+        'id': c.id,
+        'label': c.label,
+        'day': c.day,
+        'start_hour': c.startHour,
+        'end_hour': c.endHour,
+        'location': c.location.name,
+      };
+
   // ---- Weather ----
-  WeatherData? _weatherData;
-  WeatherData? get weather => _weatherData;
-  List<String> _weatherSuggestions = const [];
-  List<String> get weatherSuggestions => _weatherSuggestions;
+  Forecast? _forecast;
+  Forecast? get forecast => _forecast;
 
-  bool _weatherUnavailable = false;
-  bool get weatherUnavailable => _weatherUnavailable;
-
-  Future<void> refreshWeather() async {
-    final w = await _weather.getCurrentWeather('Northridge');
-    if (w != null) {
-      _weatherData = w;
-      _weatherSuggestions =
-          _weather.getFoodSuggestions(w.temperature, w.condition);
-    }
-    _weatherUnavailable = _weatherData == null;
+  Future<void> refreshForecast() async {
+    _forecast = await _forecasts.today() ?? _forecast;
     notifyListeners();
   }
 
@@ -95,56 +134,30 @@ class BBAppState extends ChangeNotifier {
   bool get darkMode => _darkMode;
   void toggleDarkMode() {
     _darkMode = !_darkMode;
-    notifyListeners();
+    _changed();
   }
 
   BudgetTier _budget = BudgetTier.balanced;
   BudgetTier get budget => _budget;
   void setBudget(BudgetTier b) {
     _budget = b;
-    notifyListeners();
-    refreshAiHint();
+    _changed();
   }
 
   MealGoal _goal = MealGoal.balanced;
   MealGoal get goal => _goal;
   void setGoal(MealGoal g) {
     _goal = g;
-    notifyListeners();
-    refreshAiHint();
+    _changed();
   }
 
   bool _initialLoad = true;
   bool get initialLoad => _initialLoad;
   Future<void> primeLoad() async {
-    _deals = await _dealsRepository.fetchDeals();
+    // Show the built-in deals at once, then swap in newer ones if they arrive.
     _initialLoad = false;
     notifyListeners();
-  }
-
-  // ---- AI hint (Groq, fast) ----
-  String _aiHint = 'Loading AI tip…';
-  String get aiHint => _aiHint;
-
-  Future<void> refreshAiHint() async {
-    final best = bestDealToday;
-    if (best == null) return;
-    final fallback =
-        '${best.store.name} has ${best.name} for \$${best.price.toStringAsFixed(2)} '
-        '— grab it before the lunch rush.';
-    _aiHint = fallback;
-    notifyListeners();
-    final hint = await _groq.shortHint(
-      prompt:
-          'A CSUN student picked goal=${_goal.label} budget=${_budget.label}. '
-          "The best on-campus deal right now is '${best.name}' at "
-          '${best.store.name} for \$${best.price.toStringAsFixed(2)}. '
-          'Give one concrete tip in 1 short sentence. Do not mention any other '
-          'item, price or freebie.',
-      fallback: fallback,
-      maxSentences: 1,
-    );
-    _aiHint = hint;
+    _deals = await _dealsRepository.fetchDeals();
     notifyListeners();
   }
 
@@ -246,28 +259,33 @@ class BBAppState extends ChangeNotifier {
   ];
   List<ClassBlock> get classes => List.unmodifiable(_classes);
 
+  /// The class that overlaps these hours, if any.
+  ClassBlock? classDuring(int day, int startHour, int endHour) => _classes
+      .where(
+          (c) => c.day == day && startHour < c.endHour && endHour > c.startHour)
+      .firstOrNull;
+
+  WeekPlan get weekPlan => WeekPlanner(
+        classes: classes,
+        goal: _goal,
+        preferDorm: _preferDormCooking,
+      ).plan();
+
   void addClass(ClassBlock c) {
     _classes.add(c);
-    notifyListeners();
-    _supabase.upsertClass({
-      'id': c.id,
-      'label': c.label,
-      'day': c.day,
-      'start_hour': c.startHour,
-      'end_hour': c.endHour,
-      'location': c.location.name,
-    });
+    _changed();
+    _supabase.upsertClass(_classToRow(c));
   }
 
   void removeClass(String id) {
     _classes.removeWhere((c) => c.id == id);
-    notifyListeners();
+    _changed();
     _supabase.deleteClass(id);
   }
 
   void clearClasses() {
     _classes.clear();
-    notifyListeners();
+    _changed();
   }
 
   // Matador Money / dining-dollars balance the student wants to budget for
@@ -277,7 +295,7 @@ class BBAppState extends ChangeNotifier {
   double get diningBalance => _diningBalance;
   void setDiningBalance(double v) {
     _diningBalance = v < 0 ? 0 : v;
-    notifyListeners();
+    _changed();
   }
 
   // What the student prefers when there's a meal gap.
@@ -285,12 +303,6 @@ class BBAppState extends ChangeNotifier {
   bool get preferDormCooking => _preferDormCooking;
   void setPreferDormCooking(bool v) {
     _preferDormCooking = v;
-    notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _groq.dispose();
-    super.dispose();
+    _changed();
   }
 }

@@ -46,6 +46,7 @@ class AgentTools {
     'search_meals',
     'find_open_venues',
     'get_week_plan',
+    'get_forecast',
     'search_recipes',
     'propose_add_class',
     'propose_goal',
@@ -59,6 +60,7 @@ class AgentTools {
         'search_meals' => _searchMeals(args),
         'find_open_venues' => _findOpenVenues(args),
         'get_week_plan' => _weekPlan(args),
+        'get_forecast' => _getForecast(args),
         'search_recipes' => _searchRecipes(args),
         'propose_add_class' => _proposeAddClass(args),
         'propose_goal' => _proposeGoal(args),
@@ -119,34 +121,30 @@ class AgentTools {
     }
     return ToolOutcome(
       data: {
-        'hour_checked': _clock(hour),
+        'hour_checked': formatHour(hour),
         'venues': [
           for (final v in open.take(_maxResults))
             {
               'name': v.name,
               'kind': v.kind,
               'building': v.location.label,
-              'closes': _clock(v.closeHour),
+              'closes': formatHour(v.closeHour),
               'average_price_usd': v.avgPrice,
               if (near != null) 'walk_minutes': walkMinutes(near, v.location),
             },
         ],
       },
-      summary: 'Checked venues at ${_clock(hour)}: ${open.length} open',
+      summary: 'Checked venues at ${formatHour(hour)}: ${open.length} open',
     );
   }
 
   ToolOutcome _weekPlan(Map<String, dynamic> args) {
-    final plan = WeekPlanner(
-      classes: _state.classes,
-      goal: _state.goal,
-      preferDorm: _state.preferDormCooking,
-    ).plan();
+    final plan = _state.weekPlan;
     final only = _day(args, required: false);
     return ToolOutcome(
       data: {
         'today': WeekPlan.dayNames[_now().weekday - 1],
-        'time_now': _clock(_now().hour),
+        'time_now': formatHour(_now().hour),
         'goal': _state.goal.name,
         'week_total_usd': plan.totalCost,
         'dining_balance_usd': _state.diningBalance,
@@ -160,13 +158,13 @@ class AgentTools {
                 'day': WeekPlan.dayNames[d],
                 'classes': [
                   for (final c in _state.classes.where((c) => c.day == d))
-                    '${c.label} ${_clock(c.startHour)}-${_clock(c.endHour)} '
+                    '${c.label} ${formatHour(c.startHour)}-${formatHour(c.endHour)} '
                         'at ${c.location.label}',
                 ],
                 'meals': [
                   for (final m in plan.days[d])
                     {
-                      'time': _clock(m.hour),
+                      'time': formatHour(m.hour),
                       'meal': m.mealName,
                       switch (m) {
                         DormMeal() => 'cook_in_dorm',
@@ -181,6 +179,32 @@ class AgentTools {
       summary: only == null
           ? 'Read your week plan'
           : 'Read your plan for ${WeekPlan.dayNames[only]}',
+    );
+  }
+
+  ToolOutcome _getForecast(Map<String, dynamic> args) {
+    final hour = _hour(args, 'hour');
+    final forecast = _state.forecast;
+    if (forecast == null) {
+      return const ToolOutcome(
+        data: {'error': 'The forecast is unavailable right now'},
+        summary: 'Could not get the forecast',
+      );
+    }
+    return ToolOutcome(
+      data: {
+        'now': '${forecast.temperature}F, ${forecast.condition}',
+        'hours': [
+          for (final h in forecast.hours)
+            if (hour == null ? h.hour >= _now().hour : h.hour == hour)
+              {
+                'time': formatHour(h.hour),
+                'temperature_f': h.temperature,
+                'rain_chance_percent': h.rainChance,
+              },
+        ],
+      },
+      summary: 'Checked the campus forecast',
     );
   }
 
@@ -226,16 +250,14 @@ class AgentTools {
       throw const FormatException('end_hour must be after start_hour');
     }
     final building = _building(args['building'], field: 'building');
-    final clash = _state.classes
-        .where((c) => c.day == day && start < c.endHour && end > c.startHour)
-        .firstOrNull;
+    final clash = _state.classDuring(day, start, end);
     if (clash != null) {
       throw FormatException(
-          'Overlaps ${clash.label}, ${_clock(clash.startHour)}-'
-          '${_clock(clash.endHour)} on ${WeekPlan.dayNames[day]}');
+          'Overlaps ${clash.label}, ${formatHour(clash.startHour)}-'
+          '${formatHour(clash.endHour)} on ${WeekPlan.dayNames[day]}');
     }
     final description = 'Add ${label.trim()} on ${WeekPlan.dayNames[day]}, '
-        '${_clock(start)}-${_clock(end)}, ${building.label}';
+        '${formatHour(start)}-${formatHour(end)}, ${building.label}';
     return _proposal(
       description,
       () => _state.addClass(ClassBlock(
@@ -316,10 +338,4 @@ class AgentTools {
 
   static String _count(int n, String one, String many) =>
       '$n ${n == 1 ? one : many}';
-
-  static String _clock(int hour) {
-    final h = hour % 24;
-    final twelve = h % 12 == 0 ? 12 : h % 12;
-    return '$twelve ${h < 12 ? 'AM' : 'PM'}';
-  }
 }

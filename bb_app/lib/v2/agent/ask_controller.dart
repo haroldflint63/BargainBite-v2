@@ -45,6 +45,13 @@ class AskController extends ChangeNotifier {
     }
   }
 
+  void clear() {
+    if (busy) return;
+    _turns.clear();
+    _agent.reset();
+    notifyListeners();
+  }
+
   void decide(AskTurn turn, ProposedAction action, {required bool accept}) {
     if (turn.decisions.containsKey(action)) return;
     turn.decisions[action] = accept;

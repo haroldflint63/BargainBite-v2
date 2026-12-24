@@ -1,11 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/app_config.dart';
 import '../agent/ask_controller.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import 'ask/ask_turn_view.dart';
+import 'ask/voice_button.dart';
 
 /// Chat with the dining agent. Shows each lookup as it happens.
 class AskScreen extends StatefulWidget {
@@ -15,6 +18,7 @@ class AskScreen extends StatefulWidget {
     (Icons.savings_rounded, 'What can I eat for under \$5?'),
     (Icons.schedule_rounded, 'What is open near the library at 7 PM?'),
     (Icons.fitness_center_rounded, 'Which meal has the most protein?'),
+    (Icons.umbrella_rounded, 'Will it rain before my next class?'),
     (Icons.account_balance_wallet_rounded, 'Will my dining dollars last?'),
     (Icons.add_rounded, 'Add COMP 380 on Tuesday 2 to 4 PM in Jacaranda'),
   ];
@@ -72,6 +76,18 @@ class _AskScreenState extends State<AskScreen> {
       backgroundColor: c.bg,
       body: SafeArea(
         child: Column(children: [
+          if (turns.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: TextButton.icon(
+                  onPressed: ask.busy ? null : ask.clear,
+                  icon: const Icon(Icons.add_comment_outlined, size: 16),
+                  label: const Text('New chat'),
+                ),
+              ),
+            ),
           Expanded(
             child: turns.isEmpty
                 ? _welcome(c)
@@ -157,6 +173,8 @@ class _AskScreenState extends State<AskScreen> {
               style: BBText.body.copyWith(color: c.ink),
             ),
           ),
+          if (kIsWeb && AppConfig.hasAiProxy && !busy)
+            VoiceButton(onText: _send),
           IconButton(
             tooltip: 'Send',
             onPressed: busy ? null : () => _send(_input.text),

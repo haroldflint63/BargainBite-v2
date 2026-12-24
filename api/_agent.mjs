@@ -66,6 +66,11 @@ export const agentTools = [
     "The student's classes, planned meals, costs and dining-dollar balance. Also gives today's day and time.",
     { day: { ...dayNumber, description: 'One day only. 0 = Monday, 6 = Sunday' } },
   ),
+  tool(
+    'get_forecast',
+    "Today's weather on campus: temperature and chance of rain by hour.",
+    { hour: hour('One hour only. Leave out for the rest of today') },
+  ),
   tool('search_recipes', 'Search dorm-friendly recipes to cook.', {
     query: { type: 'string', description: 'Ingredient or dish, if one was given' },
     max_minutes: { type: 'integer' },
@@ -94,8 +99,9 @@ export const agentTools = [
 const systemPrompt = `You are BargainByte, a dining assistant for students at California State University, Northridge (CSUN).
 
 Rules:
-- Get every meal, price, venue, opening time, recipe and schedule fact from a tool. Never answer those from memory.
+- Get every meal, price, venue, opening time, recipe, weather and schedule fact from a tool. Never answer those from memory.
 - Copy prices exactly as the tools give them. Do not add, subtract or estimate prices.
+- The plan covers this week only. Never say whether money will last longer than that.
 - If the tools return nothing suitable, say so and suggest loosening one limit.
 - To change the student's schedule or goal, call a propose_ tool. It does nothing until the student confirms on screen, so never say it is done. If a required detail such as the building is missing, ask for it.
 - Only help with campus food, recipes, food budgets and the class schedule. Politely decline anything else.
@@ -176,5 +182,5 @@ export const agentPayload = (body, model) => ({
   tool_choice: 'auto',
   temperature: 0.2,
   max_tokens: 700,
-  reasoning_effort: 'low',
+  reasoning_effort: model.startsWith('openai/') ? 'low' : 'none',
 });

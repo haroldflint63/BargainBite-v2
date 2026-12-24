@@ -56,7 +56,10 @@ class _BBV2ShellState extends State<BBV2Shell> {
   void _open(_Tab tab) => setState(() => _tab = tab);
 
   Widget _screen() => switch (_tab) {
-        _Tab.home => HomeDashboardScreen(onAsk: () => _open(_Tab.ask)),
+        _Tab.home => HomeDashboardScreen(
+            onAsk: () => _open(_Tab.ask),
+            onOpenPlan: () => _open(_Tab.plan),
+          ),
         _Tab.deals => const DealsScreen(),
         _Tab.ask => const AskScreen(),
         _Tab.map => const MapScreen(),

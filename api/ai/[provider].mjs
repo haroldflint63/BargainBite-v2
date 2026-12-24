@@ -5,9 +5,15 @@
 // limits are fixed here so a caller cannot use the proxy as a general LLM API.
 
 import { agentPayload, validAgentRequest } from '../_agent.mjs';
+import {
+  audioExtension,
+  MAX_MEDIA_BYTES,
+  schedulePayload,
+  transcriptionForm,
+  validSchedule,
+} from '../_media.mjs';
 
 const MAX_JSON_BYTES = 64 * 1024;
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_TOKENS = 600;
 
 const env = (name) => process.env[name] ?? '';
@@ -60,11 +66,23 @@ const jsonProviders = {
     auth: (key) => ({ Authorization: `Bearer ${key}` }),
     valid: validAgentRequest,
     timeoutMs: 7_000,
+    // Groq limits each model separately (100 requests a day on the free plan),
+    // so the next one takes over when a model runs out. That also covers the
+    // occasional malformed tool call, which Groq rejects.
     payload: (body) =>
       agentPayload(body, env('AGENT_MODEL') || 'openai/gpt-oss-120b'),
-    // Groq limits each model separately, so a second one covers rate limits.
-    // It also covers the occasional malformed tool call, which Groq rejects.
-    fallback: (body) => agentPayload(body, 'openai/gpt-oss-20b'),
+    fallbacks: [
+      (body) => agentPayload(body, 'openai/gpt-oss-20b'),
+      (body) => agentPayload(body, 'qwen/qwen3.8-27b'),
+    ],
+  },
+  schedule: {
+    keyName: 'GROQ_API_KEY',
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    auth: (key) => ({ Authorization: `Bearer ${key}` }),
+    valid: validSchedule,
+    maxBytes: MAX_MEDIA_BYTES,
+    payload: schedulePayload,
   },
   rerank: {
     keyName: 'PINECONE_API_KEY',
@@ -135,13 +153,26 @@ export async function POST(request) {
     const key = env('OCR_SPACE_API_KEY');
     if (!key) return fail(503, 'not_configured');
     const image = await request.arrayBuffer();
-    if (image.byteLength > MAX_IMAGE_BYTES) return fail(413, 'too_large');
+    if (image.byteLength > MAX_MEDIA_BYTES) return fail(413, 'too_large');
     return forward('https://api.ocr.space/parse/image', {
       headers: {
         apikey: key,
         'Content-Type': request.headers.get('content-type') ?? '',
       },
       body: image,
+    });
+  }
+
+  if (name === 'transcribe') {
+    const key = env('GROQ_API_KEY');
+    if (!key) return fail(503, 'not_configured');
+    const extension = audioExtension(request.headers.get('content-type'));
+    if (!extension) return fail(415, 'unsupported_audio');
+    const audio = await request.arrayBuffer();
+    if (audio.byteLength > MAX_MEDIA_BYTES) return fail(413, 'too_large');
+    return forward('https://api.groq.com/openai/v1/audio/transcriptions', {
+      headers: { Authorization: `Bearer ${key}` },
+      body: transcriptionForm(audio, extension),
     });
   }
 
@@ -154,7 +185,7 @@ export async function POST(request) {
   if (!key) return fail(503, 'not_configured');
 
   const raw = await request.text();
-  if (Buffer.byteLength(raw) > MAX_JSON_BYTES) return fail(413, 'too_large');
+  if (Buffer.byteLength(raw) > (provider.maxBytes ?? MAX_JSON_BYTES)) return fail(413, 'too_large');
 
   let body;
   try {
@@ -174,8 +205,10 @@ export async function POST(request) {
       provider.timeoutMs,
     );
 
-  const response = await send(provider.payload(body));
-  return response.ok || !provider.fallback
-    ? response
-    : send(provider.fallback(body));
+  let response = await send(provider.payload(body));
+  for (const fallback of provider.fallbacks ?? []) {
+    if (response.ok) break;
+    response = await send(fallback(body));
+  }
+  return response;
 }

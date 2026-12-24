@@ -120,16 +120,20 @@ test('agent rejects system messages and malformed tool calls', async () => {
   assert.equal(calls.length, 0);
 });
 
-test('agent falls back to a second model once when rate limited', async () => {
+test('agent tries each model once when rate limited', async () => {
   const models = [];
   globalThis.fetch = async (_, init) => {
     models.push(JSON.parse(init.body).model);
-    return models.length === 1
+    return models.length < 3
       ? new Response('{}', { status: 429 })
       : Response.json({ ok: true });
   };
   assert.equal((await call('agent', { messages })).status, 200);
-  assert.deepEqual(models, ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
+  assert.deepEqual(models, [
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
+    'qwen/qwen3.8-27b',
+  ]);
 
   models.length = 0;
   globalThis.fetch = async (_, init) => {
@@ -137,5 +141,33 @@ test('agent falls back to a second model once when rate limited', async () => {
     return new Response('{}', { status: 429 });
   };
   assert.equal((await call('agent', { messages })).status, 429);
-  assert.equal(models.length, 2);
+  assert.equal(models.length, 3);
+});
+
+test('schedule accepts only a base64 image and fixes the model', async () => {
+  const image = 'data:image/png;base64,iVBORw0KGgo=';
+  assert.equal((await call('schedule', { image, model: 'x' })).status, 200);
+  const sent = JSON.parse(calls[0].init.body);
+  assert.equal(sent.model, 'qwen/qwen3.8-27b');
+  assert.equal(sent.messages[0].content[1].image_url.url, image);
+
+  for (const bad of ['https://evil.test/a.png', 'data:text/html;base64,AAAA', 7]) {
+    assert.equal((await call('schedule', { image: bad })).status, 400);
+  }
+  const big = `data:image/png;base64,${'A'.repeat(5 * 1024 * 1024)}`;
+  assert.equal((await call('schedule', { image: big })).status, 413);
+  assert.equal(calls.length, 1);
+});
+
+test('transcribe forwards known audio types with a fixed model', async () => {
+  const ok = await call('transcribe', 'audio', { 'content-type': 'audio/wav' });
+  assert.equal(ok.status, 200);
+  const form = calls[0].init.body;
+  assert.equal(form.get('model'), 'whisper-large-v3-turbo');
+  assert.equal(form.get('file').name, 'question.wav');
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer test-groq');
+
+  const bad = await call('transcribe', 'x', { 'content-type': 'text/html' });
+  assert.equal(bad.status, 415);
+  assert.equal(calls.length, 1);
 });

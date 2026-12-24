@@ -79,6 +79,18 @@ class WeekPlan {
 
   double get cashCost => totalCost - diningDollarCost;
 
+  /// The next planned meal after [now], and its day (0 = Monday).
+  ({int day, MealSlot meal})? nextMeal(DateTime now) {
+    final today = now.weekday - 1;
+    for (var offset = 0; offset <= 7; offset++) {
+      final day = (today + offset) % 7;
+      for (final meal in days[day]) {
+        if (offset > 0 || meal.hour > now.hour) return (day: day, meal: meal);
+      }
+    }
+    return null;
+  }
+
   /// Whether this week's dining-dollar meals fit [balance], in one sentence.
   String diningPacing(double balance) {
     final spend = '\$${diningDollarCost.toStringAsFixed(2)}';

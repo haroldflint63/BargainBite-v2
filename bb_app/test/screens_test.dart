@@ -1,10 +1,10 @@
-import 'package:bb_app/services/weather_service.dart';
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/screens/ask_screen.dart';
 import 'package:bb_app/v2/screens/deals_screen.dart';
 import 'package:bb_app/v2/screens/meal_plan/add_class_sheet.dart';
 import 'package:bb_app/v2/screens/meal_plan_screen.dart';
+import 'package:bb_app/v2/services/forecast_service.dart';
 import 'package:bb_app/v2/shell.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:bb_app/v2/widgets/deal_card.dart';
@@ -13,9 +13,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-class _NoWeather extends WeatherService {
+class _NoForecast extends ForecastService {
   @override
-  Future<WeatherData?> getCurrentWeather(String city) async => null;
+  Future<Forecast?> today() async => null;
 }
 
 Future<BBAppState> _pump(WidgetTester tester, Widget screen,
@@ -23,7 +23,7 @@ Future<BBAppState> _pump(WidgetTester tester, Widget screen,
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final state = BBAppState(weather: _NoWeather());
+  final state = BBAppState(forecast: _NoForecast());
   await tester.pumpWidget(ChangeNotifierProvider.value(
     value: state,
     child: MaterialApp(theme: BBTheme.light(), home: screen),
@@ -53,16 +53,18 @@ void main() {
     await _close(tester);
   });
 
-  testWidgets('Planner removes a class and marks canned advice as a tip',
+  testWidgets('Planner removes a class, and labels canned advice honestly',
       (tester) async {
     final state = await _pump(tester, const MealPlanScreen());
-    expect(find.text('Tip'), findsOneWidget);
-    expect(find.text('AI tip'), findsNothing);
-
     final before = state.classes.length;
     await tester.tap(find.byTooltip('Remove class').first);
     await tester.pump(const Duration(seconds: 1));
     expect(state.classes.length, before - 1);
+
+    await tester.tap(find.text('Coach'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('COACH'), findsOneWidget);
+    expect(find.text('AI COACH'), findsNothing);
     await _close(tester);
   });
 
