@@ -87,6 +87,12 @@ class _DealCardState extends State<DealCard> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: BBText.caption.copyWith(color: c.muted)),
+                    const SizedBox(height: 2),
+                    Text(
+                        '${deal.proteinGrams} g protein · ${deal.calories} cal',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: BBText.caption.copyWith(color: c.muted)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
@@ -103,8 +109,7 @@ class _DealCardState extends State<DealCard> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text('\$${deal.price.toStringAsFixed(2)}',
-                      style:
-                          BBText.h3.copyWith(color: c.ink, fontSize: 18)),
+                      style: BBText.h3.copyWith(color: c.ink, fontSize: 18)),
                   if (pct != null)
                     Container(
                       margin: const EdgeInsets.only(top: 2),
@@ -155,8 +160,7 @@ class AIReasoningSheet extends StatelessWidget {
         return Container(
           decoration: BoxDecoration(
             color: c.surface,
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: ListView(
             controller: scroll,
@@ -180,8 +184,7 @@ class AIReasoningSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(deal.name,
-                          style: BBText.h2.copyWith(color: c.ink)),
+                      Text(deal.name, style: BBText.h2.copyWith(color: c.ink)),
                       Text(
                           '${deal.store.name} · \$${deal.price.toStringAsFixed(2)}',
                           style: BBText.caption.copyWith(color: c.muted)),
@@ -197,12 +200,12 @@ class AIReasoningSheet extends StatelessWidget {
               _row(c, 'Calories',
                   '${deal.calories} (${deal.caloriesPerDollar.toStringAsFixed(0)}/\$)'),
               const SizedBox(height: 20),
-              _section(c, 'Why this deal',
-                  Icons.lightbulb_outline_rounded, deal.aiReasoning),
+              _section(c, 'Why this deal', Icons.lightbulb_outline_rounded,
+                  deal.aiReasoning),
               if (deal.alternatives.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                _list(c, 'Alternatives',
-                    Icons.compare_arrows_rounded, deal.alternatives),
+                _list(c, 'Alternatives', Icons.compare_arrows_rounded,
+                    deal.alternatives),
               ],
               if (deal.storeBrandSwap != null) ...[
                 const SizedBox(height: 12),

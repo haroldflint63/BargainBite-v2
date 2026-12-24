@@ -82,23 +82,21 @@ class ReceiptScanResult {
 /// any text it received, and an empty-but-valid [ReceiptScanResult] is
 /// returned so the UI never sees a thrown exception.
 class OcrService {
-  OcrService({http.Client? httpClient})
-      : _http = httpClient ?? http.Client();
+  OcrService({http.Client? httpClient, String? proxyUrl})
+      : _http = httpClient ?? http.Client(),
+        _proxyUrl = proxyUrl ?? AppConfig.aiProxyUrl;
 
   static const String _logName = 'bb_app.OcrService';
-  static const String _endpoint = 'https://api.ocr.space/parse/image';
+  static const String _demoEndpoint = 'https://api.ocr.space/parse/image';
 
-  /// Public demo key documented by OCR.space — fine for development. Replace
-  /// with your own via `OCR_SPACE_API_KEY=…` in `.env` for production volume.
+  /// Public demo key documented by OCR.space, used only when there is no proxy.
   static const String _publicDemoKey = 'helloworld';
 
   final http.Client _http;
+  final String _proxyUrl;
 
-  /// Whether the dedicated production key has been provided.
-  bool get hasProductionKey => AppConfig.ocrSpaceApiKey.isNotEmpty;
-
-  String get _activeKey =>
-      hasProductionKey ? AppConfig.ocrSpaceApiKey : _publicDemoKey;
+  /// Whether scans go through the server-side proxy, which holds the real key.
+  bool get hasProductionKey => _proxyUrl.isNotEmpty;
 
   /// Scan a receipt image. Always returns a non-null result.
   Future<ReceiptScanResult> scanReceipt(
@@ -117,8 +115,7 @@ class OcrService {
       );
     }
     final items = _parseLineItems(ocrText);
-    final subtotal =
-        items.fold<double>(0, (sum, it) => sum + it.lineTotal);
+    final subtotal = items.fold<double>(0, (sum, it) => sum + it.lineTotal);
     final total = _extractTotal(ocrText) ?? subtotal;
     return ReceiptScanResult(
       rawText: ocrText,
@@ -131,16 +128,17 @@ class OcrService {
   }
 
   Future<String?> _runOcr(Uint8List imageBytes, String filename) async {
-    final uri = Uri.parse(_endpoint);
+    final uri = Uri.parse(hasProductionKey ? '$_proxyUrl/ocr' : _demoEndpoint);
     Object? lastError;
     for (var attempt = 0; attempt <= AppConfig.aiMaxRetries; attempt++) {
       try {
         final request = http.MultipartRequest('POST', uri)
-          ..headers['apikey'] = _activeKey
           ..fields['language'] = 'eng'
           ..fields['isOverlayRequired'] = 'false'
           ..fields['detectOrientation'] = 'true'
           ..fields['scale'] = 'true'
+          // Keeps each item on the same line as its price.
+          ..fields['isTable'] = 'true'
           ..fields['OCREngine'] = '2'
           ..files.add(http.MultipartFile.fromBytes(
             'file',
@@ -148,14 +146,15 @@ class OcrService {
             filename: filename,
           ));
 
+        if (!hasProductionKey) request.headers['apikey'] = _publicDemoKey;
+
         final streamed =
             await _http.send(request).timeout(AppConfig.aiRequestTimeout);
         final response = await http.Response.fromStream(streamed);
 
         if (response.statusCode == 401 || response.statusCode == 403) {
           developer.log(
-            'OCR.space auth failed (${response.statusCode}). '
-            'Set OCR_SPACE_API_KEY for production usage.',
+            'OCR request refused (${response.statusCode}).',
             name: _logName,
           );
           return null;

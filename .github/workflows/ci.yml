@@ -2,38 +2,36 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-    branches: [main, master]
+    branches: [main]
+  workflow_call:
 
 jobs:
   flutter:
-    name: Flutter analyze & test
+    name: Analyze and test
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: bb_app
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.29.2
           cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib/v2 lib/services lib/config test evals
+      - run: flutter analyze
+      - run: flutter test --reporter expanded
 
-      - name: Flutter version
-        run: flutter --version
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Verify formatting
-        run: dart format --output=none --set-exit-if-changed lib test
-        continue-on-error: true
-
-      - name: Static analysis
-        run: flutter analyze --no-fatal-infos
-
-      - name: Run tests
-        run: flutter test --reporter expanded
+  proxy:
+    name: Test AI proxy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test api_test/*.mjs

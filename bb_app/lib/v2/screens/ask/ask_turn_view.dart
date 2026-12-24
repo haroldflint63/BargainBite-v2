@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+import '../../agent/agent_tools.dart';
+import '../../agent/ask_controller.dart';
+import '../../agent/dining_agent.dart';
+import '../../theme/bb_theme.dart';
+import '../../widgets/bb_widgets.dart';
+import '../../widgets/deal_card.dart';
+import '../../widgets/motion.dart';
+
+/// One question, the lookups it needed, and its answer.
+class AskTurnView extends StatelessWidget {
+  const AskTurnView({super.key, required this.turn, required this.onDecide});
+
+  final AskTurn turn;
+  final void Function(ProposedAction action, bool accept) onDecide;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BBColors.of(context);
+    final answer = turn.answer;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              margin: const EdgeInsets.only(left: 48, bottom: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: c.brand,
+                borderRadius: BorderRadius.circular(BBTokens.r20),
+              ),
+              child: Text(turn.question,
+                  style: BBText.body.copyWith(color: Colors.white)),
+            )
+                .animate()
+                .fadeIn(duration: BBTokens.fast)
+                .slideY(begin: 0.4, end: 0, curve: Curves.easeOutCubic),
+          ),
+          for (final step in turn.steps) _step(c, step),
+          if (answer == null)
+            Semantics(
+              liveRegion: true,
+              child: Text('Working on it…',
+                      style: BBText.body.copyWith(color: c.muted))
+                  .animate(onPlay: loopMotion)
+                  .shimmer(duration: 1200.ms, color: c.divider),
+            )
+          else
+            ..._answer(context, c, answer),
+        ],
+      ),
+    );
+  }
+
+  Widget _step(BBColors c, ToolUsed step) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [
+          const Icon(Icons.check_circle_rounded,
+                  size: 15, color: BBTokens.successGreen)
+              .animate()
+              .scaleXY(
+                  begin: 0, duration: BBTokens.med, curve: Curves.easeOutBack),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(step.summary,
+                style: BBText.caption.copyWith(color: c.muted)),
+          ),
+        ]).animate().fadeIn(duration: BBTokens.fast),
+      );
+
+  List<Widget> _answer(BuildContext context, BBColors c, AgentAnswer answer) {
+    return [
+      const SizedBox(height: 4),
+      Semantics(
+        liveRegion: true,
+        child: SelectableText(answer.text,
+            style: BBText.body
+                .copyWith(color: c.ink, fontSize: 15.5, height: 1.5)),
+      ).animate().fadeIn(duration: BBTokens.med),
+      const SizedBox(height: 8),
+      Text(
+        answer.source == AnswerSource.model
+            ? 'AI answer · sample campus data'
+            : 'From the app, not AI · sample campus data',
+        style: BBText.caption.copyWith(color: c.muted),
+      ),
+      for (final (i, meal) in answer.meals.indexed)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: DealCard(
+            deal: meal,
+            onTap: () => AIReasoningSheet.show(context, meal),
+          ),
+        )
+            .animate(delay: (100 + 70 * i).ms)
+            .fadeIn(duration: BBTokens.med)
+            .slideY(begin: 0.1, end: 0, curve: Curves.easeOutCubic),
+      for (final action in answer.actions) _proposal(c, action),
+    ];
+  }
+
+  Widget _proposal(BBColors c, ProposedAction action) {
+    final decision = turn.decisions[action];
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: GlassCard(
+        borderColor: decision == null ? c.brand : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(action.description,
+                style: BBText.bodyStrong.copyWith(color: c.ink)),
+            const SizedBox(height: 10),
+            if (decision == null)
+              Row(children: [
+                FilledButton(
+                  onPressed: () => onDecide(action, true),
+                  child: const Text('Confirm'),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: () => onDecide(action, false),
+                  child: Text('Cancel', style: TextStyle(color: c.muted)),
+                ),
+              ])
+            else
+              Row(children: [
+                if (decision) ...[
+                  const Icon(Icons.check_circle_rounded,
+                          size: 18, color: BBTokens.successGreen)
+                      .animate()
+                      .scaleXY(
+                          begin: 0,
+                          duration: BBTokens.med,
+                          curve: Curves.easeOutBack),
+                  const SizedBox(width: 6),
+                ],
+                Text(decision ? 'Done. Your plan is updated.' : 'Cancelled.',
+                    style: BBText.caption.copyWith(color: c.muted)),
+              ]),
+          ],
+        ),
+      ),
+    );
+  }
+}

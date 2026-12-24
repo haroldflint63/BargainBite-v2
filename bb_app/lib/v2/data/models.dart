@@ -78,8 +78,9 @@ class Deal {
   double get pricePerServing => price / servings;
   double get caloriesPerDollar => calories / price;
   double get proteinPerDollar => proteinGrams / price;
-  double? get savingsPct =>
-      regularPrice == null ? null : ((regularPrice! - price) / regularPrice!) * 100;
+  double? get savingsPct => regularPrice == null
+      ? null
+      : ((regularPrice! - price) / regularPrice!) * 100;
 }
 
 class Meal {
@@ -95,7 +96,8 @@ class Meal {
   final int prepMinutes;
 
   double get cost => deals.fold(0, (s, d) => s + d.pricePerServing);
-  int get protein => deals.fold(0, (s, d) => s + (d.proteinGrams ~/ d.servings));
+  int get protein =>
+      deals.fold(0, (s, d) => s + (d.proteinGrams ~/ d.servings));
   int get calories => deals.fold(0, (s, d) => s + (d.calories ~/ d.servings));
 }
 
@@ -241,6 +243,9 @@ class Recipe {
   final String? videoUrl; // YouTube watch URL
   final String? videoCreator; // channel name shown under play button
 
+  /// TheMealDB has no cost, time or nutrition data, so those are estimated.
+  bool get isEstimated => id.startsWith('mdb_');
+
   String? get videoThumbnailUrl {
     final url = videoUrl;
     if (url == null) return null;
@@ -286,4 +291,3 @@ class ClassBlock {
 
   int get durationHours => endHour - startHour;
 }
-

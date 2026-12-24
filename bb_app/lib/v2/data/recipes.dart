@@ -2,7 +2,7 @@ import 'models.dart';
 
 /// Every recipe here is **dorm friendly**: no stove, no oven.
 /// Only a microwave, electric kettle, mini-fridge, or blender required.
-/// Each recipe includes a real YouTube tutorial you can watch in-app.
+/// Videos are related YouTube tutorials. `scripts/check_links.py` verifies them.
 class SampleRecipes {
   SampleRecipes._();
 
@@ -10,8 +10,7 @@ class SampleRecipes {
     Recipe(
       id: 'r_protein_burrito',
       name: 'Microwave Protein Burrito',
-      imageUrl:
-          'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600&q=80',
+      imageUrl: 'https://img.youtube.com/vi/dzfQU3mXFSw/hqdefault.jpg',
       minutes: 5,
       estimatedCost: 2.40,
       calories: 620,
@@ -34,8 +33,8 @@ class SampleRecipes {
       ],
       tip: 'Doubles as breakfast — wrap in foil and toss in your bag.',
       dealId: 'mercado_burrito',
-      videoUrl: 'https://www.youtube.com/watch?v=6jIjgT2kP_M',
-      videoCreator: 'College Recipes',
+      videoUrl: 'https://www.youtube.com/watch?v=dzfQU3mXFSw',
+      videoCreator: 'Plant Based Jess',
     ),
     Recipe(
       id: 'r_overnight_oats',
@@ -64,8 +63,8 @@ class SampleRecipes {
       ],
       tip: 'Make 3 jars Sunday night = breakfast Mon/Wed/Fri solved.',
       dealId: 'sierra_yogurt',
-      videoUrl: 'https://www.youtube.com/watch?v=fp5Ej4yShyE',
-      videoCreator: 'Downshiftology',
+      videoUrl: 'https://www.youtube.com/watch?v=m-3SdAiq904',
+      videoCreator: 'Felu - Fit by cooking',
     ),
     Recipe(
       id: 'r_rice_bowl',
@@ -94,8 +93,8 @@ class SampleRecipes {
       ],
       tip: 'Swap chickpeas for a microwaved chicken sausage for +20g protein.',
       dealId: 'usu_rice_bowl',
-      videoUrl: 'https://www.youtube.com/watch?v=7AxtJm-h2gQ',
-      videoCreator: 'Pro Home Cooks',
+      videoUrl: 'https://www.youtube.com/watch?v=Lkn99CpPJg8',
+      videoCreator: 'Yeung Man Cooking',
     ),
     Recipe(
       id: 'r_mug_eggs',
@@ -123,8 +122,8 @@ class SampleRecipes {
       ],
       tip: 'Add salsa + a tortilla = breakfast taco in 4 minutes.',
       dealId: 'mercado_eggs',
-      videoUrl: 'https://www.youtube.com/watch?v=lO8dXq6KqkA',
-      videoCreator: 'Tasty',
+      videoUrl: 'https://www.youtube.com/watch?v=rDfZyDKgZxc',
+      videoCreator: 'TheCooknShare',
     ),
     Recipe(
       id: 'r_ramen_upgrade',
@@ -152,14 +151,14 @@ class SampleRecipes {
         'Stir in spinach, chili crisp, and green onion.',
       ],
       tip: 'The hot water gently poaches the egg — no stove needed.',
-      videoUrl: 'https://www.youtube.com/watch?v=9KGtSrnYCMM',
-      videoCreator: 'Joshua Weissman',
+      videoUrl: 'https://www.youtube.com/watch?v=gCW1hVAebWU',
+      videoCreator: 'Binging with Babish',
     ),
     Recipe(
       id: 'r_smoothie',
       name: 'Recovery Protein Smoothie',
       imageUrl:
-          'https://images.unsplash.com/photo-1638176067000-9e2767458bbe?w=600&q=80',
+          'https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=600&q=80',
       minutes: 3,
       estimatedCost: 1.60,
       calories: 380,
@@ -180,14 +179,14 @@ class SampleRecipes {
       ],
       tip: 'No blender? Mash the banana with a fork, then shake — works fine.',
       dealId: 'sierra_banana',
-      videoUrl: 'https://www.youtube.com/watch?v=KcdxKPPl-Ms',
-      videoCreator: 'Jeremy Ethier',
+      videoUrl: 'https://www.youtube.com/watch?v=iBYFAlgVbOw',
+      videoCreator: 'leanbodylifestyle',
     ),
     Recipe(
       id: 'r_tuna_wrap',
       name: 'No-Cook Tuna Crunch Wrap',
       imageUrl:
-          'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=600&q=80',
+          'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600&q=80',
       minutes: 4,
       estimatedCost: 2.20,
       calories: 460,
@@ -209,8 +208,8 @@ class SampleRecipes {
         'Roll tight, slice in half.',
       ],
       tip: 'Keep a few cans of tuna in your room — emergency protein for \$1.',
-      videoUrl: 'https://www.youtube.com/watch?v=lQOVgeqDTPk',
-      videoCreator: 'Pro Home Cooks',
+      videoUrl: 'https://www.youtube.com/watch?v=zAyvDHy7ntw',
+      videoCreator: 'Casual Cooking',
     ),
   ];
 }

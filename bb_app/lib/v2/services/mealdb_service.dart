@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../data/models.dart';
@@ -8,68 +9,64 @@ import '../data/models.dart';
 /// No API key required for the public test endpoint ("1"). Each meal
 /// returned includes a real YouTube tutorial URL via `strYoutube`.
 class MealDbService {
-  MealDbService._();
-  static final MealDbService instance = MealDbService._();
+  MealDbService({http.Client? client}) : _client = client ?? http.Client();
+  static final MealDbService instance = MealDbService();
 
   static const String _base = 'https://www.themealdb.com/api/json/v1/1';
+  static const _categories = [
+    'Vegetarian',
+    'Pasta',
+    'Chicken',
+    'Breakfast',
+    'Seafood',
+    'Beef',
+  ];
 
-  final List<Recipe> _cache = [];
-  bool _loading = false;
-  Object? _lastError;
+  final http.Client _client;
+  List<Recipe> _cache = const [];
+  Future<List<Recipe>>? _inFlight;
 
-  List<Recipe> get cached => List.unmodifiable(_cache);
-  bool get isLoading => _loading;
-  Object? get lastError => _lastError;
+  List<Recipe> get cached => _cache;
 
-  /// Fetches a curated set of meals across categories so the screen has
-  /// breadth without hammering the API. ~5 per category, 5 categories.
-  Future<List<Recipe>> fetchCurated() async {
-    if (_cache.isNotEmpty) return _cache;
-    if (_loading) return _cache;
-    _loading = true;
-    _lastError = null;
+  /// Fetches four meals from each category. Callers that arrive while a fetch
+  /// is running share it. Throws only when nothing at all could be loaded.
+  Future<List<Recipe>> fetchCurated() {
+    if (_cache.isNotEmpty) return Future.value(_cache);
+    return _inFlight ??= _fetchAll().whenComplete(() => _inFlight = null);
+  }
 
+  Future<List<Recipe>> _fetchAll() async {
+    final groups = await Future.wait(_categories.map(_fetchCategory));
+    final byId = <String, Recipe>{
+      for (final r in groups.expand((g) => g)) r.id: r,
+    };
+    if (byId.isEmpty) throw Exception('TheMealDB returned no recipes');
+    return _cache = List.unmodifiable(byId.values);
+  }
+
+  /// One failed request drops that recipe or category, not the whole page.
+  Future<List<Recipe>> _fetchCategory(String category) async {
+    final recipes = <Recipe>[];
     try {
-      const categories = [
-        'Vegetarian',
-        'Pasta',
-        'Chicken',
-        'Breakfast',
-        'Seafood',
-        'Beef',
-      ];
-      final recipes = <Recipe>[];
-      final seen = <String>{};
-
-      for (final cat in categories) {
-        final list = await _filterByCategory(cat);
-        // Take first 4 from each category for breadth.
-        for (final stub in list.take(4)) {
-          final id = stub['idMeal'] as String?;
-          if (id == null || seen.contains(id)) continue;
-          seen.add(id);
-          final full = await _lookupById(id);
-          if (full != null) {
-            final r = _toRecipe(full, category: cat);
-            if (r != null) recipes.add(r);
-          }
+      final stubs = await _filterByCategory(category);
+      for (final stub in stubs.take(4)) {
+        try {
+          final full = await _lookupById('${stub['idMeal']}');
+          final recipe =
+              full == null ? null : _toRecipe(full, category: category);
+          if (recipe != null) recipes.add(recipe);
+        } catch (e) {
+          debugPrint('[MealDb] recipe ${stub['idMeal']} failed: $e');
         }
       }
-
-      _cache
-        ..clear()
-        ..addAll(recipes);
-      return _cache;
     } catch (e) {
-      _lastError = e;
-      return _cache;
-    } finally {
-      _loading = false;
+      debugPrint('[MealDb] $category failed: $e');
     }
+    return recipes;
   }
 
   Future<List<Map<String, dynamic>>> _filterByCategory(String c) async {
-    final res = await http
+    final res = await _client
         .get(Uri.parse('$_base/filter.php?c=$c'))
         .timeout(const Duration(seconds: 10));
     if (res.statusCode != 200) return const [];
@@ -80,7 +77,7 @@ class MealDbService {
   }
 
   Future<Map<String, dynamic>?> _lookupById(String id) async {
-    final res = await http
+    final res = await _client
         .get(Uri.parse('$_base/lookup.php?i=$id'))
         .timeout(const Duration(seconds: 10));
     if (res.statusCode != 200) return null;
@@ -113,9 +110,9 @@ class MealDbService {
     }
 
     final steps = _splitSteps(instructions ?? '');
-    final dorm = _isDormFriendly(instructions ?? '', category);
+    final dorm = isDormFriendly(instructions ?? '');
     final gear = dorm
-        ? const ['microwave', 'bowl', 'fork']
+        ? const ['bowl', 'knife', 'fork']
         : const ['stove', 'pan', 'knife'];
 
     return Recipe(
@@ -132,7 +129,7 @@ class MealDbService {
       gear: gear,
       dormFriendly: dorm,
       tip: dorm
-          ? 'Adaptable for a dorm — most steps can be done in a microwave.'
+          ? 'No stove or oven step found. Check the method before you start.'
           : 'Best made in a kitchen with stovetop access.',
       videoUrl: _validVideo(youtube),
       videoCreator: 'YouTube',
@@ -170,35 +167,41 @@ class MealDbService {
     return raw.take(10).toList();
   }
 
-  bool _isDormFriendly(String instructions, String category) {
-    final lower = instructions.toLowerCase();
-    if (category == 'Breakfast') return true;
-    final blockers = ['oven', 'bake', 'grill', 'roast', 'broil', 'deep fry'];
-    return !blockers.any(lower.contains);
-  }
+  static final _needsKitchen = RegExp(
+    r'\b(?:oven|bak(?:e|ing)|grill|roast|broil|fry|fried|skillet|sauce ?pan|'
+    r'pans?\b|pots?\b|simmer|boil|stove|heat|wok|hob\b|sear|saut|griddle|barbecue)',
+    caseSensitive: false,
+  );
+
+  /// True only for a real method (not "Make and enjoy") with no stove or oven.
+  @visibleForTesting
+  static bool isDormFriendly(String instructions) =>
+      instructions.trim().length >= 40 && !_needsKitchen.hasMatch(instructions);
 
   int _estimateMinutes(int steps, String category) {
     final base = {
-      'Breakfast': 10,
-      'Pasta': 20,
-      'Vegetarian': 25,
-      'Chicken': 35,
-      'Seafood': 25,
-      'Beef': 40,
-    }[category] ?? 25;
+          'Breakfast': 10,
+          'Pasta': 20,
+          'Vegetarian': 25,
+          'Chicken': 35,
+          'Seafood': 25,
+          'Beef': 40,
+        }[category] ??
+        25;
     return base + (steps * 2).clamp(0, 20);
   }
 
   double _estimateCost(String category, int ingredientCount) {
     final perIngredient = 0.45;
     final base = {
-      'Breakfast': 1.5,
-      'Pasta': 1.0,
-      'Vegetarian': 1.2,
-      'Chicken': 2.0,
-      'Seafood': 3.0,
-      'Beef': 3.5,
-    }[category] ?? 2.0;
+          'Breakfast': 1.5,
+          'Pasta': 1.0,
+          'Vegetarian': 1.2,
+          'Chicken': 2.0,
+          'Seafood': 3.0,
+          'Beef': 3.5,
+        }[category] ??
+        2.0;
     return double.parse(
         (base + ingredientCount * perIngredient).toStringAsFixed(2));
   }

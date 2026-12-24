@@ -149,7 +149,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
 
   Widget _buildHeader() {
     final hasProductionOcr = _ocr.hasProductionKey;
-    final hasLlm = AppConfig.hasCohere;
+    final hasLlm = AppConfig.hasAiProxy;
     return SliverAppBar(
       pinned: true,
       expandedHeight: 220,
@@ -160,7 +160,8 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
         titlePadding: const EdgeInsetsDirectional.only(start: 56, bottom: 16),
         title: const Text(
           'Matador Receipt Scanner',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+          style: TextStyle(
+              color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
         ),
         background: DecoratedBox(
           decoration: const BoxDecoration(

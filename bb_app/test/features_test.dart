@@ -1,0 +1,248 @@
+import 'dart:convert';
+
+import 'package:bb_app/services/ai_proxy_client.dart';
+import 'package:bb_app/v2/agent/agent_tools.dart';
+import 'package:bb_app/v2/data/bb_state.dart';
+import 'package:bb_app/v2/data/csun_data.dart';
+import 'package:bb_app/v2/data/local_store.dart';
+import 'package:bb_app/v2/data/models.dart';
+import 'package:bb_app/v2/planner/calendar_export.dart';
+import 'package:bb_app/v2/screens/map/pin_layout.dart';
+import 'package:bb_app/v2/screens/meal_plan/import_schedule_sheet.dart';
+import 'package:bb_app/v2/services/forecast_service.dart';
+import 'package:bb_app/v2/services/schedule_import_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Map<String, Object?> _row(String label, List<String> days, String start,
+        String end, String? building) =>
+    {
+      'label': label,
+      'days': days,
+      'start': start,
+      'end': end,
+      'building': building,
+    };
+
+String _forecastJson() => jsonEncode({
+      'current': {'temperature_2m': 58.4, 'weather_code': 61, 'is_day': 1},
+      'hourly': {
+        'temperature_2m': List.filled(24, 60.2),
+        'precipitation_probability': [
+          for (var h = 0; h < 24; h++) h == 15 ? 80 : (h == 3 ? null : 10),
+        ],
+      },
+    });
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('saved settings', () {
+    test('survive a restart', () async {
+      SharedPreferences.setMockInitialValues({});
+      final store = LocalStore(await SharedPreferences.getInstance());
+      BBAppState(store: store)
+        ..setGoal(MealGoal.cheapest)
+        ..setDiningBalance(120)
+        ..toggleDarkMode()
+        ..removeClass('c1');
+
+      final restarted = BBAppState(store: store);
+      expect(restarted.goal, MealGoal.cheapest);
+      expect(restarted.diningBalance, 120);
+      expect(restarted.darkMode, isTrue);
+      expect(restarted.classes.map((c) => c.id), isNot(contains('c1')));
+      expect(restarted.classes, hasLength(5));
+    });
+
+    test('built-in deals show before the network answers', () {
+      final state = BBAppState()..primeLoad();
+      expect(state.initialLoad, isFalse);
+      expect(state.bestDealToday, isNotNull);
+    });
+
+    test('damaged data falls back to defaults', () async {
+      for (final saved in ['{', '[]', '{"goal":7,"classes":[1,{}]}']) {
+        SharedPreferences.setMockInitialValues({'bargainbyte.v1': saved});
+        final store = LocalStore(await SharedPreferences.getInstance());
+        expect(BBAppState(store: store).goal, MealGoal.balanced);
+      }
+    });
+  });
+
+  group('forecast', () {
+    test('reads Open-Meteo and finds the next rain', () async {
+      final service = ForecastService(
+          client: MockClient((_) async => http.Response(_forecastJson(), 200)));
+      final forecast = (await service.today())!;
+      expect(forecast.temperature, 58);
+      expect(forecast.condition, 'Rain');
+      expect(forecast.nextRain(9), 15);
+      expect(forecast.nextRain(16), isNull);
+
+      final state = BBAppState(forecast: service);
+      final tools = AgentTools(state, clock: () => DateTime(2026, 9, 14, 20));
+      expect(tools.run('get_forecast', {}).data, contains('error'));
+      await state.refreshForecast();
+      expect(tools.run('get_forecast', {}).data['hours'], hasLength(4));
+      expect(tools.run('get_forecast', {'hour': 15}).data['hours'], [
+        {'time': '3 PM', 'temperature_f': 60, 'rain_chance_percent': 80},
+      ]);
+    });
+
+    test('is null when the service fails', () async {
+      for (final response in [
+        http.Response('', 500),
+        http.Response('{}', 200),
+      ]) {
+        final service =
+            ForecastService(client: MockClient((_) async => response));
+        expect(await service.today(), isNull);
+      }
+    });
+  });
+
+  group('schedule import', () {
+    test('splits days, rounds times and matches buildings', () {
+      final found = ScheduleImportService.parse({
+        'classes': [
+          _row(
+              'COMP 380', ['Tue', 'Thu'], '14:00', '15:15', 'Jacaranda Hall 1'),
+          _row('ART 124', ['Mon'], '09:30', '10:45', 'SQ104'),
+          _row('MUS 1', ['Fri'], '08:00', '09:00', null),
+        ],
+      });
+      expect([
+        for (final f in found)
+          '${f.block.label} ${f.block.day} ${f.block.startHour}-'
+              '${f.block.endHour} ${f.block.location.name} ${f.buildingKnown}',
+      ], [
+        'ART 124 0 9-11 sequoiaHall true',
+        'COMP 380 1 14-16 jacarandaHall true',
+        'COMP 380 3 14-16 jacarandaHall true',
+        'MUS 1 4 8-9 oviatt false',
+      ]);
+      expect({for (final f in found) f.block.id}, hasLength(4));
+    });
+
+    test('drops entries that make no sense', () {
+      expect(ScheduleImportService.parse('nope'), isEmpty);
+      expect(ScheduleImportService.parse({'classes': 'x'}), isEmpty);
+      expect(
+        ScheduleImportService.parse({
+          'classes': [
+            7,
+            {'label': 'No times'},
+            _row('Backwards', ['Mon'], '15:00', '14:00', null),
+            _row('Bad time', ['Mon'], '2pm', '99:00', null),
+            _row('Bad day', ['Someday'], '10:00', '11:00', null),
+            _row('  ', ['Mon'], '10:00', '11:00', null),
+          ],
+        }),
+        isEmpty,
+      );
+    });
+
+    testWidgets('the student reviews classes, and overlaps are blocked',
+        (tester) async {
+      tester.view.physicalSize = const Size(430, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final reply = {
+        'choices': [
+          {
+            'message': {
+              'content': jsonEncode({
+                'classes': [
+                  _row('COMP 380', ['Tue'], '14:00', '15:15', 'Jacaranda Hall'),
+                  _row('HIST 1', ['Mon'], '10:00', '11:00', 'Sierra Tower'),
+                ],
+              }),
+            },
+          },
+        ],
+      };
+      final service = ScheduleImportService(
+        client: AiProxyClient(
+          baseUrl: 'https://app.test/api/ai',
+          client:
+              MockClient((_) async => http.Response(jsonEncode(reply), 200)),
+        ),
+      );
+      await tester.pumpWidget(ChangeNotifierProvider(
+        create: (_) => BBAppState(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: ImportScheduleSheet(
+              service: service,
+              pickImage: () async =>
+                  XFile.fromData(Uint8List.fromList([0x89, 0x50, 1])),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('Choose a photo'));
+      await tester.pumpAndSettle();
+      expect(find.text('COMP 380 · Tue 14:00–16:00'), findsOneWidget);
+      expect(find.text('Overlaps COMP 110'), findsOneWidget);
+      expect(find.text('Add 1 class'), findsOneWidget);
+    });
+  });
+
+  test('transcribe sends audio and ignores silence', () async {
+    final replies = ['{"text":" Hello "}', '{"text":" "}'];
+    final ai = AiProxyClient(
+      baseUrl: 'https://app.test/api/ai',
+      client: MockClient((request) async {
+        expect(request.headers['Content-Type'], startsWith('audio/wav'));
+        return http.Response(replies.removeAt(0), 200);
+      }),
+    );
+    final audio = Uint8List.fromList([1, 2, 3]);
+    expect(await ai.transcribe(audio, mimeType: 'audio/wav'), 'Hello');
+    expect(await ai.transcribe(audio, mimeType: 'audio/wav'), isNull);
+  });
+
+  test('calendar export has one event per meal, on the right dates', () {
+    final plan = BBAppState().weekPlan;
+    // A Thursday, so the week wraps past Sunday and the month end.
+    final ics = weekPlanToIcs(plan, from: DateTime(2026, 12, 31, 18));
+    expect('BEGIN:VEVENT'.allMatches(ics), hasLength(plan.meals.length));
+    expect('END:VEVENT'.allMatches(ics), hasLength(plan.meals.length));
+    final monday = plan.days[0].first;
+    expect(ics,
+        contains('DTSTART:20270104T${'${monday.hour}'.padLeft(2, '0')}0000'));
+    expect(ics.split('\r\n').every((line) => line.length <= 75), isTrue);
+    expect(ics, isNot(contains(RegExp(r'[^\r]\n'))));
+  });
+
+  test('next meal skips past ones and wraps to next week', () {
+    final plan = BBAppState().weekPlan;
+    final first = plan.days[0].first;
+    final early = plan.nextMeal(DateTime(2026, 9, 14, 0))!; // Monday
+    expect((early.day, early.meal), (0, first));
+    final late = plan.nextMeal(DateTime(2026, 9, 20, 23))!; // Sunday
+    expect((late.day, late.meal), (0, first));
+  });
+
+  test('map pins are spread apart but stay near their building', () {
+    final real = [for (final v in CsunDining.venues) LatLng(v.lat, v.lng)];
+    final pins = spreadPins([...real, real.first], gapMeters: 36);
+    const distance = Distance(roundResult: false);
+    for (var i = 0; i < pins.length; i++) {
+      for (var j = i + 1; j < pins.length; j++) {
+        expect(distance(pins[i], pins[j]), greaterThan(34));
+      }
+    }
+    for (var i = 0; i < real.length; i++) {
+      expect(distance(pins[i], real[i]), lessThan(60));
+    }
+  });
+}

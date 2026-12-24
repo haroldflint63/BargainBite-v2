@@ -37,8 +37,8 @@ void main() {
     });
 
     test('returns positive default for unmapped pair', () {
-      final m = walkMinutes(
-          CampusBuilding.citrusHall, CampusBuilding.liveOakHall);
+      final m =
+          walkMinutes(CampusBuilding.citrusHall, CampusBuilding.liveOakHall);
       expect(m, greaterThan(0));
     });
   });

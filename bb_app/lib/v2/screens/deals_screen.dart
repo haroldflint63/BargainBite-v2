@@ -7,15 +7,37 @@ import '../data/models.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/deal_card.dart';
+import '../widgets/responsive_grid.dart';
 
-class DealsScreen extends StatelessWidget {
+class DealsScreen extends StatefulWidget {
   const DealsScreen({super.key});
+
+  @override
+  State<DealsScreen> createState() => _DealsScreenState();
+}
+
+class _DealsScreenState extends State<DealsScreen> {
+  bool _underFive = false;
+  bool _highProtein = false;
+
+  late final _search =
+      TextEditingController(text: context.read<BBAppState>().query);
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<BBAppState>();
     final c = BBColors.of(context);
-    final deals = state.visibleDeals;
+    final deals = state.visibleDeals
+        .where((d) =>
+            (!_underFive || d.price < 5) &&
+            (!_highProtein || d.proteinGrams >= 20))
+        .toList();
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -23,36 +45,59 @@ class DealsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            Text('On-campus deals',
-                style: BBText.h1.copyWith(color: c.ink)),
+            Text('On-campus deals', style: BBText.h1.copyWith(color: c.ink)),
             const SizedBox(height: 4),
-            Text('${deals.length} live picks across CSUN dining',
+            Text(
+                '${deals.length} ${deals.length == 1 ? 'pick' : 'picks'} across CSUN dining',
                 style: BBText.body.copyWith(color: c.muted)),
             const SizedBox(height: 16),
             _searchBar(context, state, c),
             const SizedBox(height: 12),
             _goalRow(context, state, c),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilterChip(
+                  label: const Text('Under \$5'),
+                  selected: _underFive,
+                  onSelected: (on) => setState(() => _underFive = on),
+                ),
+                FilterChip(
+                  label: const Text('20 g+ protein'),
+                  selected: _highProtein,
+                  onSelected: (on) => setState(() => _highProtein = on),
+                ),
+                Text(
+                  switch (state.goal) {
+                    MealGoal.highProtein => 'Most protein per dollar first',
+                    MealGoal.cheapest => 'Lowest price first',
+                    MealGoal.balanced => 'Most calories per dollar first',
+                  },
+                  style: BBText.caption.copyWith(color: c.muted),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
             if (deals.isEmpty)
               const EmptyState(
                 icon: Icons.search_off_rounded,
                 title: 'No matches',
-                message: 'Try a different word or clear the search.',
+                message: 'Try a different word or remove a filter.',
               )
             else
-              ...List.generate(deals.length, (i) {
-                final d = deals[i];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: DealCard(
+              ResponsiveGrid(children: [
+                for (final (i, d) in deals.indexed)
+                  DealCard(
                     deal: d,
                     onTap: () => AIReasoningSheet.show(context, d),
                   )
-                      .animate(delay: (60 * i).ms)
+                      .animate(key: ValueKey(d.id), delay: (60 * i).ms)
                       .fadeIn(duration: 320.ms)
                       .slideY(begin: 0.08, end: 0, curve: Curves.easeOutCubic),
-                );
-              }),
+              ]),
           ],
         ),
       ),
@@ -73,6 +118,7 @@ class DealsScreen extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: TextField(
+            controller: _search,
             onChanged: state.setQuery,
             decoration: InputDecoration(
               hintText: 'Search deals or stores',
@@ -85,7 +131,10 @@ class DealsScreen extends StatelessWidget {
         ),
         if (state.query.isNotEmpty)
           GestureDetector(
-            onTap: () => state.setQuery(''),
+            onTap: () {
+              _search.clear();
+              state.setQuery('');
+            },
             child: Icon(Icons.close_rounded, size: 18, color: c.muted),
           ),
       ]),
@@ -98,8 +147,7 @@ class DealsScreen extends StatelessWidget {
         final active = state.goal == g;
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.only(
-                right: g != MealGoal.values.last ? 8 : 0),
+            padding: EdgeInsets.only(right: g != MealGoal.values.last ? 8 : 0),
             child: GestureDetector(
               onTap: () => state.setGoal(g),
               child: AnimatedContainer(
@@ -111,9 +159,7 @@ class DealsScreen extends StatelessWidget {
                   border: Border.all(color: active ? c.brand : c.divider),
                 ),
                 child: Column(children: [
-                  Icon(g.icon,
-                      size: 18,
-                      color: active ? Colors.white : c.ink),
+                  Icon(g.icon, size: 18, color: active ? Colors.white : c.ink),
                   const SizedBox(height: 4),
                   Text(g.label,
                       style: BBText.caption.copyWith(

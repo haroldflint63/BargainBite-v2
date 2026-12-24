@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 enum CampusBuilding {
   usu, // University Student Union
   sierraCenter,
-  oviatt, // Oviatt Library
+  oviatt, // University Library, formerly Oviatt
   jacarandaHall,
   manzanitaHall,
   sequoiaHall,
@@ -29,7 +29,7 @@ extension CampusBuildingX on CampusBuilding {
   String get label => switch (this) {
         CampusBuilding.usu => 'USU',
         CampusBuilding.sierraCenter => 'Sierra Center',
-        CampusBuilding.oviatt => 'Oviatt Library',
+        CampusBuilding.oviatt => 'University Library',
         CampusBuilding.jacarandaHall => 'Jacaranda Hall',
         CampusBuilding.manzanitaHall => 'Manzanita Hall',
         CampusBuilding.sequoiaHall => 'Sequoia Hall',
@@ -43,6 +43,13 @@ extension CampusBuildingX on CampusBuilding {
         CampusBuilding.citrusHall => 'Citrus Hall',
         CampusBuilding.liveOakHall => 'Live Oak Hall',
       };
+}
+
+/// [hour] on a 12-hour clock, for example "2 PM".
+String formatHour(int hour) {
+  final h = hour % 24;
+  final twelve = h % 12 == 0 ? 12 : h % 12;
+  return '$twelve ${h < 12 ? 'AM' : 'PM'}';
 }
 
 /// Typical walking time in minutes between two campus buildings.

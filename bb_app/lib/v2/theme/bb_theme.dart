@@ -13,6 +13,9 @@ class BBTokens {
 
   // Accents
   static const successGreen = Color(0xFF22C55E);
+
+  /// Dark enough to read as small text on white and on near-black.
+  static const openGreen = Color(0xFF16A34A);
   static const warningAmber = Color(0xFFF59E0B);
   static const aiPurple = Color(0xFF8B5CF6);
   static const aiCyan = Color(0xFF06B6D4);
@@ -54,6 +57,14 @@ class BBTokens {
   static const fast = Duration(milliseconds: 180);
   static const med = Duration(milliseconds: 320);
   static const slow = Duration(milliseconds: 520);
+}
+
+/// Window widths where the layout changes.
+class BBBreakpoints {
+  BBBreakpoints._();
+
+  /// Side rail and columns instead of a bottom bar.
+  static const wide = 900.0;
 }
 
 /// Theme-aware semantic colors, accessed via [BBColors.of(context)].
@@ -208,6 +219,14 @@ class BBTheme {
       ),
       iconTheme: IconThemeData(color: c.ink),
       dividerColor: c.divider,
+      chipTheme: ChipThemeData(
+        backgroundColor: c.surface,
+        selectedColor: c.brand.withValues(alpha: 0.14),
+        checkmarkColor: c.brand,
+        side: BorderSide(color: c.divider),
+        shape: const StadiumBorder(),
+        labelStyle: BBText.caption.copyWith(color: c.ink),
+      ),
       splashFactory: InkSparkle.splashFactory,
     );
   }

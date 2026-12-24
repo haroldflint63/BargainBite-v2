@@ -1,10 +1,9 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 
-import '../config/app_config.dart';
+import 'ai_proxy_client.dart';
 import 'ocr_service.dart';
 
 /// Strongly-typed insight bundle returned to the UI after a receipt is
@@ -48,14 +47,14 @@ class ReceiptInsights {
 /// Falls back to a deterministic rule-based classifier when Cohere isn't
 /// configured or the call fails — the UI is always populated.
 class ReceiptInsightService {
-  ReceiptInsightService({http.Client? httpClient})
-      : _http = httpClient ?? http.Client();
+  ReceiptInsightService({http.Client? httpClient, String? proxyUrl})
+      : _ai = AiProxyClient(client: httpClient, baseUrl: proxyUrl);
 
   static const String _logName = 'bb_app.ReceiptInsightService';
 
-  final http.Client _http;
+  final AiProxyClient _ai;
 
-  bool get isLlmEnabled => AppConfig.hasCohere;
+  bool get isLlmEnabled => _ai.isConfigured;
 
   /// Analyse a parsed receipt result and return enriched insights.
   Future<ReceiptInsights> analyse(ReceiptScanResult receipt) async {
@@ -71,19 +70,8 @@ class ReceiptInsightService {
       );
     }
 
-    if (AppConfig.hasCohere) {
-      try {
-        final llm = await _runLlm(receipt);
-        if (llm != null) return llm;
-      } catch (e, st) {
-        developer.log(
-          'Cohere insight call failed; using rule-based classifier',
-          name: _logName,
-          error: e,
-          stackTrace: st,
-        );
-      }
-    }
+    final insights = await _runLlm(receipt);
+    if (insights != null) return insights;
     return _ruleBasedAnalyse(receipt);
   }
 
@@ -124,70 +112,22 @@ $itemsForPrompt
 Receipt total: \$${receipt.total.toStringAsFixed(2)}.
 ''';
 
-    final body = jsonEncode({
-      'model': AppConfig.cohereModel,
-      'messages': [
+    final reply = await _ai.cohereChat(
+      [
         {'role': 'user', 'content': prompt},
       ],
-      'temperature': 0.2,
-      'max_tokens': 600,
-      'response_format': {'type': 'json_object'},
-    });
-
-    final headers = {
-      'Authorization': 'Bearer ${AppConfig.cohereApiKey}',
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-    final uri = Uri.parse(AppConfig.cohereBaseUrl);
-
-    Object? lastError;
-    for (var attempt = 0; attempt <= AppConfig.aiMaxRetries; attempt++) {
-      try {
-        final response = await _http
-            .post(uri, headers: headers, body: body)
-            .timeout(AppConfig.aiRequestTimeout);
-
-        if (response.statusCode == 200) {
-          return _parseLlmResponse(receipt, response.body);
-        }
-        if (response.statusCode == 401 || response.statusCode == 403) {
-          developer.log(
-            'Cohere auth failed (${response.statusCode}). Check COHERE_API_KEY.',
-            name: _logName,
-          );
-          return null;
-        }
-        lastError = 'HTTP ${response.statusCode}';
-      } on TimeoutException catch (e) {
-        lastError = e;
-      } on http.ClientException catch (e) {
-        lastError = e;
-      }
-      if (attempt < AppConfig.aiMaxRetries) {
-        await Future<void>.delayed(
-            Duration(milliseconds: 250 * (1 << attempt)));
-      }
-    }
-    developer.log(
-      'Cohere insight failed after retries: $lastError',
-      name: _logName,
+      temperature: 0.2,
+      maxTokens: 600,
+      json: true,
     );
-    return null;
+    return reply == null ? null : _parseLlmResponse(receipt, reply);
   }
 
   static ReceiptInsights? _parseLlmResponse(
     ReceiptScanResult receipt,
-    String body,
+    String text,
   ) {
     try {
-      final outer = jsonDecode(body) as Map<String, dynamic>;
-      final content = outer['message']?['content'];
-      if (content is! List || content.isEmpty) return null;
-      final first = content.first as Map<String, dynamic>;
-      final text = first['text'] as String?;
-      if (text == null || text.isEmpty) return null;
-
       final json = jsonDecode(text) as Map<String, dynamic>;
       final itemsJson = (json['items'] as List?) ?? const [];
       final summary = (json['summary'] as String?)?.trim() ?? '';
@@ -239,11 +179,11 @@ Receipt total: \$${receipt.total.toStringAsFixed(2)}.
         .toList();
     final totals = _aggregate(classified);
     final suggestions = <String>[
-      if (totals.isNotEmpty &&
-          totals.first.value > receipt.total * 0.5)
+      if (totals.isNotEmpty && totals.first.value > receipt.total * 0.5)
         'Most of this receipt was ${totals.first.key.toLowerCase()} — '
             'check the deals tab for cheaper alternatives.',
-      if (classified.any((it) => it.name.toLowerCase().contains('drink') ||
+      if (classified.any((it) =>
+          it.name.toLowerCase().contains('drink') ||
           it.name.toLowerCase().contains('soda') ||
           it.name.toLowerCase().contains('coke')))
         'Skip the drink and bring a refillable bottle to save \$2–\$3 per visit.',
@@ -295,9 +235,7 @@ Receipt total: \$${receipt.total.toStringAsFixed(2)}.
         n.contains('ice cream')) {
       return 'Desserts';
     }
-    if (n.contains('fries') ||
-        n.contains('chips') ||
-        n.contains('rings')) {
+    if (n.contains('fries') || n.contains('chips') || n.contains('rings')) {
       return 'Sides';
     }
     if (n.contains('bagel') ||
