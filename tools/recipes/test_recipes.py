@@ -6,7 +6,9 @@
 import copy
 import json
 import re
+import tempfile
 import unittest
+from pathlib import Path
 
 import build
 import pages
@@ -102,6 +104,17 @@ class RecipePages(unittest.TestCase):
         page = self.page(recipe)
         self.assertNotIn("<b>", page)
         self.assertIn("Fish &amp; &quot;Chips&quot;", page)
+
+    def test_the_release_changes_with_a_file_but_not_with_a_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            site = Path(folder)
+            (site / "index.html").write_text("a page")
+            (site / "main.dart.js").write_text("one")
+            first = pages.release_name(site)
+            (site / "index.html").write_text("another page")
+            self.assertEqual(pages.release_name(site), first)
+            (site / "main.dart.js").write_text("two")
+            self.assertNotEqual(pages.release_name(site), first)
 
     def test_a_changed_index_page_stops_the_build(self):
         with self.assertRaises(SystemExit):

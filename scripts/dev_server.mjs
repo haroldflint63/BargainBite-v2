@@ -7,6 +7,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brotliCompressSync, constants } from 'node:zlib';
 
 import { route } from '../api/_routes.mjs';
 
@@ -30,10 +31,23 @@ const types = {
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.ttf': 'font/ttf',
   '.txt': 'text/plain',
   '.wasm': 'application/wasm',
   '.xml': 'application/xml',
 };
+const small = new Set(['.jpg', '.png', '.webp']); // Compressed already.
+
+const compressed = new Map();
+
+/** The file as Vercel would send it. Each version is compressed once. */
+function brotli(file, tag) {
+  if (compressed.get(file)?.tag !== tag) {
+    const params = { [constants.BROTLI_PARAM_QUALITY]: 4 };
+    compressed.set(file, { tag, body: brotliCompressSync(readFileSync(file), { params }) });
+  }
+  return compressed.get(file).body;
+}
 
 async function api(request, response) {
   const chunks = [];
@@ -52,26 +66,39 @@ async function api(request, response) {
 
 // A page of the app gets its own index.html if it has one, like a recipe, and
 // the main one otherwise. web/vercel.json does the same.
-function page(pathname, response) {
+function page(pathname, request, response) {
   const path = normalize(decodeURIComponent(pathname));
   const own = join(web, path, 'index.html');
   const file =
     extname(path) !== '' ? join(web, path) : existsSync(own) ? own : join(web, 'index.html');
-  if (!file.startsWith(web) || !existsSync(file) || !statSync(file).isFile()) {
+  const found = file.startsWith(web) ? statSync(file, { throwIfNoEntry: false }) : undefined;
+  if (!found?.isFile()) {
     response.writeHead(404).end();
     return;
   }
-  response.writeHead(200, {
-    'content-type': types[extname(file)] ?? 'application/octet-stream',
-    'cache-control': 'no-store',
-  });
-  response.end(readFileSync(file));
+  // The browser asks each time, and gets the file only if it is a new one.
+  const tag = `"${found.size}-${found.mtimeMs}"`;
+  const headers = {
+    'cache-control': 'public, max-age=0, must-revalidate',
+    etag: tag,
+    vary: 'accept-encoding',
+  };
+  if (request.headers['if-none-match'] === tag) {
+    response.writeHead(304, headers).end();
+    return;
+  }
+  const kind = extname(file);
+  headers['content-type'] = types[kind] ?? 'application/octet-stream';
+  const pack = !small.has(kind) && /\bbr\b/.test(request.headers['accept-encoding']);
+  if (pack) headers['content-encoding'] = 'br';
+  response.writeHead(200, headers);
+  response.end(pack ? brotli(file, tag) : readFileSync(file));
 }
 
 const server = createServer(async (request, response) => {
   try {
     const { pathname } = new URL(request.url, 'http://localhost');
-    await (pathname.startsWith('/api/') ? api(request, response) : page(pathname, response));
+    await (pathname.startsWith('/api/') ? api(request, response) : page(pathname, request, response));
   } catch (error) {
     console.error(error.message);
     if (!response.headersSent) response.writeHead(500);
@@ -79,7 +106,7 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, host, () => console.log(`http://localhost:${port}`));
+server.listen(port, host, () => console.log(`http://localhost:${server.address().port}`));
 
 // Containers are stopped with SIGTERM. Finish open requests, then leave.
 process.on('SIGTERM', () => server.close());

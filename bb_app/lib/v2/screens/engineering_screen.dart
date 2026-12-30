@@ -22,7 +22,14 @@ class EngineeringScreen extends StatefulWidget {
   /// Replaces reading from the app's files in tests.
   final Future<String> Function(String path)? read;
 
-  static const files = ['guardrails', 'agent', 'search', 'ranking', 'budget'];
+  static const files = [
+    'guardrails',
+    'agent',
+    'search',
+    'ranking',
+    'budget',
+    'page_load',
+  ];
   static const _source = 'https://github.com/haroldflint63/BargainBite-v2';
 
   @override
@@ -75,6 +82,8 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
     final search = r['search']!;
     final ranking = r['ranking']!;
     final budget = r['budget']!;
+    final loading = r['page_load']!;
+    final devices = (loading['results'] as _Json).values.cast<_Json>();
     final searches = (search['results'] as _Json).cast<String, dynamic>();
     final rankers = (ranking['results'] as _Json).cast<String, dynamic>();
     final wide = BBBreakpoints.isWide(context);
@@ -183,6 +192,28 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
         note: '${budget['requests']} generated requests that were not used to '
             'tune the search. Times are from a laptop, not a phone.',
       ),
+      _section(
+        c,
+        'Loading',
+        'The time until Home shows. The first visit downloads '
+            '${_megabytes(devices.first['first_visit'])} MB, most of it the '
+            'drawing engine. Later visits only ask whether there is a new '
+            'release.',
+        [
+          for (final device in devices)
+            (
+              device['label'] as String,
+              [
+                for (final visit in ['first_visit', 'second_visit'])
+                  _seconds((device[visit] as _Json)['home_shown_ms']),
+              ]
+            ),
+        ],
+        columns: const ['First visit', 'Second visit'],
+        note: 'The middle of ${loading['runs']} runs with the built site on a '
+            'laptop. The phone and its connection are imitated. Photos and '
+            'data from other sites are not included.',
+      ),
       ..._thisDevice(c),
       const SizedBox(height: 32),
       Wrap(spacing: 12, runSpacing: 12, children: [
@@ -247,6 +278,8 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
 
   static String _percent(Object? share) =>
       '${((share as num) * 100).toStringAsFixed(share == 1 ? 0 : 1)}%';
+  static String _megabytes(Object? visit) =>
+      (((visit as _Json)['kilobytes'] as num) / 1024).toStringAsFixed(1);
   static String _seconds(Object? ms) =>
       '${((ms as num) / 1000).toStringAsFixed(1)} s';
   static String _duration(int ms) => ms < 1000 ? '$ms ms' : _seconds(ms);

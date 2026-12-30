@@ -28,6 +28,8 @@ for (const [address, title, heading] of pages) {
     await expect(page).toHaveTitle(title);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText([heading]);
     await checkAccess(page);
+    // Still, now that everything has loaded.
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   });
 }
 

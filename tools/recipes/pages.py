@@ -5,8 +5,12 @@
 The app draws to a canvas, so link previews and search engines only see the page
 that loads it. Each recipe gets a copy of that page with its own title, photo,
 ingredients and steps. The app then opens the recipe as usual.
+
+All pages also name their release. web/service_worker.js uses it to keep the
+files of one release together.
 """
 
+import hashlib
 import json
 import re
 import sys
@@ -131,10 +135,21 @@ def sitemap(recipes):
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
 
 
+def release_name(site):
+    """Changes when a file of the app changes. The pages themselves do not count."""
+    digest = hashlib.sha256()
+    for path in sorted(p for p in site.rglob("*") if p.is_file() and p.name != "index.html"):
+        digest.update(path.relative_to(site).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
 def main(site):
     recipes, _ = build.load_catalog()
     photos = build.read_json("photos.json")
     index = (site / "index.html").read_text(encoding="utf-8")
+    index = replace(index, r'(?<=<meta name="release" content=")[^"]*', release_name(site))
+    (site / "index.html").write_text(index, encoding="utf-8")
     for recipe in recipes:
         folder = site / "recipes" / recipe["id"]
         folder.mkdir(parents=True, exist_ok=True)

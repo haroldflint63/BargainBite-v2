@@ -8,6 +8,10 @@ const panels = '[role="dialog"]';
 /** Pages and panels whose title had the reading position once. */
 const opened = new WeakSet();
 
+/** The title that has it, while its page may still be loading. */
+let start;
+const loadingTime = 5000;
+
 /**
  * Moves the reading position to the title of a page or panel that just opened.
  * Flutter picks the first part it finds: an unnamed scroll area, the Back
@@ -18,10 +22,23 @@ function startAtTitle(place) {
   if (!title || opened.has(place)) return;
   opened.add(place);
   const focused = document.activeElement;
-  const chosenByFlutter = focused.role === 'group' || focused.textContent === 'Back';
+  const chosenByFlutter =
+    focused === title || focused.role === 'group' || focused.textContent === 'Back';
   if (place.contains(focused) && !chosenByFlutter) return;
   title.tabIndex = -1;
   title.focus({ preventScroll: true });
+  start = { title, until: performance.now() + loadingTime };
+}
+
+/** Flutter moves a title when its page grows. That takes the focus off it. */
+function returnToTitle() {
+  if (!start || performance.now() > start.until) return;
+  if (document.activeElement === document.body) start.title.focus({ preventScroll: true });
+}
+
+// From here on, the visitor decides.
+for (const action of ['keydown', 'pointerdown']) {
+  addEventListener(action, () => (start = undefined), true);
 }
 
 function correct() {
@@ -59,6 +76,7 @@ function correct() {
   }
 
   document.querySelectorAll(`${pages}, ${panels}`).forEach(startAtTitle);
+  returnToTitle();
 }
 
 new MutationObserver(correct).observe(document.documentElement, {

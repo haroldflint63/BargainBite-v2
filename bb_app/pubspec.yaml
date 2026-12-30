@@ -69,3 +69,4 @@ flutter:
     - evals/results/search.json
     - evals/results/ranking.json
     - evals/results/budget.json
+    - evals/results/page_load.json

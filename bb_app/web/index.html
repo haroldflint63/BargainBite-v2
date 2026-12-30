@@ -8,6 +8,8 @@
   <meta name="description" content="Eat well for less at Cal State Northridge. Compare campus meals, plan a week around your classes and dining dollars, and cook from 100 costed recipes.">
   <link rel="canonical" href="https://bargainbyte-csun.vercel.app/">
   <meta name="theme-color" content="#C8102E">
+  <!-- tools/recipes/pages.py fills this in. -->
+  <meta name="release" content="">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BargainByte">
@@ -89,9 +91,33 @@
     <noscript><p>BargainByte needs JavaScript to run.</p></noscript>
   </main>
   <script>
-    addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove(), { once: true });
+    addEventListener('flutter-first-frame', async () => {
+      document.getElementById('loading')?.remove();
+      const release = document.querySelector('meta[name="release"]').content;
+      const { serviceWorker } = navigator;
+      // Empty while developing, when files change without a new release.
+      if (!release || !serviceWorker) return;
+
+      // Only now, because the worker would slow the first page down.
+      const worker = `${origin}/service_worker.js?release=${release}`;
+      if (serviceWorker.controller?.scriptURL === worker) return;
+      const takesOver = new Promise((resolve) => {
+        serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+      });
+      await serviceWorker.register(worker);
+      await takesOver;
+      // These were loaded before.
+      const loaded = performance.getEntriesByType('resource').map((file) => file.name)
+        .filter((url) => url.startsWith(origin) && !url.startsWith(`${origin}/api/`));
+      const store = await caches.open(`bargainbyte-${release}`);
+      const missing = [];
+      for (const url of ['/', ...new Set(loaded)]) {
+        if (!(await store.match(url))) missing.push(url);
+      }
+      await store.addAll(missing);
+    }, { once: true });
   </script>
   <script src="accessibility.js" async></script>
-  <script src="flutter_bootstrap.js" async></script>
+  <script>{{flutter_bootstrap_js}}</script>
 </body>
 </html>
