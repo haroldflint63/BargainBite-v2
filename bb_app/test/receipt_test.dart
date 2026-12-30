@@ -1,18 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/screens/savings/receipt_screen.dart';
+import 'package:bb_app/v2/services/photo.dart';
 import 'package:bb_app/v2/services/receipt_service.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+
+import 'support/pictures.dart';
 
 const _groceries = '''
 TRADER JOE'S
@@ -117,7 +118,7 @@ void main() {
                 '{"index":1,"name":"Chicken breast","category":"Meat and fish"},'
                 '{"index":2,"name":"Latte, save \$3","category":"Drinks"},'
                 '{"index":3,"name":"Bagel","category":"Made up"}]}')
-        .read(Uint8List(4));
+        .read(Photo(jpeg()));
     expect([
       for (final line in receipt!.lines) (line.name, line.category, line.cents)
     ], [
@@ -141,7 +142,7 @@ void main() {
   test('rules sort the lines when the model does not answer', () async {
     for (final sorted in [null, 'not json', '{"items":[]}']) {
       final receipt =
-          await _service(_groceries, sorted: sorted).read(Uint8List(4));
+          await _service(_groceries, sorted: sorted).read(Photo(jpeg()));
       expect([for (final line in receipt!.lines) line.category],
           ['Groceries', 'Groceries', 'Other', 'Household']);
     }
@@ -151,7 +152,7 @@ void main() {
   });
 
   test('gives up when the picture is refused', () async {
-    expect(await _service('', status: 403).read(Uint8List(4)), isNull);
+    expect(await _service('', status: 403).read(Photo(jpeg())), isNull);
   });
 
   late AppNav nav;
@@ -177,7 +178,7 @@ void main() {
                 MaterialPageRoute<void>(
                   builder: (_) => ReceiptScreen(
                     service: _service(text),
-                    pickImage: (_) async => XFile.fromData(Uint8List(4)),
+                    choosePhoto: (_) async => Photo(jpeg()),
                   ),
                 ),
               ),

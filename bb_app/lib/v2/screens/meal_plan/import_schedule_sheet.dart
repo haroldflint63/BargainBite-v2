@@ -5,16 +5,17 @@ import 'package:provider/provider.dart';
 import '../../data/bb_state.dart';
 import '../../data/models.dart';
 import '../../planner/week_planner.dart';
+import '../../services/photo.dart';
 import '../../services/schedule_import_service.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 
 /// Reads classes from a photo, then lets the student choose which to add.
 class ImportScheduleSheet extends StatefulWidget {
-  const ImportScheduleSheet({super.key, this.service, this.pickImage});
+  const ImportScheduleSheet({super.key, this.service, this.choosePhoto});
 
   final ScheduleImportService? service;
-  final Future<XFile?> Function()? pickImage;
+  final Future<Photo?> Function()? choosePhoto;
 
   /// Returns the classes to add, or null if the student closed the panel.
   static Future<List<ClassBlock>?> show(BuildContext context) =>
@@ -37,22 +38,23 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
     super.dispose();
   }
 
-  Future<XFile?> _pickFromGallery() => ImagePicker()
-      .pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600);
+  static Future<Photo?> _choose() => Photo.choose(ImageSource.gallery);
 
   Future<void> _pick() async {
-    final file = await (widget.pickImage ?? _pickFromGallery)();
-    if (file == null || !mounted) return;
+    try {
+      final photo = await (widget.choosePhoto ?? _choose)();
+      if (photo != null && mounted) await _read(photo);
+    } on UnusablePhoto catch (problem) {
+      _finish(error: problem.message);
+    }
+  }
+
+  Future<void> _read(Photo photo) async {
     setState(() {
       _reading = true;
       _error = null;
     });
-    final bytes = await file.readAsBytes();
-    if (bytes.length > ScheduleImportService.maxBytes) {
-      _finish(error: 'That image is too large. Try a screenshot instead.');
-      return;
-    }
-    final found = await _service.read(bytes);
+    final found = await _service.read(photo);
     _finish(
       found: found ?? const [],
       error: switch (found) {

@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import '../../services/ai_proxy_client.dart';
 import '../data/csun_data.dart';
 import '../data/models.dart';
+import 'photo.dart';
 
 /// A class read from a photo. One that meets twice a week appears twice.
 class ImportedClass {
@@ -23,7 +23,6 @@ class ScheduleImportService {
 
   final AiProxyClient _ai;
 
-  static const maxBytes = 3 * 1024 * 1024;
   static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   /// Building codes CSUN prints in front of room numbers.
@@ -53,10 +52,8 @@ class ScheduleImportService {
 
   /// Returns null when the photo could not be read, and an empty list when it
   /// shows no classes.
-  Future<List<ImportedClass>?> read(Uint8List image) async {
-    final reply = await _ai.post('schedule', {
-      'image': dataUrl(image),
-    });
+  Future<List<ImportedClass>?> read(Photo photo) async {
+    final reply = await _ai.post('schedule', {'image': photo.dataUrl});
     if (reply
         case {
           'choices': [{'message': {'content': final String content}}, ...],
@@ -69,9 +66,6 @@ class ScheduleImportService {
     }
     return null;
   }
-
-  static String dataUrl(Uint8List image) =>
-      'data:${_mimeType(image)};base64,${base64Encode(image)}';
 
   /// Keeps only entries that make sense. The model's output is not trusted.
   static List<ImportedClass> parse(Object? json) {
@@ -141,12 +135,6 @@ class ScheduleImportService {
     final code = RegExp(r'^([A-Z]{2})\s?\d').firstMatch(value.trim())?[1];
     return _codes[code];
   }
-
-  static String _mimeType(Uint8List bytes) => switch (bytes) {
-        [0x89, 0x50, ...] => 'image/png',
-        [0x52, 0x49, 0x46, 0x46, ...] => 'image/webp',
-        _ => 'image/jpeg',
-      };
 
   void dispose() => _ai.dispose();
 }

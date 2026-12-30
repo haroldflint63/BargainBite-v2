@@ -9,6 +9,7 @@ import '../../data/food_names.dart';
 import '../../data/money.dart';
 import '../../data/student_data.dart';
 import '../../nav.dart';
+import '../../services/photo.dart';
 import '../../services/receipt_service.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/amount_bars.dart';
@@ -27,10 +28,10 @@ enum _Kind {
 /// Reads a receipt from a photo. The student checks the result, then saves it
 /// as groceries or as a meal.
 class ReceiptScreen extends StatefulWidget {
-  const ReceiptScreen({super.key, this.service, this.pickImage});
+  const ReceiptScreen({super.key, this.service, this.choosePhoto});
 
   final ReceiptService? service;
-  final Future<XFile?> Function(ImageSource source)? pickImage;
+  final Future<Photo?> Function(ImageSource source)? choosePhoto;
 
   static Future<void> open(BuildContext context) =>
       Navigator.of(context).push(ScreenRoute((_) => const ReceiptScreen()));
@@ -61,23 +62,26 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
     super.dispose();
   }
 
-  // Resizing redraws the picture, which also drops its location and camera
-  // details before it is sent.
-  static Future<XFile?> _choose(ImageSource source) => ImagePicker().pickImage(
-      source: source, imageQuality: 85, maxWidth: 1600, maxHeight: 2400);
+  static Future<Photo?> _choose(ImageSource source) =>
+      Photo.choose(source, maxHeight: 2400);
 
   Future<void> _scan(ImageSource source) async {
-    final file = await (widget.pickImage ?? _choose)(source);
-    if (file == null) return;
-    final image = await file.readAsBytes();
-    if (!mounted) return;
+    try {
+      final photo = await (widget.choosePhoto ?? _choose)(source);
+      if (photo != null && mounted) await _read(photo);
+    } on UnusablePhoto catch (problem) {
+      if (mounted) setState(() => _message = problem.message);
+    }
+  }
+
+  Future<void> _read(Photo photo) async {
     setState(() {
-      _image = image;
+      _image = photo.bytes;
       _receipt = null;
       _message = null;
       _busy = true;
     });
-    final receipt = await _service.read(image);
+    final receipt = await _service.read(photo);
     if (!mounted) return;
     setState(() {
       _busy = false;

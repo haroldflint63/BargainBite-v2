@@ -10,6 +10,7 @@ import 'package:bb_app/v2/planner/calendar_export.dart';
 import 'package:bb_app/v2/screens/map/venue_pins.dart';
 import 'package:bb_app/v2/screens/meal_plan/import_schedule_sheet.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
+import 'package:bb_app/v2/services/photo.dart';
 import 'package:bb_app/v2/services/schedule_import_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,10 +18,11 @@ import 'package:flutter_map/flutter_map.dart' show Epsg3857;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/pictures.dart';
 
 Map<String, Object?> _row(String label, List<String> days, String start,
         String end, String? building) =>
@@ -185,8 +187,7 @@ void main() {
           home: Scaffold(
             body: ImportScheduleSheet(
               service: service,
-              pickImage: () async =>
-                  XFile.fromData(Uint8List.fromList([0x89, 0x50, 1])),
+              choosePhoto: () async => Photo(jpeg()),
             ),
           ),
         ),

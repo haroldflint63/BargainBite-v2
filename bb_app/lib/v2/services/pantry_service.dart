@@ -1,10 +1,9 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
 import '../../services/ai_proxy_client.dart';
-import 'schedule_import_service.dart';
+import 'photo.dart';
 
 /// Finds out what food a photo or a barcode shows. It saves nothing: the
 /// student checks the result first.
@@ -21,9 +20,8 @@ class PantryService {
 
   /// Names of the food in a photo of groceries or of a receipt. Null when it
   /// could not be read.
-  Future<List<String>?> readPhoto(Uint8List image) async {
-    final reply = await _ai
-        .post('pantry', {'image': ScheduleImportService.dataUrl(image)});
+  Future<List<String>?> readPhoto(Photo photo) async {
+    final reply = await _ai.post('pantry', {'image': photo.dataUrl});
     if (reply
         case {
           'choices': [{'message': {'content': final String content}}, ...],

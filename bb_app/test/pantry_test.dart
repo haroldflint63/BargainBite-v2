@@ -5,13 +5,15 @@ import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/food_names.dart';
 import 'package:bb_app/v2/screens/recipes/add_food_panel.dart';
 import 'package:bb_app/v2/services/pantry_service.dart';
+import 'package:bb_app/v2/services/photo.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+
+import 'support/pictures.dart';
 
 PantryService _service({Object? photo, http.Response? product}) =>
     PantryService(
@@ -88,7 +90,7 @@ void main() {
             service: _service(photo: {
               'items': ['eggs', 'black beans'],
             }),
-            pickImage: () async => XFile.fromData(base64Decode('/9j/4AAQ')),
+            choosePhoto: () async => Photo(jpeg()),
           ),
         ),
       ),

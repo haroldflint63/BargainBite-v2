@@ -7,17 +7,17 @@ import '../../data/bb_state.dart';
 import '../../data/food_names.dart';
 import '../../data/student_data.dart';
 import '../../services/pantry_service.dart';
-import '../../services/schedule_import_service.dart';
+import '../../services/photo.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 
 /// Adds food to the pantry from a photo or a barcode. Nothing is saved until
 /// the student has checked the list.
 class AddFoodPanel extends StatefulWidget {
-  const AddFoodPanel({super.key, this.service, this.pickImage});
+  const AddFoodPanel({super.key, this.service, this.choosePhoto});
 
   final PantryService? service;
-  final Future<XFile?> Function()? pickImage;
+  final Future<Photo?> Function()? choosePhoto;
 
   static Future<void> show(BuildContext context) =>
       showPanel(context, (_) => const AddFoodPanel());
@@ -65,25 +65,22 @@ class _AddFoodPanelState extends State<AddFoodPanel> {
     });
   }
 
-  // Resizing redraws the picture, which also drops its location and camera
-  // details before it is sent.
-  Future<XFile?> _choose() => ImagePicker()
-      .pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600);
+  static Future<Photo?> _choose() => Photo.choose(ImageSource.gallery);
 
   Future<void> _photo() async {
-    final file = await (widget.pickImage ?? _choose)();
-    if (file == null || !mounted) return;
-    await _run(() async {
-      final bytes = await file.readAsBytes();
-      if (bytes.length > ScheduleImportService.maxBytes) {
-        return 'That photo is too large. Try a smaller one.';
-      }
-      final names = await _service.readPhoto(bytes);
-      if (names == null) return 'The photo could not be read. Try again.';
-      if (names.isEmpty) return 'No food was found in that photo.';
-      _show(names, 'photo');
-      return null;
-    });
+    try {
+      final photo = await (widget.choosePhoto ?? _choose)();
+      if (photo == null || !mounted) return;
+      await _run(() async {
+        final names = await _service.readPhoto(photo);
+        if (names == null) return 'The photo could not be read. Try again.';
+        if (names.isEmpty) return 'No food was found in that photo.';
+        _show(names, 'photo');
+        return null;
+      });
+    } on UnusablePhoto catch (problem) {
+      if (mounted) setState(() => _message = problem.message);
+    }
   }
 
   Future<void> _lookUp() async {

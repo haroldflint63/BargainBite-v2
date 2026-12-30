@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../../config/app_config.dart';
 import '../../services/ai_proxy_client.dart';
 import '../data/food_names.dart';
+import 'photo.dart';
 
 /// One line of a receipt.
 class ReceiptLine {
@@ -182,8 +182,8 @@ class ReceiptService {
   ];
 
   /// Null when the picture could not be read.
-  Future<ScannedReceipt?> read(Uint8List image) async {
-    final text = await _text(image);
+  Future<ScannedReceipt?> read(Photo photo) async {
+    final text = await _text(photo);
     if (text == null || text.isEmpty) return null;
     final receipt = ScannedReceipt.parse(text);
     if (receipt.lines.isEmpty) return receipt;
@@ -191,7 +191,7 @@ class ReceiptService {
         _sorted(receipt, (_, line) => _byRules(line.name));
   }
 
-  Future<String?> _text(Uint8List image) async {
+  Future<String?> _text(Photo photo) async {
     // The public test key is for development. The real one is on the server.
     final proxied = _proxyUrl.isNotEmpty;
     final uri = Uri.parse(
@@ -212,7 +212,7 @@ class ReceiptService {
             'isTable': 'true',
             'OCREngine': '2',
           })
-          ..files.add(http.MultipartFile.fromBytes('file', image,
+          ..files.add(http.MultipartFile.fromBytes('file', photo.bytes,
               filename: 'receipt.jpg'));
         final response = await http.Response.fromStream(
             await _client.send(request).timeout(AppConfig.aiRequestTimeout));
