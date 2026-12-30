@@ -7,6 +7,8 @@ import '../../data/models.dart';
 import '../../planner/week_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/choice_field.dart';
+import '../../widgets/responsive_grid.dart';
 
 /// Adds a course, or edits every meeting of one.
 class CourseForm extends StatefulWidget {
@@ -195,158 +197,129 @@ class _CourseFormState extends State<CourseForm> {
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
     const gap = SizedBox(height: 14);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(_old == null ? 'Add a class' : 'Edit ${_old.label}',
-              style: BBText.h2.copyWith(color: c.ink)),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _label,
-            maxLength: 40,
-            decoration: const InputDecoration(
-                labelText: 'Course number',
-                hintText: 'COMP 110',
-                counterText: ''),
+    return PanelBody(
+      title: _old == null ? 'Add a class' : 'Edit ${_old.label}',
+      stretch: true,
+      children: [
+        const SizedBox(height: 16),
+        TextField(
+          controller: _label,
+          maxLength: 40,
+          decoration: const InputDecoration(
+              labelText: 'Course number',
+              hintText: 'COMP 110',
+              counterText: ''),
+        ),
+        gap,
+        TextField(
+          controller: _title,
+          maxLength: 80,
+          decoration: const InputDecoration(
+              labelText: 'Course name',
+              helperText: 'Optional',
+              counterText: ''),
+        ),
+        gap,
+        Text('Days', style: BBText.bodyStrong.copyWith(color: c.ink)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final (i, name) in WeekPlan.dayNames.indexed)
+            FilterChip(
+              label: Text(name),
+              selected: _days.contains(i),
+              onSelected: (on) =>
+                  setState(() => on ? _days.add(i) : _days.remove(i)),
+            ),
+        ]),
+        gap,
+        ResponsiveGrid(minColumnWidth: 130, children: [
+          _PickerField(
+            label: 'Starts',
+            value: formatMinute(_start),
+            icon: Icons.schedule_rounded,
+            onTap: () => _pickTime(start: true),
+          ),
+          _PickerField(
+            label: 'Ends',
+            value: formatMinute(_end),
+            icon: Icons.schedule_rounded,
+            onTap: () => _pickTime(start: false),
+          ),
+        ]),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title:
+              Text('Meets online', style: BBText.body.copyWith(color: c.ink)),
+          value: _online,
+          onChanged: (on) => setState(() => _online = on),
+        ),
+        if (!_online) ...[
+          ChoiceField(
+            label: 'Building',
+            value: _building,
+            options: buildingNames,
+            onChanged: (b) => setState(() => _building = b),
           ),
           gap,
           TextField(
-            controller: _title,
-            maxLength: 80,
+            controller: _room,
+            maxLength: 12,
             decoration: const InputDecoration(
-                labelText: 'Course name (optional)', counterText: ''),
+                labelText: 'Room', helperText: 'Optional', counterText: ''),
           ),
           gap,
-          Text('Days', style: BBText.bodyStrong.copyWith(color: c.ink)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final (i, name) in WeekPlan.dayNames.indexed)
-              FilterChip(
-                label: Text(name),
-                selected: _days.contains(i),
-                onSelected: (on) =>
-                    setState(() => on ? _days.add(i) : _days.remove(i)),
-              ),
-          ]),
-          gap,
-          Row(children: [
-            Expanded(
-              child: _PickerField(
-                label: 'Starts',
-                value: formatMinute(_start),
-                icon: Icons.schedule_rounded,
-                onTap: () => _pickTime(start: true),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _PickerField(
-                label: 'Ends',
-                value: formatMinute(_end),
-                icon: Icons.schedule_rounded,
-                onTap: () => _pickTime(start: false),
-              ),
-            ),
-          ]),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title:
-                Text('Meets online', style: BBText.body.copyWith(color: c.ink)),
-            value: _online,
-            onChanged: (on) => setState(() => _online = on),
-          ),
-          if (!_online) ...[
-            DropdownButtonFormField<CampusBuilding>(
-              value: _building,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Building'),
-              items: [
-                for (final b in CampusBuilding.values)
-                  DropdownMenuItem(value: b, child: Text(b.label)),
-              ],
-              onChanged: (b) => setState(() => _building = b!),
-            ),
-            gap,
-            TextField(
-              controller: _room,
-              maxLength: 12,
-              decoration: const InputDecoration(
-                  labelText: 'Room (optional)', counterText: ''),
-            ),
-            gap,
-          ],
-          Row(children: [
-            Expanded(
-              child: _PickerField(
-                label: 'First day (optional)',
-                value: _dateLabel(_firstDay),
-                icon: Icons.event_rounded,
-                onTap: () => _pickDate(first: true),
-                onClear: _firstDay == null
-                    ? null
-                    : () => setState(() => _firstDay = null),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _PickerField(
-                label: 'Last day (optional)',
-                value: _dateLabel(_lastDay),
-                icon: Icons.event_rounded,
-                onTap: () => _pickDate(first: false),
-                onClear: _lastDay == null
-                    ? null
-                    : () => setState(() => _lastDay = null),
-              ),
-            ),
-          ]),
-          gap,
-          DropdownButtonFormField<int?>(
-            value: _reminder,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Reminder',
-              helperText:
-                  'Works in your own calendar after you export the week.',
-              helperMaxLines: 2,
-            ),
-            items: [
-              for (final minutes in {null, 10, 15, 30, 60, _reminder})
-                DropdownMenuItem(
-                  value: minutes,
-                  child: Text(minutes == null
-                      ? 'No reminder'
-                      : '$minutes minutes before'),
-                ),
-            ],
-            onChanged: (minutes) => setState(() => _reminder = minutes),
-          ),
-          const SizedBox(height: 18),
-          if (_error case final error?) ...[
-            Semantics(
-              liveRegion: true,
-              child:
-                  Text(error, style: BBText.bodyStrong.copyWith(color: c.link)),
-            ),
-            const SizedBox(height: 12),
-          ],
-          GradientButton(
-            label: _acceptedClash == null ? 'Save class' : 'Save anyway',
-            onPressed: _save,
-          ),
-          if (_old != null) ...[
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: _remove,
-              icon: const Icon(Icons.delete_outline_rounded, size: 20),
-              label: const Text('Remove this class'),
-            ),
-          ],
         ],
-      ),
+        ResponsiveGrid(minColumnWidth: 130, children: [
+          _PickerField(
+            label: 'First day',
+            helper: 'Optional',
+            value: _dateLabel(_firstDay),
+            icon: Icons.event_rounded,
+            onTap: () => _pickDate(first: true),
+            onClear: _firstDay == null
+                ? null
+                : () => setState(() => _firstDay = null),
+          ),
+          _PickerField(
+            label: 'Last day',
+            helper: 'Optional',
+            value: _dateLabel(_lastDay),
+            icon: Icons.event_rounded,
+            onTap: () => _pickDate(first: false),
+            onClear:
+                _lastDay == null ? null : () => setState(() => _lastDay = null),
+          ),
+        ]),
+        gap,
+        ChoiceField<int?>(
+          label: 'Reminder',
+          helper: 'Works in your own calendar after you export the week.',
+          value: _reminder,
+          options: {
+            for (final minutes in {null, 10, 15, 30, 60, _reminder})
+              minutes:
+                  minutes == null ? 'No reminder' : '$minutes minutes before',
+          },
+          onChanged: (minutes) => setState(() => _reminder = minutes),
+        ),
+        const SizedBox(height: 18),
+        if (_error case final error?) ...[
+          ErrorText(error),
+          const SizedBox(height: 12),
+        ],
+        GradientButton(
+          label: _acceptedClash == null ? 'Save class' : 'Save anyway',
+          onPressed: _save,
+        ),
+        if (_old != null) ...[
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: _remove,
+            icon: const Icon(Icons.delete_outline_rounded, size: 20),
+            label: const Text('Remove this class'),
+          ),
+        ],
+      ],
     );
   }
 
@@ -361,37 +334,49 @@ class _PickerField extends StatelessWidget {
     required this.value,
     required this.icon,
     required this.onTap,
+    this.helper,
     this.onClear,
   });
 
   final String label;
+  final String? helper;
   final String value;
   final IconData icon;
   final VoidCallback onTap;
   final VoidCallback? onClear;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(BBTokens.r12),
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: label,
-              suffixIcon: onClear == null
-                  ? Icon(icon, size: 18)
-                  : IconButton(
-                      tooltip: 'Clear',
-                      onPressed: onClear,
-                      icon: const Icon(Icons.close_rounded, size: 18),
-                    ),
+  Widget build(BuildContext context) => Stack(
+        alignment: Alignment.centerRight,
+        children: [
+          MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(BBTokens.r12),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: label,
+                    helperText: helper,
+                    // The clear button lies over this space.
+                    suffixIcon: onClear == null
+                        ? Icon(icon, size: 18)
+                        : const SizedBox.shrink(),
+                  ),
+                  child: Text(value,
+                      style: BBText.body
+                          .copyWith(color: BBColors.of(context).ink)),
+                ),
+              ),
             ),
-            child: Text(value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: BBText.body.copyWith(color: BBColors.of(context).ink)),
           ),
-        ),
+          if (onClear != null)
+            IconButton(
+              tooltip: 'Clear ${label.toLowerCase()}',
+              onPressed: onClear,
+              icon: const Icon(Icons.close_rounded, size: 18),
+            ),
+        ],
       );
 }

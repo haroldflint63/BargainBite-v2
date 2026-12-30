@@ -149,8 +149,9 @@ class FavoriteButton extends StatelessWidget {
     final saved = context
         .select<BBAppState, bool>((s) => s.favorites.contains(recipe.id));
     return IconButton(
-      tooltip: saved ? 'Remove from saved recipes' : 'Save recipe',
-      isSelected: saved,
+      tooltip: saved
+          ? 'Remove ${recipe.name} from saved recipes'
+          : 'Save ${recipe.name}',
       style: IconButton.styleFrom(
         backgroundColor: c.surface,
         foregroundColor: saved ? c.link : c.ink,

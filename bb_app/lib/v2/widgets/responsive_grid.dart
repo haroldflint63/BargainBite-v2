@@ -18,9 +18,10 @@ class ResponsiveGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Larger text needs wider columns.
+    final minWidth = MediaQuery.textScalerOf(context).scale(minColumnWidth);
     return LayoutBuilder(builder: (context, constraints) {
-      final columns =
-          ((constraints.maxWidth + gap) / (minColumnWidth + gap)).floor();
+      final columns = ((constraints.maxWidth + gap) / (minWidth + gap)).floor();
       if (columns <= 1) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

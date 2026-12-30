@@ -5,6 +5,8 @@ import '../../data/bb_state.dart';
 import '../../data/models.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/choice_field.dart';
+import '../../widgets/responsive_grid.dart';
 
 /// Goal, weekly budget and home-cooking controls.
 class PlanPreferencesRow extends StatelessWidget {
@@ -20,34 +22,20 @@ class PlanPreferencesRow extends StatelessWidget {
     final ink = BBText.body.copyWith(color: c.ink);
     return GlassCard(
       child: Column(children: [
-        Row(children: [
-          Expanded(
-            child: DropdownButtonFormField<MealGoal>(
-              value: state.goal,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Goal'),
-              items: [
-                for (final g in MealGoal.values)
-                  DropdownMenuItem(value: g, child: Text(g.label, style: ink)),
-              ],
-              onChanged: (g) => state.setGoal(g!),
-            ),
+        ResponsiveGrid(minColumnWidth: 140, children: [
+          ChoiceField(
+            label: 'Goal',
+            value: state.goal,
+            options: {for (final g in MealGoal.values) g: g.label},
+            onChanged: state.setGoal,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: DropdownButtonFormField<double>(
-              value: state.weeklyBudget,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Weekly budget'),
-              items: [
-                for (final b in budgets)
-                  DropdownMenuItem(
-                    value: b,
-                    child: Text('\$${b.toStringAsFixed(0)}', style: ink),
-                  ),
-              ],
-              onChanged: (b) => state.setWeeklyBudget(b!),
-            ),
+          ChoiceField(
+            label: 'Weekly budget',
+            value: state.weeklyBudget,
+            options: {
+              for (final b in budgets) b: '\$${b.toStringAsFixed(0)}',
+            },
+            onChanged: state.setWeeklyBudget,
           ),
         ]),
         const SizedBox(height: 4),

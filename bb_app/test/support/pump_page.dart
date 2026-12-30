@@ -5,12 +5,19 @@ import 'dart:io';
 import 'package:bb_app/v2/agent/agent_tools.dart';
 import 'package:bb_app/v2/agent/ask_controller.dart';
 import 'package:bb_app/v2/agent/dining_agent.dart';
+import 'package:bb_app/v2/app_frame.dart';
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/nav.dart';
+import 'package:bb_app/v2/router.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
+import 'package:bb_app/v2/services/open_data.dart';
+import 'package:bb_app/v2/shell.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
 /// A forecast that is never there, or always the same.
@@ -54,10 +61,58 @@ class TestPage {
     await tester.pump(const Duration(seconds: 2));
   }
 
+  /// Shows the whole app: its frame, its menus and whatever [nav] has open.
+  /// Files load in real time, so this waits for them.
+  Future<void> pumpApp(WidgetTester tester,
+      {Size size = const Size(390, 844)}) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // The app opens what the address bar says.
+    final address = nav.address;
+    tester.platformDispatcher.defaultRouteNameTestValue = '$address';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    final router = AppRouterDelegate(nav, shell: const BBV2Shell());
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        Provider<OpenData>(
+            create: (_) => OpenData(
+                client: MockClient((_) async => http.Response('', 404)))),
+        ChangeNotifierProvider.value(value: state),
+        ChangeNotifierProvider.value(value: nav),
+        ChangeNotifierProvider.value(value: ask),
+      ],
+      child: AppFrame(router),
+    ));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 40)));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(nav.address, address);
+  }
+
   /// Removes the page and lets image and animation timers finish.
   static Future<void> close(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 30));
+  }
+}
+
+/// Loads the fonts the app ships with, so that text has its real size. Tests
+/// draw every letter as a square otherwise.
+Future<void> loadAppFonts() async {
+  final families =
+      jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+  for (final {'family': String family, 'fonts': List fonts}
+      in families.cast<Map<String, dynamic>>()) {
+    final loader = FontLoader(family);
+    for (final {'asset': String asset} in fonts.cast<Map<String, dynamic>>()) {
+      loader.addFont(rootBundle.load(asset));
+    }
+    await loader.load();
   }
 }
 

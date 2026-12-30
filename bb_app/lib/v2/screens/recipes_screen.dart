@@ -45,7 +45,7 @@ class _RecipesScreenState extends State<RecipesScreen>
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
           children: [
             const PageHeader(

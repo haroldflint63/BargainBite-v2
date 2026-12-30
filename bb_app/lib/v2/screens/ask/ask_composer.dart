@@ -12,12 +12,14 @@ class AskComposer extends StatefulWidget {
   const AskComposer({
     super.key,
     required this.onSend,
-    this.hint = 'Ask about food, recipes or your week',
+    this.hint = 'Ask about food or your week',
+    this.focusNode,
   });
 
   /// Completes when the question has been answered.
   final Future<void> Function(String question) onSend;
   final String hint;
+  final FocusNode? focusNode;
 
   @override
   State<AskComposer> createState() => _AskComposerState();
@@ -25,12 +27,13 @@ class AskComposer extends StatefulWidget {
 
 class _AskComposerState extends State<AskComposer> {
   final _input = TextEditingController();
-  final _focus = FocusNode();
+  FocusNode? _ownFocus;
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
 
   @override
   void dispose() {
     _input.dispose();
-    _focus.dispose();
+    _ownFocus?.dispose();
     super.dispose();
   }
 
@@ -42,7 +45,7 @@ class _AskComposerState extends State<AskComposer> {
     _focus.unfocus();
     await widget.onSend(text);
     // Phones keep the keyboard closed so that it does not cover the answer.
-    if (mounted && MediaQuery.sizeOf(context).width >= BBBreakpoints.wide) {
+    if (mounted && BBBreakpoints.isWide(context)) {
       _focus.requestFocus();
     }
   }
@@ -51,12 +54,18 @@ class _AskComposerState extends State<AskComposer> {
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
     final busy = context.select<AskController, bool>((ask) => ask.busy);
-    return Container(
-      padding: const EdgeInsets.only(left: 16, right: 6),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(BBTokens.r24),
-        border: Border.all(color: c.divider),
+    return ListenableBuilder(
+      listenable: _focus,
+      builder: (context, child) => Container(
+        padding: const EdgeInsets.only(left: 16, right: 6),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(BBTokens.r24),
+          border: _focus.hasFocus
+              ? Border.all(color: c.link, width: 2)
+              : Border.all(color: c.outline),
+        ),
+        child: child,
       ),
       child: Row(children: [
         Expanded(
@@ -68,6 +77,7 @@ class _AskComposerState extends State<AskComposer> {
             onSubmitted: _send,
             decoration: InputDecoration(
               hintText: widget.hint,
+              hintMaxLines: 3,
               hintStyle: BBText.body.copyWith(color: c.muted),
               filled: false,
               border: InputBorder.none,
@@ -88,7 +98,7 @@ class _AskComposerState extends State<AskComposer> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : Icon(Icons.arrow_upward_rounded, color: c.brand),
+              : Icon(Icons.arrow_upward_rounded, color: c.link),
         ),
       ]),
     );

@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -12,6 +11,7 @@ import '../screens/recipes/recipe_image.dart';
 import '../theme/bb_theme.dart';
 import 'bb_widgets.dart';
 import 'deal_card.dart';
+import 'web_photo.dart';
 
 /// A photo card for a recipe or a menu item.
 class FoodTile extends StatelessWidget {
@@ -31,93 +31,89 @@ class FoodTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final about = _about(context);
+    final item = recommendation;
+    if (item == null) {
+      return GlassCard(
+          onTap: () => _open(context), padding: EdgeInsets.zero, child: about);
+    }
+    // Two buttons, one below the other. Screen readers cannot reach a button
+    // that is inside a button.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: GlassCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              button: true,
+              child: InkWell(onTap: () => _open(context), child: about),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+              child: TextButton(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => WhyPanel.show(context, item),
+                child: Text('Why recommended?',
+                    semanticsLabel: 'Why recommended? ${option.name}'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _about(BuildContext context) {
     final c = BBColors.of(context);
     final price = option.price;
     final walk = option
         .walkFrom(context.select<BBAppState, CampusBuilding>((s) => s.home));
-    return GlassCard(
-      onTap: () => _open(context),
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AspectRatio(
-            aspectRatio: 16 / 10,
-            child: switch (option) {
-              FoodOption(:final recipe?) => RecipeImage(recipe),
-              _ => _DealImage(option.deal!.imageUrl),
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(option.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: BBText.bodyStrong.copyWith(color: c.ink)),
-                const SizedBox(height: 4),
-                Text(
-                  [
-                    if (price != null)
-                      '${option.cooked ? 'About ' : ''}\$${price.toStringAsFixed(2)}',
-                    if (option.cooked && option.minutes != null)
-                      '${option.minutes} min'
-                    else if (!option.cooked)
-                      '$walk min walk',
-                  ].join(' · '),
-                  style: BBText.caption.copyWith(color: c.ink),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  option.cooked ? 'Make it yourself' : option.deal!.store.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: BBText.caption.copyWith(color: c.muted),
-                ),
-                if (!option.cooked) ...[
-                  const SizedBox(height: 8),
-                  const DataTag(DataKind.demo),
-                ],
-                if (recommendation case final item?)
-                  TextButton(
-                    style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(48, 40)),
-                    onPressed: () => WhyPanel.show(context, item),
-                    child: const Text('Why recommended?'),
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AspectRatio(
+          aspectRatio: 16 / 10,
+          child: switch (option) {
+            FoodOption(:final recipe?) => RecipeImage(recipe),
+            _ => WebPhoto(option.deal!.imageUrl),
+          },
+        ),
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(option.name,
+                  style: BBText.bodyStrong.copyWith(color: c.ink)),
+              const SizedBox(height: 4),
+              Text(
+                [
+                  if (price != null)
+                    '${option.cooked ? 'About ' : ''}\$${price.toStringAsFixed(2)}',
+                  if (option.cooked && option.minutes != null)
+                    '${option.minutes} min'
+                  else if (!option.cooked)
+                    '$walk min walk',
+                ].join(' · '),
+                style: BBText.caption.copyWith(color: c.ink),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                option.cooked ? 'Make it yourself' : option.deal!.store.name,
+                style: BBText.caption.copyWith(color: c.muted),
+              ),
+              if (!option.cooked) ...[
+                const SizedBox(height: 8),
+                const DataTag(DataKind.demo),
               ],
-            ),
+            ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DealImage extends StatelessWidget {
-  const _DealImage(this.url);
-
-  final String? url;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = BBColors.of(context);
-    final tile = ColoredBox(
-      color: c.divider,
-      child: Center(child: Icon(Icons.restaurant_rounded, color: c.muted)),
-    );
-    return ExcludeSemantics(
-      child: url == null
-          ? tile
-          : CachedNetworkImage(
-              imageUrl: url!,
-              fit: BoxFit.cover,
-              placeholder: (_, __) => ColoredBox(color: c.divider),
-              errorWidget: (_, __, ___) => tile,
-            ),
+        ),
+      ],
     );
   }
 }

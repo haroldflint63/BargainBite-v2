@@ -80,7 +80,7 @@ class _DemoScreenState extends State<DemoScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
           children: [
             const PageHeader(
@@ -119,7 +119,7 @@ class _DemoScreenState extends State<DemoScreen> {
                 padding: const EdgeInsets.all(14),
                 onTap: () => _open(i),
                 child: Row(children: [
-                  Icon(step.icon, size: 22, color: c.brand),
+                  Icon(step.icon, size: 22, color: c.link),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text('${i + 1}. ${step.title}',
@@ -146,14 +146,10 @@ class _DemoScreenState extends State<DemoScreen> {
           style: BBText.caption.copyWith(color: c.muted)),
       const SizedBox(height: 4),
       Row(children: [
-        Icon(step.icon, color: c.brand),
+        Icon(step.icon, color: c.link),
         const SizedBox(width: 10),
         Expanded(
-          child: Semantics(
-            header: true,
-            liveRegion: true,
-            child: Text(step.title, style: BBText.h2.copyWith(color: c.ink)),
-          ),
+          child: Heading(step.title, liveRegion: true),
         ),
       ]),
       const SizedBox(height: 4),

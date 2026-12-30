@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/bb_state.dart';
 import '../../data/conditions.dart';
@@ -8,6 +7,7 @@ import '../../data/csun_data.dart';
 import '../../nav.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/outside_link.dart';
 import '../../widgets/responsive_grid.dart';
 
 /// What the data changes in the app, and one thing it does not.
@@ -54,7 +54,7 @@ class HowDataHelps extends StatelessWidget {
                 children: [
                   Icon(icon, color: c.muted),
                   const SizedBox(height: 10),
-                  Text(title, style: BBText.h3.copyWith(color: c.ink)),
+                  Heading(title, level: 3, style: BBText.h3),
                   const SizedBox(height: 4),
                   Text(text, style: BBText.body.copyWith(color: c.muted)),
                 ],
@@ -155,11 +155,7 @@ class AboutData extends StatelessWidget {
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(about, style: BBText.body.copyWith(color: c.ink)),
-                  TextButton(
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                    onPressed: () => launchUrl(Uri.parse(link)),
-                    child: const Text('Open the source'),
-                  ),
+                  OutsideLink('Open the source', link),
                 ],
               ),
           ]),

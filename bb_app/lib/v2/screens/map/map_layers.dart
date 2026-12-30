@@ -44,12 +44,7 @@ Future<void> showLayerPanel(
             shrinkWrap: true,
             padding: const EdgeInsets.all(20),
             children: [
-              Semantics(
-                header: true,
-                child:
-                    Text('Map layers', style: BBText.h2.copyWith(color: c.ink)),
-              ),
-              const SizedBox(height: 8),
+              const PanelTitle('Map layers'),
               for (final layer in MapLayer.values)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,

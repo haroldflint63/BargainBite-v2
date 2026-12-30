@@ -16,18 +16,9 @@ class ImportScheduleSheet extends StatefulWidget {
   final ScheduleImportService? service;
   final Future<XFile?> Function()? pickImage;
 
-  /// Returns the classes to add, or null if the student closed the sheet.
-  static Future<List<ClassBlock>?> show(BuildContext context) {
-    final c = BBColors.of(context);
-    return showModalBottomSheet<List<ClassBlock>>(
-      context: context,
-      backgroundColor: c.surface,
-      isScrollControlled: true,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: 560),
-      builder: (_) => const ImportScheduleSheet(),
-    );
-  }
+  /// Returns the classes to add, or null if the student closed the panel.
+  static Future<List<ClassBlock>?> show(BuildContext context) =>
+      showPanel(context, (_) => const ImportScheduleSheet());
 
   @override
   State<ImportScheduleSheet> createState() => _ImportScheduleSheetState();
@@ -95,60 +86,48 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Import from a photo',
-                style: BBText.h2.copyWith(color: c.ink)),
-            const SizedBox(height: 6),
-            Text(
-              _found.isEmpty
-                  ? 'Choose a screenshot or photo of your class schedule. It is '
-                      'sent to Groq to be read, and BargainByte does not keep '
-                      'it.'
-                  : 'Check these before adding them.',
-              style: BBText.body.copyWith(color: c.muted),
-            ),
-            const SizedBox(height: 16),
-            if (_error case final error?) ...[
-              Text(error, style: BBText.bodyStrong.copyWith(color: c.brand)),
-              const SizedBox(height: 12),
-            ],
-            for (final item in _found) _row(c, item),
-            if (_reading)
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (_found.isEmpty)
-              GradientButton(
-                label: 'Choose a photo',
-                icon: Icons.photo_library_rounded,
-                onPressed: _pick,
-              )
-            else ...[
-              const SizedBox(height: 12),
-              GradientButton(
-                label: _chosen.length == 1
-                    ? 'Add 1 class'
-                    : 'Add ${_chosen.length} classes',
-                icon: Icons.add_rounded,
-                onPressed: _chosen.isEmpty
-                    ? null
-                    : () => Navigator.pop(context, [
-                          for (final item in _found)
-                            if (_chosen.contains(item.block.id)) item.block,
-                        ]),
-              ),
-            ],
-          ],
-        ),
+    return PanelBody(title: 'Import from a photo', stretch: true, children: [
+      Text(
+        _found.isEmpty
+            ? 'Choose a screenshot or photo of your class schedule. It is '
+                'sent to Groq to be read, and BargainByte does not keep '
+                'it.'
+            : 'Check these before adding them.',
+        style: BBText.body.copyWith(color: c.muted),
       ),
-    );
+      const SizedBox(height: 16),
+      if (_error case final error?) ...[
+        ErrorText(error),
+        const SizedBox(height: 12),
+      ],
+      for (final item in _found) _row(c, item),
+      if (_reading)
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator()),
+        )
+      else if (_found.isEmpty)
+        GradientButton(
+          label: 'Choose a photo',
+          icon: Icons.photo_library_rounded,
+          onPressed: _pick,
+        )
+      else ...[
+        const SizedBox(height: 12),
+        GradientButton(
+          label: _chosen.length == 1
+              ? 'Add 1 class'
+              : 'Add ${_chosen.length} classes',
+          icon: Icons.add_rounded,
+          onPressed: _chosen.isEmpty
+              ? null
+              : () => Navigator.pop(context, [
+                    for (final item in _found)
+                      if (_chosen.contains(item.block.id)) item.block,
+                  ]),
+        ),
+      ],
+    ]);
   }
 
   Widget _row(BBColors c, ImportedClass item) {

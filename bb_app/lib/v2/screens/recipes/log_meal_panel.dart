@@ -9,6 +9,7 @@ import '../../data/money.dart';
 import '../../data/student_data.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/responsive_grid.dart';
 
 /// Records a meal the student ate, which is what savings are based on.
 class LogMealPanel extends StatefulWidget {
@@ -90,7 +91,7 @@ class _LogMealPanelState extends State<LogMealPanel> {
           maxLength: 40,
           onChanged: (text) => _place = text,
           decoration: const InputDecoration(
-              labelText: 'Where (optional)', counterText: ''),
+              labelText: 'Where', helperText: 'Optional', counterText: ''),
         ),
       );
 
@@ -99,73 +100,55 @@ class _LogMealPanelState extends State<LogMealPanel> {
     final c = BBColors.of(context);
     final money = [FilteringTextInputFormatter.allow(RegExp(r'[\d.$]'))];
     const number = TextInputType.numberWithOptions(decimal: true);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Log a meal', style: BBText.h2.copyWith(color: c.ink)),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _name,
-            maxLength: 60,
-            decoration: const InputDecoration(
-                labelText: 'What you ate', counterText: ''),
-          ),
-          if (widget.recipe == null) ...[
-            const SizedBox(height: 12),
-            _where(),
-          ],
-          const SizedBox(height: 12),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: TextField(
-                controller: _paid,
-                keyboardType: number,
-                inputFormatters: money,
-                decoration: InputDecoration(
-                  labelText: 'What it cost',
-                  prefixText: '\$ ',
-                  helperText:
-                      widget.recipe == null ? null : 'Our estimate. Edit it.',
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                controller: _usual,
-                keyboardType: number,
-                inputFormatters: money,
-                decoration: const InputDecoration(
-                  labelText: 'What you usually pay',
-                  prefixText: '\$ ',
-                  helperText: 'Optional. Used to count savings.',
-                  helperMaxLines: 2,
-                ),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 4),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text('Paid with dining dollars',
-                style: BBText.body.copyWith(color: c.ink)),
-            value: _dining,
-            onChanged: (on) => setState(() => _dining = on),
-          ),
-          if (_error case final error?)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(error, style: BBText.body.copyWith(color: c.link)),
-              ),
-            ),
-          GradientButton(label: 'Save meal', onPressed: _save),
-        ],
+    return PanelBody(title: 'Log a meal', children: [
+      const SizedBox(height: 16),
+      TextField(
+        controller: _name,
+        maxLength: 60,
+        decoration:
+            const InputDecoration(labelText: 'What you ate', counterText: ''),
       ),
-    );
+      if (widget.recipe == null) ...[
+        const SizedBox(height: 12),
+        _where(),
+      ],
+      const SizedBox(height: 12),
+      ResponsiveGrid(minColumnWidth: 160, children: [
+        TextField(
+          controller: _paid,
+          keyboardType: number,
+          inputFormatters: money,
+          decoration: InputDecoration(
+            labelText: 'Cost',
+            prefixText: '\$ ',
+            helperText: widget.recipe == null ? null : 'Our estimate. Edit it.',
+          ),
+        ),
+        TextField(
+          controller: _usual,
+          keyboardType: number,
+          inputFormatters: money,
+          decoration: const InputDecoration(
+            labelText: 'Usual cost',
+            prefixText: '\$ ',
+            helperText: 'Optional. Used to count savings.',
+          ),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text('Paid with dining dollars',
+            style: BBText.body.copyWith(color: c.ink)),
+        value: _dining,
+        onChanged: (on) => setState(() => _dining = on),
+      ),
+      if (_error case final error?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: ErrorText(error),
+        ),
+      GradientButton(label: 'Save meal', onPressed: _save),
+    ]);
   }
 }

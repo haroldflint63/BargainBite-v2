@@ -10,7 +10,10 @@ import 'ask/ask_turn_view.dart';
 
 /// Chat with the dining agent. Shows each lookup as it happens.
 class AskScreen extends StatefulWidget {
-  const AskScreen({super.key});
+  const AskScreen({super.key, this.question});
+
+  /// The focus of the question field, for a shortcut that goes there.
+  final FocusNode? question;
 
   static const suggestions = [
     (Icons.restaurant_rounded, 'What should I eat right now?'),
@@ -28,6 +31,8 @@ class AskScreen extends StatefulWidget {
 }
 
 class _AskScreenState extends State<AskScreen> {
+  static const _title = 'Ask BargainByte';
+
   final _scroll = ScrollController();
 
   @override
@@ -62,15 +67,20 @@ class _AskScreenState extends State<AskScreen> {
             constraints: const BoxConstraints(maxWidth: 880),
             child: Column(children: [
               if (turns.isNotEmpty)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                    child: TextButton.icon(
-                      onPressed: ask.busy ? null : ask.clear,
-                      icon: const Icon(Icons.add_comment_outlined, size: 16),
-                      label: const Text('New chat'),
-                    ),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Heading(_title, level: 1, style: BBText.h3),
+                      TextButton.icon(
+                        onPressed: ask.busy ? null : ask.clear,
+                        icon: const Icon(Icons.add_comment_outlined, size: 16),
+                        label: const Text('New chat'),
+                      ),
+                    ],
                   ),
                 ),
               Expanded(
@@ -97,7 +107,7 @@ class _AskScreenState extends State<AskScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: AskComposer(onSend: ask.ask),
+                child: AskComposer(onSend: ask.ask, focusNode: widget.question),
               ),
             ]),
           ),
@@ -107,30 +117,26 @@ class _AskScreenState extends State<AskScreen> {
   }
 
   Widget _welcome(BBColors c, AskController ask) {
-    return ListView(
+    return PageList(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       children: [
         const PageHeader(
-          'Ask BargainByte',
+          _title,
           'It looks things up in the app. Code then checks the prices and '
-              'numbers before you see the answer.',
+          'numbers before you see the answer.',
         ),
         ResponsiveGrid(minColumnWidth: 300, children: [
           for (final (icon, text) in AskScreen.suggestions)
-            Semantics(
-              button: true,
-              child: GlassCard(
-                padding: const EdgeInsets.all(16),
-                onTap: () => ask.ask(text),
-                child: Row(children: [
-                  Icon(icon, size: 20, color: c.brand),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(text,
-                        style: BBText.bodyStrong.copyWith(color: c.ink)),
-                  ),
-                ]),
-              ),
+            GlassCard(
+              onTap: () => ask.ask(text),
+              child: Row(children: [
+                Icon(icon, size: 20, color: c.link),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(text,
+                      style: BBText.bodyStrong.copyWith(color: c.ink)),
+                ),
+              ]),
             ),
         ]),
         const SizedBox(height: 20),

@@ -6,6 +6,155 @@ import 'data_kind.dart';
 export 'data_kind.dart';
 import 'motion.dart';
 
+/// A heading, as its own part of the page for screen readers. A page has one of
+/// [level] 1. Panels are named by their first heading.
+class Heading extends StatelessWidget {
+  const Heading(
+    this.text, {
+    super.key,
+    this.level = 2,
+    this.style = BBText.h2,
+    this.liveRegion = false,
+    this.textAlign,
+  });
+
+  /// The title of a page.
+  const Heading.page(this.text, {super.key})
+      : level = 1,
+        style = BBText.h1,
+        liveRegion = false,
+        textAlign = null;
+
+  final String text;
+  final int level;
+  final TextStyle style;
+
+  /// Reads the heading out when it appears or changes.
+  final bool liveRegion;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        header: true,
+        headingLevel: level,
+        liveRegion: liveRegion ? true : null,
+        child: Text(text,
+            textAlign: textAlign,
+            textScaler:
+                style.fontSize! > 20 ? BBText.largeScaler(context) : null,
+            style: style.copyWith(color: BBColors.of(context).ink)),
+      );
+}
+
+/// Text to select and copy. [SelectableText] alone reaches a screen reader as a
+/// disabled text field without a name.
+class CopyText extends StatelessWidget {
+  const CopyText(this.text,
+      {super.key, required this.style, this.liveRegion = false});
+
+  final String text;
+  final TextStyle style;
+
+  /// Reads the text out when it appears.
+  final bool liveRegion;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        label: text,
+        liveRegion: liveRegion ? true : null,
+        excludeSemantics: true,
+        child: SelectableText(text, style: style),
+      );
+}
+
+/// The scrolling column of a page. A plain [ListView] runs the texts of a
+/// child together and reads them before its buttons. Here a screen reader
+/// meets everything one by one, in the order it is shown.
+class PageList extends StatelessWidget {
+  const PageList({
+    super.key,
+    required this.children,
+    this.padding = const EdgeInsets.fromLTRB(20, 20, 20, 48),
+    this.controller,
+  });
+
+  final List<Widget> children;
+  final EdgeInsets padding;
+  final ScrollController? controller;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        controller: controller,
+        padding: padding,
+        children: [
+          for (final child in children)
+            Semantics(explicitChildNodes: true, child: child),
+        ],
+      );
+}
+
+/// A panel's name, with a way out for everyone who cannot press Escape or tap
+/// beside the panel.
+class PanelTitle extends StatelessWidget {
+  const PanelTitle(this.title, {super.key});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Heading(title),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Close',
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+        ],
+      );
+}
+
+/// What a panel shows: its [title], then [children], scrolling when they do
+/// not fit.
+class PanelBody extends StatelessWidget {
+  const PanelBody({
+    super.key,
+    required this.title,
+    required this.children,
+    this.stretch = false,
+  });
+
+  final String title;
+  final List<Widget> children;
+
+  /// Makes each child as wide as the panel.
+  final bool stretch;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Semantics(
+            explicitChildNodes: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: stretch
+                  ? CrossAxisAlignment.stretch
+                  : CrossAxisAlignment.start,
+              children: [PanelTitle(title), ...children],
+            ),
+          ),
+        ),
+      );
+}
+
 /// A flat card with a hairline border. With [onTap] it becomes a button that
 /// works with a mouse, a finger, a keyboard and a screen reader.
 class GlassCard extends StatelessWidget {
@@ -199,6 +348,7 @@ class SearchField extends StatelessWidget {
         style: BBText.body.copyWith(color: c.ink),
         decoration: InputDecoration(
           hintText: hint,
+          hintMaxLines: 3,
           prefixIcon: Icon(Icons.search_rounded, color: c.muted),
           suffixIcon: value.text.isEmpty
               ? null
@@ -223,20 +373,19 @@ class FilterRow extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= BBBreakpoints.wide
-          ? Wrap(spacing: 8, runSpacing: 8, children: children)
-          : SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(spacing: 8, children: [
-                for (final child in children)
-                  // Without a limit, a chip keeps the width its label had
-                  // before the font loaded, and cuts the text off.
-                  ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 320),
-                      child: child),
-              ]),
-            );
+  Widget build(BuildContext context) => BBBreakpoints.isWide(context)
+      ? Wrap(spacing: 8, runSpacing: 8, children: children)
+      : SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(spacing: 8, children: [
+            for (final child in children)
+              // Without a limit, a chip keeps the width its label had
+              // before the font loaded, and cuts the text off.
+              ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  child: child),
+          ]),
+        );
 }
 
 /// The page title, with one line that says what the page is for.
@@ -252,30 +401,49 @@ class PageHeader extends StatelessWidget {
     final c = BBColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: BBTokens.s20),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: BBText.h1.copyWith(color: c.ink)),
-              ),
-              const SizedBox(height: 4),
-              Text(subtitle, style: BBText.body.copyWith(color: c.muted)),
-            ],
-          ),
+      child: _BesideOrBelow(
+        action: trailing,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Heading.page(title),
+            const SizedBox(height: 4),
+            Text(subtitle, style: BBText.body.copyWith(color: c.muted)),
+          ],
         ),
-        if (trailing case final widget?) widget,
-      ]),
+      ),
     );
   }
+}
+
+/// An [action] at the end of the line, or below [child] when the text is large.
+class _BesideOrBelow extends StatelessWidget {
+  const _BesideOrBelow({
+    required this.child,
+    required this.action,
+    this.align = CrossAxisAlignment.start,
+  });
+
+  final Widget child;
+  final Widget? action;
+  final CrossAxisAlignment align;
+
+  @override
+  Widget build(BuildContext context) => switch (action) {
+        null => child,
+        final action when BBBreakpoints.isLargeText(context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [child, action]),
+        final action => Row(
+            crossAxisAlignment: align,
+            children: [Expanded(child: child), action]),
+      };
 }
 
 /// A sheet on phones, a dialog on wide screens.
 Future<T?> showPanel<T>(BuildContext context, WidgetBuilder builder,
     {double width = 560}) {
-  if (MediaQuery.sizeOf(context).width >= BBBreakpoints.wide) {
+  if (BBBreakpoints.isWide(context)) {
     return showDialog<T>(
       context: context,
       builder: (context) => Dialog(
@@ -291,84 +459,48 @@ Future<T?> showPanel<T>(BuildContext context, WidgetBuilder builder,
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     useSafeArea: true,
     backgroundColor: BBColors.of(context).bg,
     builder: (context) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: builder(context),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        // Flutter's own handle is a button for screen readers. It takes the
+        // focus from the panel's title and does not show it.
+        Container(
+          width: 32,
+          height: 4,
+          margin: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: BBColors.of(context).outline,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        Flexible(child: builder(context)),
+      ]),
     ),
   );
 }
 
-/// Stat tile: small label + large numeric value + optional delta.
+/// One figure with its name.
 class StatTile extends StatelessWidget {
-  const StatTile({
-    super.key,
-    required this.label,
-    required this.value,
-    this.icon,
-    this.delta,
-    this.deltaPositive = true,
-    this.color,
-  });
+  const StatTile({super.key, required this.label, required this.value});
+
   final String label;
   final String value;
-  final IconData? icon;
-  final String? delta;
-  final bool deltaPositive;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    final accent = color ?? c.brand;
     return GlassCard(
-      padding: const EdgeInsets.all(BBTokens.s16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            if (icon != null) ...[
-              Icon(icon, size: 14, color: accent),
-              const SizedBox(width: 6),
-            ],
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: BBText.overline.copyWith(color: c.muted),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 10),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: BBText.h2.copyWith(color: c.ink, fontSize: 22),
-          ),
-          if (delta != null) ...[
-            const SizedBox(height: 4),
-            Row(children: [
-              Icon(
-                deltaPositive
-                    ? Icons.arrow_upward_rounded
-                    : Icons.arrow_downward_rounded,
-                size: 12,
-                color: deltaPositive ? c.good : c.link,
-              ),
-              const SizedBox(width: 2),
-              Text(
-                delta!,
-                style: BBText.caption.copyWith(
-                  color: deltaPositive ? c.good : c.link,
-                ),
-              ),
-            ]),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: BBText.overline.copyWith(color: c.muted)),
+            const SizedBox(height: 10),
+            Text(value, style: BBText.h2.copyWith(color: c.ink)),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -393,35 +525,30 @@ class SectionHeader extends StatelessWidget {
     final c = BBColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: BBTokens.s8, bottom: BBTokens.s12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: BBText.h2.copyWith(color: c.ink)),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(subtitle!, style: BBText.body.copyWith(color: c.muted)),
-                ],
-              ],
-            ),
-          ),
-          if (actionLabel != null)
-            TextButton(
-              onPressed: onAction,
-              style: TextButton.styleFrom(foregroundColor: c.brand),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(actionLabel!,
-                      style: BBText.bodyStrong.copyWith(color: c.brand)),
-                  const Icon(Icons.arrow_forward_rounded, size: 16),
-                ],
+      child: _BesideOrBelow(
+        align: CrossAxisAlignment.end,
+        action: actionLabel == null
+            ? null
+            : TextButton(
+                onPressed: onAction,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(actionLabel!, semanticsLabel: '$actionLabel: $title'),
+                    const Icon(Icons.arrow_forward_rounded, size: 16),
+                  ],
+                ),
               ),
-            ),
-        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Heading(title),
+            if (subtitle != null) ...[
+              const SizedBox(height: 2),
+              Text(subtitle!, style: BBText.body.copyWith(color: c.muted)),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -526,14 +653,12 @@ class EmptyState extends StatelessWidget {
               height: 72,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: c.brand.withValues(alpha: 0.1),
+                color: c.link.withValues(alpha: 0.1),
               ),
-              child: Icon(icon, size: 32, color: c.brand),
+              child: Icon(icon, size: 32, color: c.link),
             ),
             const SizedBox(height: BBTokens.s20),
-            Text(title,
-                textAlign: TextAlign.center,
-                style: BBText.h2.copyWith(color: c.ink)),
+            Heading(title, textAlign: TextAlign.center),
             const SizedBox(height: 6),
             Text(message,
                 textAlign: TextAlign.center,
@@ -557,6 +682,28 @@ class EmptyState extends StatelessWidget {
   }
 }
 
+/// What is wrong in a form. A screen reader says it when it appears.
+class ErrorText extends StatelessWidget {
+  const ErrorText(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = BBColors.of(context).link;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.error_outline_rounded, size: 20, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+            child: Text(message, style: BBText.body.copyWith(color: color))),
+      ]),
+    );
+  }
+}
+
 /// Friendly error state.
 class ErrorBanner extends StatelessWidget {
   const ErrorBanner({super.key, required this.message, this.onRetry});
@@ -572,7 +719,10 @@ class ErrorBanner extends StatelessWidget {
         const Icon(Icons.error_outline_rounded, color: BBTokens.csunRed),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(message, style: BBText.body),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(message, style: BBText.body),
+          ),
         ),
         if (onRetry != null)
           TextButton(
@@ -634,6 +784,9 @@ class SegmentedSelector<T extends Object> extends StatelessWidget {
       width: double.infinity,
       child: SegmentedButton<T>(
         showSelectedIcon: false,
+        direction: BBBreakpoints.isLargeText(context)
+            ? Axis.vertical
+            : Axis.horizontal,
         style: SegmentedButton.styleFrom(
           backgroundColor: c.surface,
           foregroundColor: c.ink,
@@ -647,8 +800,7 @@ class SegmentedSelector<T extends Object> extends StatelessWidget {
           for (final option in options)
             ButtonSegment(
               value: option,
-              label: Text(labelBuilder(option),
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
+              label: Text(labelBuilder(option), textAlign: TextAlign.center),
             ),
         ],
         selected: {selected},

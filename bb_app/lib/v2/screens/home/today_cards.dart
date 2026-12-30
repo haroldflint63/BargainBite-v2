@@ -136,28 +136,19 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    return Semantics(
-      button: true,
-      child: GlassCard(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 124),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: BBText.caption.copyWith(color: c.muted)),
-              const SizedBox(height: 6),
-              Text(value,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: BBText.h2.copyWith(color: c.ink, fontSize: 19)),
-              const SizedBox(height: 6),
-              Text(detail,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: BBText.caption.copyWith(color: c.muted)),
-            ],
-          ),
+    return GlassCard(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 124),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: BBText.caption.copyWith(color: c.muted)),
+            const SizedBox(height: 6),
+            Text(value, style: BBText.h2.copyWith(color: c.ink, fontSize: 19)),
+            const SizedBox(height: 6),
+            Text(detail, style: BBText.caption.copyWith(color: c.muted)),
+          ],
         ),
       ),
     );

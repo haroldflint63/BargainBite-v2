@@ -35,7 +35,9 @@ class DayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    final dayCost = slots.fold<double>(0, (total, m) => total + m.cost);
+    final cost =
+        '\$${slots.fold<double>(0, (sum, m) => sum + m.cost).toStringAsFixed(2)}';
+    final large = BBBreakpoints.isLargeText(context);
     final today = [...classes]..sort((a, b) => a.start - b.start);
     return GlassCard(
       padding: EdgeInsets.zero,
@@ -43,8 +45,11 @@ class DayCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
+            container: true,
             button: true,
             expanded: expanded,
+            // Flutter does not pass `expanded` on to the browser yet.
+            hint: expanded ? 'Expanded' : 'Collapsed',
             child: InkWell(
               borderRadius: BorderRadius.circular(BBTokens.r16),
               onTap: onTap,
@@ -59,16 +64,23 @@ class DayCard extends StatelessWidget {
                             style: BBText.h3.copyWith(color: c.ink)),
                         const SizedBox(height: 2),
                         Text(
-                          '${today.isEmpty ? 'No classes' : today.map((b) => b.label).join(', ')}'
-                          ' · ${slots.length} ${slots.length == 1 ? 'meal' : 'meals'}',
+                          [
+                            if (today.isEmpty)
+                              'No classes'
+                            else
+                              today.map((b) => b.label).join(', '),
+                            '${slots.length} ${slots.length == 1 ? 'meal' : 'meals'}',
+                            if (large) cost,
+                          ].join(' · '),
                           style: BBText.caption.copyWith(color: c.muted),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Text('\$${dayCost.toStringAsFixed(2)}',
-                      style: BBText.bodyStrong.copyWith(color: c.ink)),
+                  if (!large) ...[
+                    const SizedBox(width: 12),
+                    Text(cost, style: BBText.bodyStrong.copyWith(color: c.ink)),
+                  ],
                   const SizedBox(width: 4),
                   AnimatedRotation(
                     turns: expanded ? 0.5 : 0,

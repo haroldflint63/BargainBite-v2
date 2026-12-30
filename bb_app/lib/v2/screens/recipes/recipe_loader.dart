@@ -6,6 +6,7 @@ import '../../nav.dart';
 import '../../services/mealdb_service.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/page_region.dart';
 
 /// Builds a page for the recipe called [id]. Recipes from TheMealDB may have
 /// to be loaded first, for example when someone opens a shared link.
@@ -50,10 +51,15 @@ class _RecipeLoaderState extends State<RecipeLoader> {
     );
   }
 
-  Widget _frame(Widget child) => Scaffold(
-        backgroundColor: BBColors.of(context).bg,
-        appBar: AppBar(title: const Text('Recipe')),
-        body: Center(
-            child: Padding(padding: const EdgeInsets.all(24), child: child)),
+  Widget _frame(Widget child) => PageRegion(
+        title: 'Recipe',
+        child: Scaffold(
+          backgroundColor: BBColors.of(context).bg,
+          appBar: AppBar(
+              excludeHeaderSemantics: true, // It has a heading already.
+              title: const Heading('Recipe', level: 1, style: BBText.h3)),
+          body: Center(
+              child: Padding(padding: const EdgeInsets.all(24), child: child)),
+        ),
       );
 }

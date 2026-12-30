@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// BargainByte design tokens. Status colors are dark enough to read as text on
-/// white; [BBColors] has lighter ones for the dark theme.
+/// white and on their own light badge; [BBColors] has lighter ones for the dark
+/// theme. test/accessibility_test.dart measures them.
 class BBTokens {
   BBTokens._();
 
@@ -12,11 +13,10 @@ class BBTokens {
   static const matadorBlack = Color(0xFF111114);
 
   // Accents
-  static const successGreen = Color(0xFF15803D);
-
-  static const warningAmber = Color(0xFFB45309);
+  static const successGreen = Color(0xFF137538);
+  static const warningAmber = Color(0xFFA34B08);
   static const aiPurple = Color(0xFF7C3AED);
-  static const satelliteBlue = Color(0xFF2563EB);
+  static const satelliteBlue = Color(0xFF1D5BE0);
 
   // Light surfaces (warmer off-white, gentler on the eye)
   static const lightBg = Color(0xFFFAFAF8);
@@ -24,6 +24,7 @@ class BBTokens {
   static const lightInk = Color(0xFF18181B);
   static const lightMuted = Color(0xFF5F6470);
   static const lightDivider = Color(0xFFE7E5E0);
+  static const lightOutline = Color(0xFF80858F);
 
   // Dark surfaces (true-black OLED with elevated near-black cards)
   static const darkBg = Color(0xFF111113);
@@ -32,6 +33,7 @@ class BBTokens {
   static const darkInk = Color(0xFFF6F6F8);
   static const darkMuted = Color(0xFFA9AEB9);
   static const darkDivider = Color(0xFF34343B);
+  static const darkOutline = Color(0xFF70747F);
 
   // Spacing
   static const s4 = 4.0;
@@ -63,6 +65,17 @@ class BBBreakpoints {
 
   /// Side rail and columns instead of a bottom bar.
   static const wide = 900.0;
+
+  /// Larger text needs more room, so it turns to the phone layout sooner, as
+  /// zooming in a browser does.
+  static bool isWide(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >=
+      MediaQuery.textScalerOf(context).scale(wide);
+
+  /// Whether the text is so large that things beside each other should go
+  /// below each other.
+  static bool isLargeText(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) >= 1.4;
 }
 
 /// Theme-aware semantic colors, accessed via [BBColors.of(context)].
@@ -74,6 +87,7 @@ class BBColors {
     required this.ink,
     required this.muted,
     required this.divider,
+    required this.outline,
     required this.brand,
     required this.brandDeep,
     required this.accent,
@@ -90,6 +104,9 @@ class BBColors {
   final Color ink;
   final Color muted;
   final Color divider;
+
+  /// The border of fields, at least 3:1 against the page.
+  final Color outline;
   final Color brand;
   final Color brandDeep;
   final Color accent;
@@ -113,6 +130,7 @@ class BBColors {
     ink: BBTokens.lightInk,
     muted: BBTokens.lightMuted,
     divider: BBTokens.lightDivider,
+    outline: BBTokens.lightOutline,
     brand: BBTokens.csunRed,
     brandDeep: BBTokens.csunRedDeep,
     accent: BBTokens.csunGold,
@@ -130,6 +148,7 @@ class BBColors {
     ink: BBTokens.darkInk,
     muted: BBTokens.darkMuted,
     divider: BBTokens.darkDivider,
+    outline: BBTokens.darkOutline,
     brand: BBTokens.csunRed,
     brandDeep: BBTokens.csunRedDeep,
     accent: BBTokens.csunGold,
@@ -145,6 +164,11 @@ class BBColors {
 /// ship with the app, so text never changes size after the first frame.
 class BBText {
   BBText._();
+
+  /// For text that is large to begin with. It grows less than other text, as
+  /// on phones, so that long words still fit.
+  static TextScaler largeScaler(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6);
 
   static const _heading = 'PlusJakartaSans';
   static const _text = 'Inter';
@@ -257,7 +281,7 @@ class BBTheme {
       chipTheme: ChipThemeData(
         backgroundColor: c.surface,
         selectedColor: c.brand.withValues(alpha: 0.14),
-        checkmarkColor: c.brand,
+        checkmarkColor: c.link,
         side: BorderSide(color: c.divider),
         shape: const StadiumBorder(),
         labelStyle: BBText.caption.copyWith(color: c.ink),
@@ -297,10 +321,17 @@ class BBTheme {
         fillColor: c.surface,
         labelStyle: BBText.body.copyWith(color: c.muted),
         hintStyle: BBText.body.copyWith(color: c.muted),
+        helperStyle: BBText.caption.copyWith(color: c.muted),
         errorStyle: BBText.caption.copyWith(color: c.link),
+        helperMaxLines: 3,
+        errorMaxLines: 3,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(BBTokens.r12),
-          borderSide: BorderSide(color: c.divider),
+          borderSide: BorderSide(color: c.outline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(BBTokens.r12),
+          borderSide: BorderSide(color: c.link, width: 2),
         ),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(BBTokens.r12)),

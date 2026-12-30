@@ -129,8 +129,6 @@ class _VideoCard extends StatelessWidget {
                   Text(recipe.name, style: BBText.h3.copyWith(color: c.ink)),
                   const SizedBox(height: 6),
                   Text('“${recipe.videoTitle}” by ${recipe.videoCreator}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: BBText.caption.copyWith(color: c.muted)),
                   const SizedBox(height: 6),
                   Text(

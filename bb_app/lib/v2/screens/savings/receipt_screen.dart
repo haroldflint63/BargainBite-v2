@@ -13,6 +13,7 @@ import '../../services/receipt_service.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/amount_bars.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/page_region.dart';
 import '../recipes/log_meal_panel.dart';
 
 enum _Kind {
@@ -31,8 +32,8 @@ class ReceiptScreen extends StatefulWidget {
   final ReceiptService? service;
   final Future<XFile?> Function(ImageSource source)? pickImage;
 
-  static Future<void> open(BuildContext context) => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => const ReceiptScreen()));
+  static Future<void> open(BuildContext context) =>
+      Navigator.of(context).push(ScreenRoute((_) => const ReceiptScreen()));
 
   @override
   State<ReceiptScreen> createState() => _ReceiptScreenState();
@@ -160,67 +161,68 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(title: const Text('Scan a receipt')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-            children: [
-              Text(
-                'The photo is sent to OCR.space to be read. BargainByte does '
-                'not keep it, and nothing is saved until you check the result.',
-                style: BBText.body.copyWith(color: c.muted),
-              ),
-              const SizedBox(height: 16),
-              Wrap(spacing: 12, runSpacing: 12, children: [
-                FilledButton.icon(
-                  onPressed: _busy ? null : () => _scan(ImageSource.camera),
-                  icon: const Icon(Icons.photo_camera_outlined, size: 20),
-                  label: const Text('Take a photo'),
+    return PageRegion(
+      title: 'Scan a receipt',
+      child: Scaffold(
+        backgroundColor: c.bg,
+        appBar: AppBar(
+            excludeHeaderSemantics: true, // It has a heading already.
+            title: const Heading('Scan a receipt', level: 1, style: BBText.h3)),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: PageList(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+              children: [
+                Text(
+                  'The photo is sent to OCR.space to be read. BargainByte does '
+                  'not keep it, and nothing is saved until you check the result.',
+                  style: BBText.body.copyWith(color: c.muted),
                 ),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _scan(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library_outlined, size: 20),
-                  label: const Text('Choose a photo'),
-                ),
-              ]),
-              if (_busy) ...[
-                const SizedBox(height: 20),
-                const LinearProgressIndicator(
-                    semanticsLabel: 'Reading the receipt'),
-              ],
-              if (_image case final image?) ...[
-                const SizedBox(height: 20),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(BBTokens.r12),
-                  child: Image.memory(image,
-                      height: 260,
-                      fit: BoxFit.contain,
-                      semanticLabel: 'Your receipt',
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-                ),
-              ],
-              if (_receipt case final receipt?) ..._review(c, receipt),
-              if (_message case final message?) ...[
                 const SizedBox(height: 16),
-                Semantics(
-                  liveRegion: true,
-                  child:
-                      Text(message, style: BBText.body.copyWith(color: c.link)),
-                ),
-                if (_receipt == null)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: () => LogMealPanel.show(context),
-                      child: const Text('Log a meal by hand'),
-                    ),
+                Wrap(spacing: 12, runSpacing: 12, children: [
+                  FilledButton.icon(
+                    onPressed: _busy ? null : () => _scan(ImageSource.camera),
+                    icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                    label: const Text('Take a photo'),
                   ),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : () => _scan(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library_outlined, size: 20),
+                    label: const Text('Choose a photo'),
+                  ),
+                ]),
+                if (_busy) ...[
+                  const SizedBox(height: 20),
+                  const LinearProgressIndicator(
+                      semanticsLabel: 'Reading the receipt'),
+                ],
+                if (_image case final image?) ...[
+                  const SizedBox(height: 20),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(BBTokens.r12),
+                    child: Image.memory(image,
+                        height: 260,
+                        fit: BoxFit.contain,
+                        semanticLabel: 'Your receipt',
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                  ),
+                ],
+                if (_receipt case final receipt?) ..._review(c, receipt),
+                if (_message case final message?) ...[
+                  const SizedBox(height: 16),
+                  ErrorText(message),
+                  if (_receipt == null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () => LogMealPanel.show(context),
+                        child: const Text('Log a meal by hand'),
+                      ),
+                    ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -229,11 +231,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
 
   List<Widget> _review(BBColors c, ScannedReceipt receipt) => [
         const SizedBox(height: 24),
-        Semantics(
-          header: true,
-          child: Text('Check what was read',
-              style: BBText.h2.copyWith(color: c.ink)),
-        ),
+        const Heading('Check what was read'),
         const SizedBox(height: 12),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
@@ -296,7 +294,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
         ),
         const SizedBox(height: 32),
         if (receipt.categories.length > 1) ...[
-          Text('Where the money went', style: BBText.h3.copyWith(color: c.ink)),
+          const Heading('Where the money went', style: BBText.h3),
           const SizedBox(height: 4),
           AmountBars([
             for (final (:category, :cents) in receipt.categories)
@@ -312,7 +310,7 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
           children: [
             Align(
               alignment: Alignment.centerLeft,
-              child: SelectableText(receipt.text,
+              child: CopyText(receipt.text,
                   style: BBText.caption.copyWith(color: c.muted)),
             ),
           ],

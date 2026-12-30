@@ -6,6 +6,7 @@ import '../../data/bb_state.dart';
 import '../../data/recipe.dart';
 import '../../data/usage.dart';
 import '../../theme/bb_theme.dart';
+import '../../widgets/outside_link.dart';
 import '../../widgets/video_frame.dart';
 
 /// The recipe's video, with who made it and a link.
@@ -31,12 +32,7 @@ class RecipeVideo extends StatelessWidget {
           'dish, so follow the amounts and steps written here.',
           style: BBText.caption.copyWith(color: BBColors.of(context).muted),
         ),
-        TextButton.icon(
-          style: TextButton.styleFrom(padding: EdgeInsets.zero),
-          onPressed: () => launchUrl(Uri.parse(recipe.videoUrl!)),
-          icon: const Icon(Icons.open_in_new_rounded, size: 16),
-          label: const Text('Open on YouTube'),
-        ),
+        OutsideLink('Open on YouTube', recipe.videoUrl!),
       ],
     );
   }

@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/bb_state.dart';
 import '../data/usage.dart';
 import '../nav.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
+import '../widgets/outside_link.dart';
 import '../widgets/responsive_grid.dart';
 
 typedef _Json = Map<String, dynamic>;
@@ -23,8 +23,7 @@ class EngineeringScreen extends StatefulWidget {
   final Future<String> Function(String path)? read;
 
   static const files = ['guardrails', 'agent', 'search', 'ranking', 'budget'];
-  static final _source =
-      Uri.parse('https://github.com/haroldflint63/BargainBite-v2');
+  static const _source = 'https://github.com/haroldflint63/BargainBite-v2';
 
   @override
   State<EngineeringScreen> createState() => _EngineeringScreenState();
@@ -49,7 +48,7 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
       body: SafeArea(
         child: FutureBuilder(
           future: _results,
-          builder: (context, snapshot) => ListView(
+          builder: (context, snapshot) => PageList(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
             children: [
               const PageHeader(
@@ -78,7 +77,7 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
     final budget = r['budget']!;
     final searches = (search['results'] as _Json).cast<String, dynamic>();
     final rankers = (ranking['results'] as _Json).cast<String, dynamic>();
-    final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
+    final wide = BBBreakpoints.isWide(context);
     return [
       ResponsiveGrid(minColumnWidth: wide ? 195 : 150, children: [
         StatTile(
@@ -187,11 +186,8 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
       ..._thisDevice(c),
       const SizedBox(height: 32),
       Wrap(spacing: 12, runSpacing: 12, children: [
-        OutlinedButton.icon(
-          onPressed: () => launchUrl(EngineeringScreen._source),
-          icon: const Icon(Icons.code_rounded, size: 18),
-          label: const Text('Source code'),
-        ),
+        const OutsideLink('Source code', EngineeringScreen._source,
+            icon: Icons.code_rounded),
         OutlinedButton.icon(
           onPressed: () => context.read<AppNav>().open(AppPage.satelliteLab),
           icon: const Icon(Icons.satellite_alt_outlined, size: 18),
@@ -264,9 +260,14 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
     required String note,
     String? best,
   }) {
-    Widget cell(String text, TextStyle style, {bool right = true}) => Padding(
+    Widget cell(String text, TextStyle style,
+            {bool right = true, String? column}) =>
+        Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           child: Text(text,
+              // Flutter has no tables for screen readers yet, so each value
+              // says which column it is in.
+              semanticsLabel: column == null ? null : '$column: $text',
               textAlign: right ? TextAlign.right : TextAlign.left,
               style: style.copyWith(color: c.ink)),
         );
@@ -275,10 +276,7 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: BBText.h2.copyWith(color: c.ink)),
-          ),
+          Heading(title),
           const SizedBox(height: 4),
           Text(about, style: BBText.body.copyWith(color: c.ink)),
           const SizedBox(height: 12),
@@ -298,9 +296,10 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
                   TableRow(children: [
                     cell(label, label == best ? BBText.bodyStrong : BBText.body,
                         right: false),
-                    for (final value in values)
+                    for (final (i, value) in values.indexed)
                       cell(value,
-                          label == best ? BBText.bodyStrong : BBText.body),
+                          label == best ? BBText.bodyStrong : BBText.body,
+                          column: columns[i]),
                   ]),
               ],
             ),

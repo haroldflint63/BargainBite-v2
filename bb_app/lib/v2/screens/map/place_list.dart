@@ -61,10 +61,7 @@ class PlaceCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(venue.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: BBText.bodyStrong.copyWith(color: c.ink)),
+              Text(venue.name, style: BBText.bodyStrong.copyWith(color: c.ink)),
               const SizedBox(height: 2),
               OpenLabel(venue),
             ],

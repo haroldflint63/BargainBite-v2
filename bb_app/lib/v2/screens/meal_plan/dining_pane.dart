@@ -26,8 +26,7 @@ class DiningPane extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Dining dollars for this week',
-                  style: BBText.h3.copyWith(color: c.ink)),
+              const Heading('Dining dollars for this week', style: BBText.h3),
               const SizedBox(height: 4),
               Text(
                   'BargainByte cannot see your campus account. Set the amount '
@@ -65,8 +64,7 @@ class DiningPane extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Where you will eat',
-                  style: BBText.h3.copyWith(color: c.ink)),
+              const Heading('Where you will eat', style: BBText.h3),
               const SizedBox(height: 8),
               if (visits.isEmpty)
                 Text('Every planned meal is cooked at home.',

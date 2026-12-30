@@ -21,9 +21,10 @@ import 'services/browser_stub.dart'
     if (dart.library.js_interop) 'services/browser_web.dart';
 import 'theme/bb_theme.dart';
 import 'widgets/bb_widgets.dart';
+import 'widgets/page_region.dart';
 
 /// The app's frame: a bottom bar on phones, a side bar on wider screens.
-/// Ctrl+K or Cmd+K opens the assistant from anywhere.
+/// Ctrl+K or Cmd+K goes to the assistant's question field.
 class BBV2Shell extends StatefulWidget {
   const BBV2Shell({super.key});
 
@@ -32,9 +33,17 @@ class BBV2Shell extends StatefulWidget {
 }
 
 class _BBV2ShellState extends State<BBV2Shell> {
+  /// Where the next Tab key starts after a page opens.
+  final _content = FocusNode(debugLabel: 'content', skipTraversal: true);
+  final _question = FocusNode(debugLabel: 'question');
+  late final _nav = context.read<AppNav>();
+  late AppPage _page;
+
   @override
   void initState() {
     super.initState();
+    _page = _nav.page;
+    _nav.addListener(_onNavigate);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final state = context.read<BBAppState>();
       state.primeLoad();
@@ -46,10 +55,35 @@ class _BBV2ShellState extends State<BBV2Shell> {
     });
   }
 
-  static Widget _screen(AppPage page) => switch (page) {
+  @override
+  void dispose() {
+    _nav.removeListener(_onNavigate);
+    _content.dispose();
+    _question.dispose();
+    super.dispose();
+  }
+
+  void _onNavigate() {
+    if (_nav.page == _page) return;
+    _page = _nav.page;
+    _content.requestFocus();
+  }
+
+  void _skipMenu() {
+    _content.requestFocus();
+    // After Flutter has taken the focus off the link.
+    WidgetsBinding.instance.addPostFrameCallback((_) => readFromTitle());
+  }
+
+  void _ask() {
+    _nav.open(AppPage.ask);
+    _question.requestFocus();
+  }
+
+  Widget _screen(AppPage page) => switch (page) {
         AppPage.home => const HomeScreen(),
         AppPage.deals => const DealsScreen(),
-        AppPage.ask => const AskScreen(),
+        AppPage.ask => AskScreen(question: _question),
         AppPage.map => const MapScreen(),
         AppPage.plan => const MealPlanScreen(),
         AppPage.recipes => const RecipesScreen(),
@@ -64,40 +98,84 @@ class _BBV2ShellState extends State<BBV2Shell> {
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
+    final wide = BBBreakpoints.isWide(context);
     final nav = context.watch<AppNav>();
-    void openAsk() => nav.open(AppPage.ask);
     final body = AnimatedSwitcher(
       duration: BBTokens.fast,
-      child: Center(
+      child: PageRegion(
         key: ValueKey(nav.page),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: nav.page.maxWidth),
-          child: _screen(nav.page),
+        title: nav.page.label,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: nav.page.maxWidth),
+            child: _screen(nav.page),
+          ),
         ),
       ),
     );
+    // The Tab key goes through the menu and the page one after the other.
+    final content = FocusTraversalGroup(
+      child: Stack(fit: StackFit.passthrough, children: [
+        body,
+        // In the corner, so that Tab goes on to the first control.
+        Positioned(
+          left: 0,
+          top: 0,
+          width: 1,
+          height: 1,
+          child: Focus(
+              focusNode: _content,
+              includeSemantics: false,
+              child: const SizedBox()),
+        ),
+      ]),
+    );
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): openAsk,
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true): openAsk,
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _ask,
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): _ask,
       },
       child: Focus(
         autofocus: true,
+        skipTraversal: true,
+        includeSemantics: false,
         child: Scaffold(
           backgroundColor: c.bg,
           body: wide
               ? Row(children: [
-                  _SideBar(selected: nav.page, onSelect: nav.open),
-                  Expanded(child: body),
+                  _Navigation(
+                    child: _SideBar(
+                      selected: nav.page,
+                      onSelect: nav.open,
+                      onSkip: _skipMenu,
+                    ),
+                  ),
+                  Expanded(child: content),
                 ])
-              : body,
-          bottomNavigationBar:
-              wide ? null : _BottomBar(selected: nav.page, onSelect: nav.open),
+              : content,
+          bottomNavigationBar: wide
+              ? null
+              : _Navigation(
+                  child: _BottomBar(selected: nav.page, onSelect: nav.open)),
         ),
       ),
     );
   }
+}
+
+/// web/accessibility.js turns this into a navigation landmark.
+class _Navigation extends StatelessWidget {
+  const _Navigation({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        identifier: 'navigation',
+        container: true,
+        explicitChildNodes: true,
+        child: FocusTraversalGroup(child: child),
+      );
 }
 
 class Wordmark extends StatelessWidget {
@@ -127,10 +205,17 @@ class Wordmark extends StatelessWidget {
 }
 
 class _SideBar extends StatelessWidget {
-  const _SideBar({required this.selected, required this.onSelect});
+  const _SideBar({
+    required this.selected,
+    required this.onSelect,
+    required this.onSkip,
+  });
 
   final AppPage selected;
   final ValueChanged<AppPage> onSelect;
+
+  /// Moves the keyboard past the links.
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -142,26 +227,57 @@ class _SideBar extends StatelessWidget {
         border: Border(right: BorderSide(color: c.divider)),
       ),
       child: SafeArea(
-        child: ListView(padding: const EdgeInsets.all(12), children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(8, 10, 8, 20),
-            child: Align(alignment: Alignment.centerLeft, child: Wordmark()),
-          ),
-          for (final page in AppPage.values.where((p) => p.listed))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: _PageLink(page,
-                  selected: page == selected, onTap: () => onSelect(page)),
+        child: Stack(children: [
+          ListView(padding: const EdgeInsets.all(12), children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(8, 10, 8, 20),
+              child: Align(alignment: Alignment.centerLeft, child: Wordmark()),
             ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 20, 12, 8),
-            child: Text('Ctrl+K or ⌘K opens Ask AI',
-                style: BBText.caption.copyWith(color: c.muted)),
-          ),
+            for (final page in AppPage.values.where((p) => p.listed))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: _PageLink(page,
+                    selected: page == selected, onTap: () => onSelect(page)),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 20, 12, 8),
+              child: Text('Ctrl+K or ⌘K opens Ask AI',
+                  style: BBText.caption.copyWith(color: c.muted)),
+            ),
+          ]),
+          Positioned(left: 12, top: 12, child: _SkipLink(onSkip)),
         ]),
       ),
     );
   }
+}
+
+/// Shows only while it has the keyboard focus, as on most websites.
+class _SkipLink extends StatefulWidget {
+  const _SkipLink(this.onPressed);
+
+  final VoidCallback onPressed;
+
+  @override
+  State<_SkipLink> createState() => _SkipLinkState();
+}
+
+class _SkipLinkState extends State<_SkipLink> {
+  bool _shown = false;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        ignoring: !_shown,
+        child: Opacity(
+          opacity: _shown ? 1 : 0,
+          alwaysIncludeSemantics: true,
+          child: FilledButton(
+            onFocusChange: (focused) => setState(() => _shown = focused),
+            onPressed: widget.onPressed,
+            child: const Text('Skip to content'),
+          ),
+        ),
+      );
 }
 
 class _PageLink extends StatelessWidget {
@@ -175,6 +291,8 @@ class _PageLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
     return Semantics(
+      container: true,
+      button: true,
       selected: selected,
       child: Material(
         color: selected ? c.brand.withValues(alpha: 0.08) : Colors.transparent,
@@ -221,6 +339,10 @@ class _BottomBar extends StatelessWidget {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 0, 0, 8),
+              child: PanelTitle('More pages'),
+            ),
             for (final page in AppPage.values)
               if (page.listed && !_pages.contains(page))
                 _PageLink(page,

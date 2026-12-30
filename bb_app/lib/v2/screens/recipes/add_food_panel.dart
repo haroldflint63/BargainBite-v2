@@ -121,82 +121,68 @@ class _AddFoodPanelState extends State<AddFoodPanel> {
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Add food', style: BBText.h2.copyWith(color: c.ink)),
-          const SizedBox(height: 4),
-          Text(
-            'Use a photo of your groceries. It is sent to Groq to be read, and '
-            'BargainByte does not keep it.',
-            style: BBText.body.copyWith(color: c.muted),
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _photo,
-            icon: const Icon(Icons.photo_camera_outlined, size: 20),
-            label: const Text('Choose a photo'),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _barcode,
-            keyboardType: TextInputType.number,
-            maxLength: 14,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onSubmitted: (_) => _lookUp(),
-            decoration: InputDecoration(
-              labelText: 'Barcode number',
-              helperText: 'Looked up on Open Food Facts',
-              counterText: '',
-              suffixIcon: IconButton(
-                tooltip: 'Look up',
-                onPressed: _busy ? null : _lookUp,
-                icon: const Icon(Icons.search_rounded),
-              ),
-            ),
-          ),
-          if (_busy)
-            const Padding(
-              padding: EdgeInsets.only(top: 16),
-              child: LinearProgressIndicator(semanticsLabel: 'Reading'),
-            ),
-          if (_message case final message?)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Semantics(
-                liveRegion: true,
-                child:
-                    Text(message, style: BBText.body.copyWith(color: c.link)),
-              ),
-            ),
-          if (_found.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            Text('Check the list',
-                style: BBText.bodyStrong.copyWith(color: c.ink)),
-            for (final item in _found)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _chosen.contains(item),
-                onChanged: (on) => setState(
-                    () => on! ? _chosen.add(item) : _chosen.remove(item)),
-                title:
-                    Text(item.name, style: BBText.body.copyWith(color: c.ink)),
-                subtitle: item.foodId == null
-                    ? Text('Not an ingredient our recipes use',
-                        style: BBText.caption.copyWith(color: c.muted))
-                    : null,
-              ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _chosen.isEmpty ? null : _save,
-              child: Text('Add ${_chosen.length} to my pantry'),
-            ),
-          ],
-        ],
+    return PanelBody(title: 'Add food', stretch: true, children: [
+      const SizedBox(height: 4),
+      Text(
+        'Use a photo of your groceries. It is sent to Groq to be read, and '
+        'BargainByte does not keep it.',
+        style: BBText.body.copyWith(color: c.muted),
       ),
-    );
+      const SizedBox(height: 16),
+      OutlinedButton.icon(
+        onPressed: _busy ? null : _photo,
+        icon: const Icon(Icons.photo_camera_outlined, size: 20),
+        label: const Text('Choose a photo'),
+      ),
+      const SizedBox(height: 16),
+      TextField(
+        controller: _barcode,
+        keyboardType: TextInputType.number,
+        maxLength: 14,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        onSubmitted: (_) => _lookUp(),
+        decoration: InputDecoration(
+          labelText: 'Barcode number',
+          helperText: 'Looked up on Open Food Facts',
+          counterText: '',
+          suffixIcon: IconButton(
+            tooltip: 'Look up',
+            onPressed: _busy ? null : _lookUp,
+            icon: const Icon(Icons.search_rounded),
+          ),
+        ),
+      ),
+      if (_busy)
+        const Padding(
+          padding: EdgeInsets.only(top: 16),
+          child: LinearProgressIndicator(semanticsLabel: 'Reading'),
+        ),
+      if (_message case final message?)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: ErrorText(message),
+        ),
+      if (_found.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        Text('Check the list', style: BBText.bodyStrong.copyWith(color: c.ink)),
+        for (final item in _found)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _chosen.contains(item),
+            onChanged: (on) =>
+                setState(() => on! ? _chosen.add(item) : _chosen.remove(item)),
+            title: Text(item.name, style: BBText.body.copyWith(color: c.ink)),
+            subtitle: item.foodId == null
+                ? Text('Not an ingredient our recipes use',
+                    style: BBText.caption.copyWith(color: c.muted))
+                : null,
+          ),
+        const SizedBox(height: 12),
+        FilledButton(
+          onPressed: _chosen.isEmpty ? null : _save,
+          child: Text('Add ${_chosen.length} to my pantry'),
+        ),
+      ],
+    ]);
   }
 }

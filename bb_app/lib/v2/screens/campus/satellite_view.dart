@@ -89,7 +89,7 @@ class _SatelliteViewState extends State<SatelliteView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Clouds from space', style: BBText.h3.copyWith(color: c.ink)),
+          const Heading('Clouds from space', style: BBText.h3),
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(BBTokens.r12),
@@ -117,7 +117,7 @@ class _SatelliteViewState extends State<SatelliteView> {
     if (_loading) return const SkeletonBox(height: double.infinity, radius: 0);
     if (_frames.isEmpty) {
       return ColoredBox(
-        color: c.divider,
+        color: c.bg,
         child: Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const DataTag(DataKind.unavailable),

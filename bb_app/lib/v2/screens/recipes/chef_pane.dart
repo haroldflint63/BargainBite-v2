@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../agent/ask_controller.dart';
 import '../../nav.dart';
 import '../../theme/bb_theme.dart';
+import '../../widgets/bb_widgets.dart';
 import '../ask/ask_composer.dart';
 
 /// Cooking questions for the assistant. Its answers open on the Ask page.
@@ -32,8 +33,7 @@ class ChefPane extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('What do you feel like eating?',
-            style: BBText.h2.copyWith(color: c.ink)),
+        const Heading('What do you feel like eating?'),
         const SizedBox(height: 4),
         Text(
           'The AI chef searches these recipes and knows your equipment, diet, '
@@ -41,7 +41,7 @@ class ChefPane extends StatelessWidget {
           style: BBText.body.copyWith(color: c.muted),
         ),
         const SizedBox(height: 16),
-        AskComposer(onSend: send, hint: 'Describe a meal or an ingredient'),
+        AskComposer(onSend: send, hint: 'Describe a meal or ingredient'),
         const SizedBox(height: 16),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final text in _examples)

@@ -74,7 +74,7 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
           children: [
             const PageHeader(
@@ -92,7 +92,7 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
             const SizedBox(height: 32),
             _delay(c),
             const SizedBox(height: 32),
-            _title(c, 'Overhead is not the same as online'),
+            const Heading('Overhead is not the same as online'),
             const SizedBox(height: 4),
             Text(
               'Counts the satellites of one internet network that are above '
@@ -108,11 +108,6 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
     );
   }
 
-  Widget _title(BBColors c, String text) => Semantics(
-        header: true,
-        child: Text(text, style: BBText.h2.copyWith(color: c.ink)),
-      );
-
   Widget _positions(BBColors c, Map<ImagingSatellite, Orbit> orbits) {
     final now = DateTime.now().toUtc();
     final orbit = orbits[_selected]!;
@@ -121,7 +116,7 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _title(c, 'Where they are now'),
+        const Heading('Where they are now'),
         const SizedBox(height: 12),
         FilterRow(children: [
           for (final satellite in orbits.keys)
@@ -167,7 +162,7 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
   Widget _nextPasses(BBColors c) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _title(c, 'When a camera can next see campus'),
+          const Heading('When a camera can next see campus'),
           const SizedBox(height: 4),
           Text(
             'Daylight passes in the next 10 days. Clouds can still hide the '
@@ -226,7 +221,7 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
   Widget _delay(BBColors c) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _title(c, 'Why height matters for satellite internet'),
+          const Heading('Why height matters for satellite internet'),
           const SizedBox(height: 4),
           Text(
             'The shortest possible round trip through one satellite that is 45° '

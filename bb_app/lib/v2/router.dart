@@ -6,6 +6,7 @@ import 'screens/recipes/recipe_loader.dart';
 import 'screens/recipes/recipe_page.dart';
 import 'services/mealdb_service.dart';
 import 'theme/bb_theme.dart';
+import 'widgets/page_region.dart';
 
 class AppRouteParser extends RouteInformationParser<Uri> {
   const AppRouteParser();
@@ -61,14 +62,14 @@ class AppRouterDelegate extends RouterDelegate<Uri>
         child: Navigator(
           key: navigatorKey,
           pages: [
-            MaterialPage(child: shell),
+            ScreenPage(child: shell),
             for (final id in nav.recipes)
-              MaterialPage(
+              ScreenPage(
                 key: ValueKey(id),
                 child: RecipeLoader(id, builder: RecipePage.new),
               ),
             if (nav.cooking)
-              MaterialPage(
+              ScreenPage(
                 key: _cookKey,
                 child: RecipeLoader(nav.recipes.last, builder: CookScreen.new),
               ),

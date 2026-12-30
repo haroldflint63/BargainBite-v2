@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/amounts.dart';
 import '../../data/bb_state.dart';
@@ -11,6 +10,8 @@ import '../../data/recipe_search.dart';
 import '../../nav.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/outside_link.dart';
+import '../../widgets/page_region.dart';
 import '../ask/ask_recipe_panel.dart';
 import 'add_to_plan_panel.dart';
 import 'log_meal_panel.dart';
@@ -61,7 +62,7 @@ class _RecipePageState extends State<RecipePage> {
     final rules = context.watch<BBAppState>().rules;
     final conflict = rules.conflict(recipe);
     final related = relatedRecipes(recipe, rules);
-    final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
+    final wide = BBBreakpoints.isWide(context);
     final ingredients = _Ingredients(
       recipe,
       factor: _factor,
@@ -72,64 +73,68 @@ class _RecipePageState extends State<RecipePage> {
     );
     final method = _Method(recipe);
 
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(
-        title: const Text('Recipe'),
-        actions: [
-          IconButton(
-            tooltip: 'Copy a link to this recipe',
-            icon: const Icon(Icons.link_rounded),
-            onPressed: _copyLink,
-          ),
-          const SizedBox(width: 4),
-          FavoriteButton(recipe),
-          const SizedBox(width: 12),
-        ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1000),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
-            children: [
-              _header(c, wide),
-              const SizedBox(height: 16),
-              if (conflict != null) _conflictNote(c, conflict),
-              _facts(c),
-              const SizedBox(height: 16),
-              _actions(),
-              const SizedBox(height: 28),
-              if (wide)
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(flex: 2, child: ingredients),
-                  const SizedBox(width: 32),
-                  Expanded(flex: 3, child: method),
-                ])
-              else ...[
-                ingredients,
-                const SizedBox(height: 28),
-                method,
-              ],
-              const SizedBox(height: 28),
-              if (recipe.videoId != null) ...[
-                _heading(c, 'Related video'),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: RecipeVideo(recipe),
-                  ),
-                ),
+    return PageRegion(
+      title: recipe.name,
+      child: Scaffold(
+        backgroundColor: c.bg,
+        appBar: AppBar(
+          excludeHeaderSemantics: true, // The name below is the heading.
+          title: const Text('Recipe'),
+          actions: [
+            IconButton(
+              tooltip: 'Copy a link to this recipe',
+              icon: const Icon(Icons.link_rounded),
+              onPressed: _copyLink,
+            ),
+            const SizedBox(width: 4),
+            FavoriteButton(recipe),
+            const SizedBox(width: 12),
+          ],
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1000),
+            child: PageList(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+              children: [
+                _header(c, wide),
                 const SizedBox(height: 16),
-              ],
-              _details(c),
-              if (related.isNotEmpty) ...[
+                if (conflict != null) _conflictNote(c, conflict),
+                _facts(c),
+                const SizedBox(height: 16),
+                _actions(),
                 const SizedBox(height: 28),
-                _heading(c, 'Similar recipes'),
-                RecipeGrid(related, minColumnWidth: 220),
+                if (wide)
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(flex: 2, child: ingredients),
+                    const SizedBox(width: 32),
+                    Expanded(flex: 3, child: method),
+                  ])
+                else ...[
+                  ingredients,
+                  const SizedBox(height: 28),
+                  method,
+                ],
+                const SizedBox(height: 28),
+                if (recipe.videoId != null) ...[
+                  _heading('Related video'),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 640),
+                      child: RecipeVideo(recipe),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                _details(c),
+                if (related.isNotEmpty) ...[
+                  const SizedBox(height: 28),
+                  _heading('Similar recipes'),
+                  RecipeGrid(related, minColumnWidth: 220),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -144,10 +149,7 @@ class _RecipePageState extends State<RecipePage> {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(recipe.name, style: BBText.h1.copyWith(color: c.ink)),
-        ),
+        Heading.page(recipe.name),
         if (recipe.summary case final summary?) ...[
           const SizedBox(height: 8),
           Text(summary, style: BBText.body.copyWith(color: c.muted)),
@@ -164,8 +166,8 @@ class _RecipePageState extends State<RecipePage> {
         ]),
         if (recipe.photoCredit case final credit?) ...[
           const SizedBox(height: 8),
-          _Link('Photo of a similar dish: $credit', recipe.photoPage,
-              quiet: true),
+          OutsideLink.quiet(
+              context, 'Photo of a similar dish: $credit', recipe.photoPage!),
         ],
       ],
     );
@@ -335,7 +337,7 @@ class _RecipePageState extends State<RecipePage> {
             c,
             'Refrigerate leftovers within 2 hours, or 1 hour when it is above '
             '90°F. Eat them within 3 to 4 days.'),
-        const _Link('Advice from FoodSafety.gov',
+        const OutsideLink('Advice from FoodSafety.gov',
             'https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts'),
       ]),
       _Section(title: 'About this recipe', children: [
@@ -353,8 +355,8 @@ class _RecipePageState extends State<RecipePage> {
               c,
               'Easy means no stovetop or oven. With one of those, up to five '
               'steps is medium, and more takes practice.'),
-        if (recipe.sourceUrl != null)
-          _Link('Open the original on ${recipe.sourceName}', recipe.sourceUrl),
+        if (recipe.sourceUrl case final url?)
+          OutsideLink('Open the original on ${recipe.sourceName}', url),
         if (recipe.updated case final date?) _para(c, 'Last checked $date.'),
         _para(
             c,
@@ -420,7 +422,7 @@ class _Ingredients extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _heading(c, 'Ingredients'),
+        _heading('Ingredients'),
         if (onServings case final change?)
           Row(children: [
             IconButton.outlined(
@@ -480,7 +482,7 @@ class _Ingredients extends StatelessWidget {
             ]),
           ),
         const SizedBox(height: 20),
-        _heading(c, 'Equipment'),
+        _heading('Equipment'),
         Text(
           recipe.category == EquipmentCategory.unknown
               ? 'Not listed. Read the steps before you start.'
@@ -500,12 +502,9 @@ class _Ingredients extends StatelessWidget {
   }
 }
 
-Widget _heading(BBColors c, String text) => Padding(
+Widget _heading(String text) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Semantics(
-        header: true,
-        child: Text(text, style: BBText.h2.copyWith(color: c.ink)),
-      ),
+      child: Heading(text),
     );
 
 class _Method extends StatelessWidget {
@@ -519,7 +518,7 @@ class _Method extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _heading(c, 'Steps'),
+        _heading('Steps'),
         if (recipe.method.isEmpty)
           Text('This source has no written steps.',
               style: BBText.body.copyWith(color: c.muted)),
@@ -590,26 +589,4 @@ class _Section extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Link extends StatelessWidget {
-  const _Link(this.label, this.url, {this.quiet = false});
-
-  final String label;
-  final String? url;
-
-  /// For credits, which should not compete with the page.
-  final bool quiet;
-
-  @override
-  Widget build(BuildContext context) => TextButton.icon(
-        style: TextButton.styleFrom(
-          padding: EdgeInsets.zero,
-          foregroundColor: quiet ? BBColors.of(context).muted : null,
-          textStyle: quiet ? BBText.caption : null,
-        ),
-        onPressed: url == null ? null : () => launchUrl(Uri.parse(url!)),
-        icon: Icon(Icons.open_in_new_rounded, size: quiet ? 14 : 16),
-        label: Text(label),
-      );
 }

@@ -32,7 +32,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
           children: [
             const PageHeader(
@@ -93,6 +93,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
           Text(saved < 0 ? 'Spent above your usual' : 'Saved so far',
               style: BBText.caption.copyWith(color: c.muted)),
           Text(formatCents(saved.abs()),
+              textScaler: BBText.largeScaler(context),
               style: BBText.display.copyWith(color: c.ink)),
           const SizedBox(height: 8),
           Text(
@@ -120,6 +121,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
           Text(over ? 'Over budget this week' : 'Left to spend this week',
               style: BBText.caption.copyWith(color: c.muted)),
           Text('\$${left.abs().toStringAsFixed(2)}',
+              textScaler: BBText.largeScaler(context),
               style: BBText.display.copyWith(color: c.ink)),
           const SizedBox(height: 12),
           LinearProgressIndicator(
@@ -168,7 +170,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
         onChanged: (p) => setState(() => _period = p),
       ),
       const SizedBox(height: 16),
-      if (MediaQuery.sizeOf(context).width < BBBreakpoints.wide)
+      if (!BBBreakpoints.isWide(context))
         GlassCard(
           child: Column(children: [
             for (final (label, value) in totals)
@@ -222,8 +224,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Spending by place',
-                  style: BBText.h3.copyWith(color: c.ink)),
+              const Heading('Spending by place', style: BBText.h3),
               const SizedBox(height: 4),
               AmountBars([
                 for (final (:place, :cents, :meals) in places.take(8))
@@ -301,7 +302,7 @@ class _SavingsScreenState extends State<SavingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: BBText.h3.copyWith(color: c.ink)),
+            Heading(title, style: BBText.h3),
             const SizedBox(height: 8),
             ...rows,
           ],

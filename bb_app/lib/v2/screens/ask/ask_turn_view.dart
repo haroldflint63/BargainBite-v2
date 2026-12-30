@@ -39,8 +39,13 @@ class AskTurnView extends StatelessWidget {
                 color: c.brand,
                 borderRadius: BorderRadius.circular(BBTokens.r20),
               ),
-              child: Text(turn.question,
-                  style: BBText.body.copyWith(color: Colors.white)),
+              child: Semantics(
+                container: true,
+                header: true,
+                headingLevel: 2,
+                child: Text(turn.question,
+                    style: BBText.body.copyWith(color: Colors.white)),
+              ),
             )
                 .animate()
                 .fadeIn(duration: BBTokens.fast)
@@ -81,12 +86,12 @@ class AskTurnView extends StatelessWidget {
   List<Widget> _answer(BuildContext context, BBColors c, AgentAnswer answer) {
     return [
       const SizedBox(height: 4),
-      Semantics(
-        liveRegion: true,
-        child: SelectableText(answer.text,
-            style: BBText.body
-                .copyWith(color: c.ink, fontSize: 15.5, height: 1.5)),
-      ).animate().fadeIn(duration: BBTokens.med),
+      CopyText(answer.text,
+              liveRegion: true,
+              style: BBText.body
+                  .copyWith(color: c.ink, fontSize: 15.5, height: 1.5))
+          .animate()
+          .fadeIn(duration: BBTokens.med),
       if (answer.note case final note?) ...[
         const SizedBox(height: 12),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -143,7 +148,7 @@ class AskTurnView extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: GlassCard(
-        borderColor: decision == null ? c.brand : null,
+        borderColor: decision == null ? c.link : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

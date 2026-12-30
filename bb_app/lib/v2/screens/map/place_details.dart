@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../campus/route_finder.dart';
 import '../../campus/walk_planner.dart';
@@ -11,6 +10,7 @@ import '../../planner/outdoor_advice.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/deal_card.dart';
+import '../../widgets/outside_link.dart';
 import 'place_list.dart';
 
 /// One place: the facts, how to walk there, and its deals.
@@ -66,10 +66,7 @@ class PlaceDetails extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_rounded, size: 18),
           label: const Text('All places'),
         ),
-        Semantics(
-          header: true,
-          child: Text(venue.name, style: BBText.h2.copyWith(color: c.ink)),
-        ),
+        Heading(venue.name, level: 1),
         const SizedBox(height: 4),
         Text('${venue.kind}, ${venue.location.label}',
             style: BBText.body.copyWith(color: c.muted)),
@@ -85,7 +82,7 @@ class PlaceDetails extends StatelessWidget {
         _walk(context, state, c),
         if (deals.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text('Deals here', style: BBText.h3.copyWith(color: c.ink)),
+          const Heading('Deals here', level: 3, style: BBText.h3),
           const SizedBox(height: 8),
           for (final d in deals)
             Padding(
@@ -105,21 +102,16 @@ class PlaceDetails extends StatelessWidget {
         ],
         const SizedBox(height: 16),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          OutlinedButton.icon(
-            onPressed: () => launchUrl(Uri.parse(menu)),
-            icon: const Icon(Icons.menu_book_outlined, size: 18),
-            label: const Text('CSUN menu'),
-          ),
-          OutlinedButton.icon(
-            onPressed: () =>
-                launchUrl(Uri.https('www.google.com', '/maps/dir/', {
-              'api': '1',
-              'origin': '${from.latitude},${from.longitude}',
-              'destination': '${venue.lat},${venue.lng}',
-              'travelmode': 'walking',
-            })),
-            icon: const Icon(Icons.directions_walk_rounded, size: 18),
-            label: const Text('Google Maps'),
+          OutsideLink('CSUN menu', menu, icon: Icons.menu_book_outlined),
+          OutsideLink(
+            'Google Maps',
+            '${Uri.https('www.google.com', '/maps/dir/', {
+                  'api': '1',
+                  'origin': '${from.latitude},${from.longitude}',
+                  'destination': '${venue.lat},${venue.lng}',
+                  'travelmode': 'walking',
+                })}',
+            icon: Icons.directions_walk_rounded,
           ),
         ]),
       ],
@@ -136,7 +128,7 @@ class PlaceDetails extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Walk from $fromLabel', style: BBText.h3.copyWith(color: c.ink)),
+          Heading('Walk from $fromLabel', level: 3, style: BBText.h3),
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final option in RouteChoice.values)

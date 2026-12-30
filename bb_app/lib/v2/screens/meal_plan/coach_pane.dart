@@ -30,7 +30,7 @@ class CoachPane extends StatelessWidget {
               tone: BadgeTone.ai,
             )
           else
-            Text('Tips for this week', style: BBText.h3.copyWith(color: c.ink)),
+            const Heading('Tips for this week', style: BBText.h3),
           const SizedBox(height: 12),
           if (text case final advice?)
             Text(advice,

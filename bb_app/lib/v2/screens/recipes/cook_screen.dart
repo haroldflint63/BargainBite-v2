@@ -14,6 +14,7 @@ import '../../data/recipe_search.dart';
 import '../../nav.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/page_region.dart';
 import '../ask/ask_recipe_panel.dart';
 import 'log_meal_panel.dart';
 import 'recipe_card.dart';
@@ -38,7 +39,7 @@ class _CookScreenState extends State<CookScreen> {
 
   late final CookDevice _device = widget.device ?? CookDevice();
   late final _timers = CookTimers(ring: _device.ring, onDone: _timerDone);
-  final _focus = FocusNode();
+  final _focus = FocusNode(skipTraversal: true);
   final _pages = PageController();
 
   /// 0 is the ingredient checklist. The steps follow, then the finish page.
@@ -205,7 +206,7 @@ class _CookScreenState extends State<CookScreen> {
     final c = BBColors.of(context);
     final size = MediaQuery.sizeOf(context);
     final hasVideo = recipe.videoId != null && _showVideo;
-    final beside = hasVideo && size.width >= BBBreakpoints.wide;
+    final beside = hasVideo && BBBreakpoints.isWide(context);
     final steps = Column(children: [
       Expanded(
         child: PageView.builder(
@@ -233,61 +234,70 @@ class _CookScreenState extends State<CookScreen> {
       _navigation(),
     ]);
 
-    return Focus(
-      focusNode: _focus,
-      autofocus: true,
-      includeSemantics: false,
-      onKeyEvent: _onKey,
-      child: Scaffold(
-        backgroundColor: c.bg,
-        appBar: _bar(c),
-        body: Column(children: [
-          if (_listening) const _ListeningNote(),
-          ListenableBuilder(
-            listenable: _timers,
-            builder: (context, _) => Wrap(children: [
-              for (final step in _timers.running)
-                if (step != _step)
-                  TextButton.icon(
-                    onPressed: () => _go(step + 1),
-                    icon: const Icon(Icons.timer_outlined, size: 18),
-                    label: Text(
-                        'Step ${step + 1}: ${_clock(_timers.left(step)!)}'),
-                  ),
-            ]),
-          ),
-          Expanded(
-            child: beside
-                ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(
-                      flex: 3,
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(24, 24, 0, 24),
-                        child: RecipeVideo(recipe),
-                      ),
+    return PageRegion(
+      title: 'Cook ${recipe.name}',
+      child: Focus(
+        focusNode: _focus,
+        autofocus: true,
+        includeSemantics: false,
+        onKeyEvent: _onKey,
+        child: Scaffold(
+          backgroundColor: c.bg,
+          appBar: _bar(c),
+          body: Column(children: [
+            if (_listening) const _ListeningNote(),
+            ListenableBuilder(
+              listenable: _timers,
+              builder: (context, _) => Wrap(children: [
+                for (final step in _timers.running)
+                  if (step != _step)
+                    TextButton.icon(
+                      onPressed: () => _go(step + 1),
+                      icon: const Icon(Icons.timer_outlined, size: 18),
+                      label: Text(
+                          'Step ${step + 1}: ${_clock(_timers.left(step)!)}'),
                     ),
-                    Expanded(flex: 2, child: steps),
-                  ])
-                : Column(children: [
-                    if (hasVideo)
-                      ConstrainedBox(
-                        constraints:
-                            BoxConstraints(maxHeight: size.height * 0.34),
-                        child: AspectRatio(
-                          aspectRatio: 16 / 9,
-                          child: VideoPlayer(recipe),
+              ]),
+            ),
+            Expanded(
+              child: beside
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                          Expanded(
+                            flex: 3,
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(24, 24, 0, 24),
+                              child: RecipeVideo(recipe),
+                            ),
+                          ),
+                          Expanded(flex: 2, child: steps),
+                        ])
+                  : Column(children: [
+                      if (hasVideo)
+                        ConstrainedBox(
+                          constraints:
+                              BoxConstraints(maxHeight: size.height * 0.34),
+                          child: AspectRatio(
+                            aspectRatio: 16 / 9,
+                            child: VideoPlayer(recipe),
+                          ),
                         ),
-                      ),
-                    Expanded(child: steps),
-                  ]),
-          ),
-        ]),
+                      Expanded(child: steps),
+                    ]),
+            ),
+          ]),
+        ),
       ),
     );
   }
 
   AppBar _bar(BBColors c) => AppBar(
-        title: Text(recipe.name),
+        excludeHeaderSemantics: true, // It has a heading already.
+        // The buttons leave no room for the name on a phone. It is on the
+        // first page there.
+        title: Heading(BBBreakpoints.isWide(context) ? recipe.name : 'Cooking',
+            level: 1, style: BBText.h3),
         actions: [
           if (recipe.videoId != null)
             IconButton(
@@ -324,47 +334,57 @@ class _CookScreenState extends State<CookScreen> {
         ),
       );
 
-  Widget _navigation() => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            Expanded(
-              child: SizedBox(
-                height: 60,
-                child: OutlinedButton(
-                  onPressed: _page == 0 ? null : () => _press(_page - 1),
-                  child: const Text('Previous'),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 2,
-              child: SizedBox(
-                height: 60,
-                child: FilledButton(
-                  onPressed: _page == _last
-                      ? () => Navigator.pop(context)
-                      : () => _press(_page + 1),
-                  child: Text(_page == 0
-                      ? 'Start step 1'
-                      : _page == _last
-                          ? 'Close'
-                          : _page == _steps.length
-                              ? 'Finish'
-                              : 'Next step'),
-                ),
-              ),
-            ),
-          ]),
-        ),
-      );
+  Widget _navigation() {
+    final back = SizedBox(
+      height: 60,
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+        onPressed: _page == 0 ? null : () => _press(_page - 1),
+        child: const Text('Previous'),
+      ),
+    );
+    final next = SizedBox(
+      height: 60,
+      child: FilledButton(
+        onPressed: _page == _last
+            ? () => Navigator.pop(context)
+            : () => _press(_page + 1),
+        child: Text(_page == 0
+            ? 'Start step 1'
+            : _page == _last
+                ? 'Close'
+                : _page == _steps.length
+                    ? 'Finish'
+                    : 'Next step'),
+      ),
+    );
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: BBBreakpoints.isLargeText(context)
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [next, back])
+            : Row(spacing: 12, children: [
+                Expanded(child: back),
+                Expanded(flex: 2, child: next),
+              ]),
+      ),
+    );
+  }
 
   Widget _firstPage(BBColors c) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _title(c, 'Gather your ingredients'),
+          if (!BBBreakpoints.isWide(context)) ...[
+            Text(recipe.name,
+                style: BBText.bodyStrong.copyWith(color: c.muted)),
+            const SizedBox(height: 4),
+          ],
+          const Heading('Gather your ingredients', style: BBText.h1),
           if (_servings case final n?) ...[
             const SizedBox(height: 4),
             Text(
@@ -441,7 +461,7 @@ class _CookScreenState extends State<CookScreen> {
           icon: const Icon(Icons.auto_awesome_outlined, size: 18),
           label: const Text('Ask the AI chef'),
         ),
-        if (MediaQuery.sizeOf(context).width >= BBBreakpoints.wide)
+        if (BBBreakpoints.isWide(context))
           Text(
               'Arrow keys change steps.'
               '${step.seconds > 0 ? ' The space bar starts the timer.' : ''}',
@@ -495,7 +515,7 @@ class _CookScreenState extends State<CookScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _title(c, 'Ready to eat'),
+        const Heading('Ready to eat', style: BBText.h1),
         const SizedBox(height: 12),
         Text(
             'Refrigerate leftovers within 2 hours, and eat them within 3 to '
@@ -510,18 +530,13 @@ class _CookScreenState extends State<CookScreen> {
           ),
         if (related.isNotEmpty) ...[
           const SizedBox(height: 32),
-          Text('Cook next', style: BBText.h2.copyWith(color: c.ink)),
+          const Heading('Cook next'),
           const SizedBox(height: 12),
           RecipeGrid(related, minColumnWidth: 220),
         ],
       ],
     );
   }
-
-  static Widget _title(BBColors c, String text) => Semantics(
-        header: true,
-        child: Text(text, style: BBText.h1.copyWith(color: c.ink)),
-      );
 
   /// Larger than the size set in the browser, never smaller.
   TextScaler get _scaler => TextScaler.linear(
@@ -569,47 +584,37 @@ class _HandsFreePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Cook hands-free', style: BBText.h2.copyWith(color: c.ink)),
-            const SizedBox(height: 8),
-            Text(
-              canListen
-                  ? 'Each step is read aloud. You can say next, back, repeat, '
-                      'start timer or stop timer.'
-                  : 'Each step is read aloud. This browser has no voice '
-                      'commands. Chrome, Edge and Safari do.',
-              style: BBText.body.copyWith(color: c.ink),
-            ),
-            if (canListen) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Your browser turns speech into words, and may send the sound '
-                'to its maker to do so. BargainByte does not record or keep '
-                'it. The microphone goes off when you leave this page.',
-                style: BBText.body.copyWith(color: c.muted),
-              ),
-            ],
-            const SizedBox(height: 16),
-            Wrap(spacing: 10, runSpacing: 10, children: [
-              if (canListen)
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Read aloud and listen'),
-                ),
-              OutlinedButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Only read aloud'),
-              ),
-            ]),
-          ],
-        ),
+    return PanelBody(title: 'Cook hands-free', children: [
+      const SizedBox(height: 8),
+      Text(
+        canListen
+            ? 'Each step is read aloud. You can say next, back, repeat, '
+                'start timer or stop timer.'
+            : 'Each step is read aloud. This browser has no voice '
+                'commands. Chrome, Edge and Safari do.',
+        style: BBText.body.copyWith(color: c.ink),
       ),
-    );
+      if (canListen) ...[
+        const SizedBox(height: 8),
+        Text(
+          'Your browser turns speech into words, and may send the sound '
+          'to its maker to do so. BargainByte does not record or keep '
+          'it. The microphone goes off when you leave this page.',
+          style: BBText.body.copyWith(color: c.muted),
+        ),
+      ],
+      const SizedBox(height: 16),
+      Wrap(spacing: 10, runSpacing: 10, children: [
+        if (canListen)
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Read aloud and listen'),
+          ),
+        OutlinedButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Only read aloud'),
+        ),
+      ]),
+    ]);
   }
 }

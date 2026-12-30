@@ -55,6 +55,9 @@ class BBAppState extends ChangeNotifier {
     _deletePending = saved['delete_account'] == true;
     _goal = MealGoal.values.asNameMap()[saved['goal']] ?? _goal;
     if (saved['dark'] case final bool dark) _darkMode = dark;
+    if (saved['text_size'] case final num size when textSizes.contains(size)) {
+      _textSize = size.toDouble();
+    }
     if (saved['prefer_dorm'] case final bool dorm) _preferDormCooking = dorm;
     if (saved['dining_balance'] case final num balance when balance >= 0) {
       _diningBalance = balance.toDouble();
@@ -125,6 +128,7 @@ class BBAppState extends ChangeNotifier {
         'home': _home.name,
         'goal': _goal.name,
         'dark': _darkMode,
+        'text_size': _textSize,
         'prefer_dorm': _preferDormCooking,
         'dining_balance': _diningBalance,
         'weekly_budget': _weeklyBudget,
@@ -374,6 +378,16 @@ class BBAppState extends ChangeNotifier {
       avoid: avoid ?? _rules.avoid,
     );
     _changed();
+  }
+
+  /// How much larger than normal the text is.
+  static const textSizes = [1.0, 1.25, 1.5, 2.0];
+  double _textSize = 1;
+  double get textSize => _textSize;
+  void setTextSize(double size) {
+    if (!textSizes.contains(size)) return;
+    _textSize = size;
+    notifyListeners();
   }
 
   bool _darkMode = false;

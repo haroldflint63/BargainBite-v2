@@ -12,6 +12,7 @@ import '../nav.dart';
 import '../shell.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
+import '../widgets/choice_field.dart';
 import '../widgets/food_tile.dart';
 import '../widgets/responsive_grid.dart';
 import 'home/food_filter.dart';
@@ -50,13 +51,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
           children: [
             _greeting(state, c),
             const SizedBox(height: 20),
             SearchField(
-              hint: 'Search meals, recipes and places',
+              hint: 'Search food and places',
               controller: _search,
               onChanged: (_) => setState(() {}),
             ),
@@ -78,39 +79,28 @@ class _HomeScreenState extends State<HomeScreen> {
       < 17 => 'Good afternoon',
       _ => 'Good evening',
     };
-    final compact = MediaQuery.sizeOf(context).width < BBBreakpoints.wide;
+    final compact = !BBBreakpoints.isWide(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (compact)
           const Padding(
               padding: EdgeInsets.only(bottom: 16), child: Wordmark()),
-        Semantics(
-          header: true,
-          child: Text(
-              state.name.isEmpty ? greeting : '$greeting, ${state.name}',
-              style: BBText.h1.copyWith(color: c.ink)),
-        ),
+        Heading.page(
+            state.name.isEmpty ? greeting : '$greeting, ${state.name}'),
         const SizedBox(height: 4),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
           runSpacing: 4,
           children: [
-            Text('Walking times are from',
-                style: BBText.body.copyWith(color: c.muted)),
+            ExcludeSemantics(
+              child: Text('Walking times are from',
+                  style: BBText.body.copyWith(color: c.muted)),
+            ),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 280),
-              child: DropdownButton<CampusBuilding>(
-                value: state.home,
-                isExpanded: true,
-                style: BBText.bodyStrong.copyWith(color: c.link),
-                items: [
-                  for (final b in CampusBuilding.values)
-                    DropdownMenuItem(value: b, child: Text(b.label)),
-                ],
-                onChanged: (b) => state.setHome(b!),
-              ),
+              child: const BuildingPicker(label: 'Walking times are from'),
             ),
             TextButton.icon(
               onPressed: () => context.read<AppNav>().open(AppPage.demo),

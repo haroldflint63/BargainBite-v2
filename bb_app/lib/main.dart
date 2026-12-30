@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'v2/agent/agent_tools.dart';
 import 'v2/agent/ask_controller.dart';
 import 'v2/agent/dining_agent.dart';
+import 'v2/app_frame.dart';
 import 'v2/data/bb_state.dart';
 import 'v2/data/campus_time.dart';
 import 'v2/data/deals_repository.dart';
@@ -19,7 +20,6 @@ import 'v2/services/app_binding.dart';
 import 'v2/services/open_data.dart';
 import 'v2/services/supabase_service.dart';
 import 'v2/shell.dart';
-import 'v2/theme/bb_theme.dart';
 
 void main() async {
   AppBinding.ensureInitialized();
@@ -102,17 +102,7 @@ class _MyAppState extends State<MyApp> {
         }),
         ChangeNotifierProvider.value(value: _nav),
       ],
-      child: Builder(builder: (context) {
-        final dark = context.select<BBAppState, bool>((s) => s.darkMode);
-        return MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          theme: BBTheme.light(),
-          darkTheme: BBTheme.dark(),
-          themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-          routeInformationParser: const AppRouteParser(),
-          routerDelegate: _router,
-        );
-      }),
+      child: AppFrame(_router),
     );
   }
 }

@@ -120,6 +120,10 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Ask BargainByte'), findsOneWidget);
+    // Ready to type.
+    final field = find.descendant(
+        of: find.byType(AskScreen), matching: find.byType(EditableText));
+    expect(tester.widget<EditableText>(field).focusNode.hasFocus, isTrue);
 
     await tester.tap(find.text('Deals'));
     await tester.pump(const Duration(seconds: 1));

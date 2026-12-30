@@ -52,12 +52,14 @@ void main() {
         ..setGoal(MealGoal.cheapest)
         ..setDiningBalance(120)
         ..toggleDarkMode()
+        ..setTextSize(1.5)
         ..removeClass('c1');
 
       final restarted = BBAppState(store: store);
       expect(restarted.goal, MealGoal.cheapest);
       expect(restarted.diningBalance, 120);
       expect(restarted.darkMode, isTrue);
+      expect(restarted.textSize, 1.5);
       expect(restarted.classes.map((c) => c.id), isNot(contains('c1')));
       expect(restarted.classes, hasLength(5));
     });

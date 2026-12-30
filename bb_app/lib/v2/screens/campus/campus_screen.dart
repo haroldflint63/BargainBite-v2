@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/bb_state.dart';
 import '../../data/conditions.dart';
@@ -9,6 +8,7 @@ import '../../planner/outdoor_advice.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/line_chart.dart';
+import '../../widgets/outside_link.dart';
 import '../../widgets/responsive_grid.dart';
 import 'about_data.dart';
 import 'satellite_view.dart';
@@ -35,13 +35,13 @@ class _CampusScreenState extends State<CampusScreen> {
   Widget build(BuildContext context) {
     final state = context.watch<BBAppState>();
     final c = BBColors.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
+    final wide = BBBreakpoints.isWide(context);
     final sunlight = _card(_sunlight(state, c));
     final walking = _card(_walking(state, c));
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
           children: [
             PageHeader(
@@ -187,7 +187,7 @@ class _CampusScreenState extends State<CampusScreen> {
         runSpacing: 6,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(advice.level.label, style: BBText.h2.copyWith(color: c.ink)),
+          Heading(advice.level.label),
           const DataTag(DataKind.forecast),
           if (state.forecastAt case final at?)
             Text('Updated at ${_clock(at)}',
@@ -212,10 +212,7 @@ class _CampusScreenState extends State<CampusScreen> {
                   const SizedBox(height: 4),
                   Text(value, style: BBText.h2.copyWith(color: c.ink)),
                   if (note != null)
-                    Text(note,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: BBText.caption.copyWith(color: c.muted)),
+                    Text(note, style: BBText.caption.copyWith(color: c.muted)),
                 ],
               ),
             ),
@@ -305,7 +302,7 @@ class _CampusScreenState extends State<CampusScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Walking conditions', style: BBText.h3.copyWith(color: c.ink)),
+        const Heading('Walking conditions', style: BBText.h3),
         const SizedBox(height: 4),
         Text('For the rest of today.',
             style: BBText.caption.copyWith(color: c.muted)),
@@ -382,20 +379,16 @@ class _AlertCardState extends State<_AlertCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Semantics(
-                header: true,
-                child:
-                    Text(alert.event, style: BBText.h3.copyWith(color: c.ink)),
-              ),
+              Heading(alert.event, style: BBText.h3),
               const SizedBox(height: 4),
               Text(alert.headline, style: BBText.body.copyWith(color: c.ink)),
               if (_open) ...[
                 const SizedBox(height: 12),
-                SelectableText(alert.description,
+                CopyText(alert.description,
                     style: BBText.body.copyWith(color: c.ink)),
                 if (alert.instruction.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  SelectableText(alert.instruction,
+                  CopyText(alert.instruction,
                       style: BBText.bodyStrong.copyWith(color: c.ink)),
                 ],
               ],
@@ -406,12 +399,8 @@ class _AlertCardState extends State<_AlertCard> {
                   onPressed: () => setState(() => _open = !_open),
                   child: Text(_open ? 'Show less' : 'Read the full alert'),
                 ),
-                TextButton(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: () =>
-                      launchUrl(Uri.parse(WeatherAlert.officialPage)),
-                  child: const Text('Open weather.gov'),
-                ),
+                const OutsideLink(
+                    'Open weather.gov', WeatherAlert.officialPage),
               ]),
               Text(
                   'From ${alert.sender}. BargainByte does not change the '

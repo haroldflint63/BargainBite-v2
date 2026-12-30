@@ -32,49 +32,38 @@ class _EquipmentPanelState extends State<EquipmentPanel> {
           label: Text(label),
           onPressed: () => setState(() => _selected = {...tools}),
         );
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('What can you use?', style: BBText.h2.copyWith(color: c.ink)),
-            const SizedBox(height: 4),
-            Text('Recipes that need anything you leave out are hidden.',
-                style: BBText.body.copyWith(color: c.muted)),
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              preset('My profile', context.read<BBAppState>().rules.equipment),
-              preset('No appliances', const {}),
-              preset('Full kitchen', Equipment.values.toSet()),
-            ]),
-            const SizedBox(height: 8),
-            for (final tool in Equipment.values)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                activeColor: c.brand,
-                title:
-                    Text(tool.label, style: BBText.body.copyWith(color: c.ink)),
-                value: _selected.contains(tool),
-                onChanged: (on) => setState(
-                    () => on! ? _selected.add(tool) : _selected.remove(tool)),
-              ),
-            const SizedBox(height: 8),
-            Text('Housing rules on appliances vary. Check yours first.',
-                style: BBText.caption.copyWith(color: c.muted)),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(context, _selected),
-                child: const Text('Show recipes'),
-              ),
-            ),
-          ],
+    return PanelBody(title: 'What can you use?', children: [
+      const SizedBox(height: 4),
+      Text('Recipes that need anything you leave out are hidden.',
+          style: BBText.body.copyWith(color: c.muted)),
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        preset('My profile', context.read<BBAppState>().rules.equipment),
+        preset('No appliances', const {}),
+        preset('Full kitchen', Equipment.values.toSet()),
+      ]),
+      const SizedBox(height: 8),
+      for (final tool in Equipment.values)
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          activeColor: c.brand,
+          title: Text(tool.label, style: BBText.body.copyWith(color: c.ink)),
+          value: _selected.contains(tool),
+          onChanged: (on) => setState(
+              () => on! ? _selected.add(tool) : _selected.remove(tool)),
+        ),
+      const SizedBox(height: 8),
+      Text('Housing rules on appliances vary. Check yours first.',
+          style: BBText.caption.copyWith(color: c.muted)),
+      const SizedBox(height: 16),
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          onPressed: () => Navigator.pop(context, _selected),
+          child: const Text('Show recipes'),
         ),
       ),
-    );
+    ]);
   }
 }

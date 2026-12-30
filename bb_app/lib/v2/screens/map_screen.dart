@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../campus/campus_map.dart';
 import '../campus/route_finder.dart';
@@ -13,6 +12,8 @@ import '../nav.dart';
 import '../services/device_location.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
+import '../widgets/choice_field.dart';
+import '../widgets/outside_link.dart';
 import 'map/map_layers.dart';
 import 'map/pin_layout.dart';
 import 'map/place_details.dart';
@@ -132,7 +133,7 @@ class _MapScreenState extends State<MapScreen>
     final start = _start(context.read<BBAppState>());
     final end = LatLng(venue.lat, venue.lng);
     if (!widget.showMap) return;
-    final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
+    final wide = BBBreakpoints.isWide(context);
     final fit = CameraFit.bounds(
       bounds: LatLngBounds.fromPoints([start, end]),
       padding: wide
@@ -198,7 +199,7 @@ class _MapScreenState extends State<MapScreen>
     final places = _places(state);
     final map = _mapArea(state, c, places, routes?[_choice], time);
 
-    Widget panel(ScrollController? scroll, {required bool sheet}) => ListView(
+    Widget panel(ScrollController? scroll, {required bool sheet}) => PageList(
           controller: scroll,
           padding: EdgeInsets.fromLTRB(20, sheet ? 0 : 20, 20, 32),
           children: [
@@ -235,7 +236,7 @@ class _MapScreenState extends State<MapScreen>
       backgroundColor: c.bg,
       body: SafeArea(
         child: LayoutBuilder(builder: (context, size) {
-          if (MediaQuery.sizeOf(context).width >= BBBreakpoints.wide) {
+          if (BBBreakpoints.isWide(context)) {
             return Row(children: [
               SizedBox(
                   width: (size.maxWidth * 0.4).clamp(340, 560),
@@ -271,21 +272,14 @@ class _MapScreenState extends State<MapScreen>
         const PageHeader(
             'Places to eat', 'Walking times follow mapped campus paths.'),
         Row(children: [
-          Text('From', style: BBText.body.copyWith(color: c.muted)),
+          ExcludeSemantics(
+            child: Text('From', style: BBText.body.copyWith(color: c.muted)),
+          ),
           const SizedBox(width: 12),
           Expanded(
-            child: DropdownButton<CampusBuilding>(
-              value: state.home,
-              isExpanded: true,
-              style: BBText.bodyStrong.copyWith(color: c.link),
-              items: [
-                for (final b in CampusBuilding.values)
-                  DropdownMenuItem(value: b, child: Text(b.label)),
-              ],
-              onChanged: (b) {
-                setState(() => _here = null);
-                state.setHome(b!);
-              },
+            child: BuildingPicker(
+              label: 'Walk from',
+              onChanged: () => setState(() => _here = null),
             ),
           ),
         ]),
@@ -380,12 +374,14 @@ class _MapScreenState extends State<MapScreen>
           children: [
             if (aerial)
               TileLayer(
+                tileProvider: _tiles(),
                 urlTemplate:
                     'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
                 maxNativeZoom: 16,
               )
             else
               TileLayer(
+                tileProvider: _tiles(),
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'app.bargainbyte.csun',
                 maxZoom: 19,
@@ -473,26 +469,30 @@ class _MapScreenState extends State<MapScreen>
     ]);
   }
 
+  /// The browser keeps the map pictures, so the map needs no store of its own.
+  static TileProvider _tiles() =>
+      NetworkTileProvider(cachingProvider: const DisabledMapCachingProvider());
+
   /// Map credits must be readable without a tap.
-  Widget _credit(BBColors c) => Material(
-        color: c.surface.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(BBTokens.r8),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(BBTokens.r8),
-          onTap: () =>
-              launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Text(
-              [
-                '© OpenStreetMap contributors',
-                if (_layers.contains(MapLayer.aerial)) 'USGS The National Map',
-                if (_layers.contains(MapLayer.plants))
-                  'Contains modified Copernicus Sentinel data 2026',
-              ].join(' · '),
-              style: BBText.overline.copyWith(color: c.ink),
-            ),
-          ),
+  Widget _credit(BBColors c) => OutsideLink(
+        [
+          '© OpenStreetMap contributors',
+          if (_layers.contains(MapLayer.aerial)) 'USGS The National Map',
+          if (_layers.contains(MapLayer.plants))
+            'Contains modified Copernicus Sentinel data 2026',
+        ].join(' · '),
+        'https://www.openstreetmap.org/copyright',
+        iconSize: 12,
+        style: TextButton.styleFrom(
+          backgroundColor: c.surface.withValues(alpha: 0.9),
+          foregroundColor: c.ink,
+          textStyle: BBText.overline,
+          minimumSize: const Size(0, 28),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          // Small to look at, but as easy to hit as the other buttons.
+          tapTargetSize: MaterialTapTargetSize.padded,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(BBTokens.r8)),
         ),
       );
 
@@ -546,7 +546,7 @@ class _MapScreenState extends State<MapScreen>
         for (final d in state.deals)
           if (d.store.venueId == v.id) d.price,
     ]..sort();
-    final ink = selected ? Colors.white : (open ? c.brand : c.muted);
+    final ink = selected ? Colors.white : (open ? c.link : c.muted);
     return Marker(
       key: ValueKey(v.id),
       point: spot,

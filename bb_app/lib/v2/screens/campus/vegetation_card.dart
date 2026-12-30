@@ -23,8 +23,7 @@ class VegetationCard extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Plant life on campus',
-                  style: BBText.h3.copyWith(color: c.ink)),
+              const Heading('Plant life on campus', style: BBText.h3),
               const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(BBTokens.r12),

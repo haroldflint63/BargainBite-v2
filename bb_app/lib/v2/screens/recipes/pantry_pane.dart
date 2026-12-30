@@ -55,7 +55,7 @@ class PantryPane extends StatelessWidget {
             message: 'Add what you have, and recipes that use it appear here.',
           )
         else ...[
-          Text('In your pantry', style: BBText.h2.copyWith(color: c.ink)),
+          const Heading('In your pantry'),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final item in state.pantry)
@@ -66,7 +66,7 @@ class PantryPane extends StatelessWidget {
               ),
           ]),
           const SizedBox(height: 24),
-          Text('What you can make', style: BBText.h2.copyWith(color: c.ink)),
+          const Heading('What you can make'),
           const SizedBox(height: 12),
           if (matches.isEmpty)
             Text('No recipe that fits your profile uses these yet.',

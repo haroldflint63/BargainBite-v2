@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../theme/bb_theme.dart';
+import 'bb_widgets.dart';
 
 typedef Bar = ({String label, double value});
 
@@ -40,7 +41,7 @@ class BarChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: BBText.h3.copyWith(color: c.ink)),
+        Heading(title, style: BBText.h3),
         const SizedBox(height: 4),
         Text(
           [

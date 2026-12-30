@@ -10,6 +10,7 @@ import '../../data/usage.dart';
 import '../../planner/budget_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/choice_field.dart';
 import '../../widgets/responsive_grid.dart';
 import 'grocery_list.dart';
 
@@ -105,15 +106,11 @@ class _BudgetPaneState extends State<BudgetPane> {
   Widget _form(BBColors c) {
     Widget choice(String label, int value, Map<int, String> options,
             ValueChanged<int> onChanged) =>
-        DropdownButtonFormField<int>(
+        ChoiceField(
+          label: label,
           value: value,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: label),
-          items: [
-            for (final MapEntry(:key, :value) in options.entries)
-              DropdownMenuItem(value: key, child: Text(value)),
-          ],
-          onChanged: (v) => setState(() => onChanged(v!)),
+          options: options,
+          onChanged: (v) => setState(() => onChanged(v)),
         );
     final fields = [
       TextField(
@@ -147,14 +144,15 @@ class _BudgetPaneState extends State<BudgetPane> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Plan groceries for one',
-              style: BBText.h2.copyWith(color: c.ink)),
+          const Heading('Plan groceries for one'),
           const SizedBox(height: 4),
           Text('Looks for the lowest bill at the store, in whole packages.',
               style: BBText.body.copyWith(color: c.muted)),
           const SizedBox(height: 16),
           LayoutBuilder(builder: (context, box) {
-            final columns = box.maxWidth >= 640 ? 4 : 2;
+            final needed = MediaQuery.textScalerOf(context).scale(130);
+            final columns = [4, 2, 1].firstWhere(
+                (n) => n == 1 || (box.maxWidth - 12 * (n - 1)) / n >= needed);
             final width =
                 ((box.maxWidth - 12 * (columns - 1)) / columns).floorToDouble();
             return Wrap(spacing: 12, runSpacing: 12, children: [
@@ -177,10 +175,7 @@ class _BudgetPaneState extends State<BudgetPane> {
           if (_error case final error?)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(error, style: BBText.body.copyWith(color: c.link)),
-              ),
+              child: ErrorText(error),
             ),
           const SizedBox(height: 16),
           FilledButton(
@@ -195,11 +190,7 @@ class _BudgetPaneState extends State<BudgetPane> {
   Widget _notFound(BBColors c, NoBudgetPlan none) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            liveRegion: true,
-            child: Text('No plan meets every limit',
-                style: BBText.h2.copyWith(color: c.ink)),
-          ),
+          const Heading('No plan meets every limit', liveRegion: true),
           const SizedBox(height: 4),
           Text(none.reason, style: BBText.body.copyWith(color: c.ink)),
           if (none.cheapest case final plan?) ...[
@@ -233,12 +224,9 @@ class _BudgetPaneState extends State<BudgetPane> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
+        Heading(
+          '${plan.dishes.length} meals for ${formatCents(plan.checkoutCents)}',
           liveRegion: true,
-          child: Text(
-              '${plan.dishes.length} meals for '
-              '${formatCents(plan.checkoutCents)}',
-              style: BBText.h2.copyWith(color: c.ink)),
         ),
         const SizedBox(height: 12),
         ResponsiveGrid(minColumnWidth: 140, children: [
@@ -274,8 +262,7 @@ class _BudgetPaneState extends State<BudgetPane> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Expanded(
-                child: Text('Meals', style: BBText.h2.copyWith(color: c.ink))),
+            const Expanded(child: Heading('Meals')),
             TextButton(
               onPressed: _working ? null : () => _plan(another: true),
               child: const Text('Try another plan'),
@@ -283,8 +270,7 @@ class _BudgetPaneState extends State<BudgetPane> {
           ]),
           for (var day = 0; day < _plannedDays; day++) ...[
             const SizedBox(height: 12),
-            Text('Day ${day + 1}',
-                style: BBText.bodyStrong.copyWith(color: c.ink)),
+            Heading('Day ${day + 1}', level: 3, style: BBText.bodyStrong),
             for (final dish in plan.dishes.where((d) => d.day == day))
               InkWell(
                 onTap: () => context.read<AppNav>().openRecipe(dish.recipe.id),

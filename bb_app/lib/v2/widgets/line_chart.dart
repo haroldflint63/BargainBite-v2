@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../theme/bb_theme.dart';
+import 'bb_widgets.dart';
 
 /// One line. [dashed] marks values that are expected rather than measured, so
 /// the lines differ by more than color.
@@ -72,7 +73,7 @@ class _LineChartState extends State<LineChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.title, style: BBText.h3.copyWith(color: c.ink)),
+        Heading(widget.title, style: BBText.h3),
         const SizedBox(height: 6),
         Wrap(spacing: 16, runSpacing: 4, children: [
           for (final line in widget.lines)

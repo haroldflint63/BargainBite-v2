@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/bb_state.dart';
 import '../data/csun_data.dart';
@@ -11,6 +10,8 @@ import '../data/models.dart';
 import '../data/student_data.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
+import '../widgets/choice_field.dart';
+import '../widgets/outside_link.dart';
 
 /// Kitchen, diet and budget, and control over the saved data.
 class ProfileScreen extends StatefulWidget {
@@ -80,7 +81,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     90: '90 days',
   };
 
-  final _keepField = GlobalKey<FormFieldState<int?>>();
+  /// Counts up to show the saved choice again when the student cancels.
+  int _keepField = 0;
 
   Future<void> _setKeepDays(int? days) async {
     final state = context.read<BBAppState>();
@@ -95,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'Delete $entries')) {
       state.setKeepDays(days);
     } else {
-      _keepField.currentState?.reset();
+      setState(() => _keepField++);
     }
   }
 
@@ -126,7 +128,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
-        child: ListView(
+        child: PageList(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
           children: [
             const PageHeader('Profile',
@@ -136,20 +138,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 controller: _name,
                 maxLength: 30,
                 decoration: const InputDecoration(
-                    labelText: 'First name (optional)', counterText: ''),
+                    labelText: 'First name',
+                    helperText: 'Optional',
+                    counterText: ''),
                 onChanged: state.setName,
               ),
               const SizedBox(height: 14),
-              DropdownButtonFormField<CampusBuilding>(
+              ChoiceField(
+                label: 'Your usual building',
                 value: state.home,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                    labelText: 'Where you usually start from'),
-                items: [
-                  for (final b in CampusBuilding.values)
-                    DropdownMenuItem(value: b, child: Text(b.label)),
-                ],
-                onChanged: (b) => state.setHome(b!),
+                options: buildingNames,
+                onChanged: state.setHome,
               ),
               const SizedBox(height: 14),
               TextField(
@@ -170,6 +169,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: BBText.body.copyWith(color: c.ink)),
                 value: state.darkMode,
                 onChanged: (_) => state.toggleDarkMode(),
+              ),
+              const SizedBox(height: 8),
+              ChoiceField(
+                label: 'Text size',
+                value: state.textSize,
+                options: {
+                  for (final size in BBAppState.textSizes)
+                    size: '${(size * 100).round()}%',
+                },
+                onChanged: state.setTextSize,
               ),
             ]),
             _Group('Your kitchen', [
@@ -233,19 +242,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'BargainByte server under an anonymous ID. Your location is used only when you '
                   'ask for it on the map, and it is never saved. Your data is '
                   'not used to train any model. There is no tracking: the '
-                  'counts on the Results page stay in this browser too.',
+                  'counts on the "Under the hood" page stay in this browser too.',
                   style: BBText.body.copyWith(color: c.muted)),
               const SizedBox(height: 14),
-              DropdownButtonFormField<int?>(
-                key: _keepField,
+              ChoiceField(
+                key: ValueKey(_keepField),
+                label: 'Keep meals and receipts',
                 value: state.keepDays,
-                isExpanded: true,
-                decoration:
-                    const InputDecoration(labelText: 'Keep meals and receipts'),
-                items: [
-                  for (final MapEntry(:key, :value) in _keepChoices.entries)
-                    DropdownMenuItem(value: key, child: Text(value)),
-                ],
+                options: _keepChoices,
                 onChanged: _setKeepDays,
               ),
               const SizedBox(height: 14),
@@ -281,7 +285,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'FoodData Central.',
                   style: BBText.body.copyWith(color: c.muted)),
               const SizedBox(height: 8),
-              Wrap(spacing: 8, children: [
+              Wrap(spacing: 24, children: [
                 for (final (label, url) in const [
                   (
                     'Source code',
@@ -289,11 +293,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   ('CSUN dining page', CsunDining.officialPage),
                 ])
-                  TextButton.icon(
-                    onPressed: () => launchUrl(Uri.parse(url)),
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: Text(label),
-                  ),
+                  OutsideLink(label, url),
               ]),
             ]),
           ],
@@ -317,11 +317,7 @@ class _Group extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Semantics(
-                header: true,
-                child: Text(title,
-                    style: BBText.h2.copyWith(color: BBColors.of(context).ink)),
-              ),
+              Heading(title),
               const SizedBox(height: 14),
               ...children,
             ],

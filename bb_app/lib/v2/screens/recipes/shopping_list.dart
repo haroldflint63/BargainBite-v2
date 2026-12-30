@@ -67,10 +67,7 @@ class ShoppingList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Expanded(
-              child:
-                  Text('Grocery list', style: BBText.h2.copyWith(color: c.ink)),
-            ),
+            const Expanded(child: Heading('Grocery list')),
             if (left.isNotEmpty)
               IconButton(
                 tooltip: 'Copy the list',

@@ -42,8 +42,7 @@ class AskRecipePanel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Ask the AI chef', style: BBText.h2.copyWith(color: c.ink)),
-            const SizedBox(height: 4),
+            const PanelTitle('Ask the AI chef'),
             Text(
               step == null
                   ? 'About ${recipe.name}'
