@@ -2,6 +2,7 @@ import '../../services/ai_proxy_client.dart';
 import '../data/recipe.dart';
 import '../data/recipes.dart';
 import 'bm25.dart';
+import 'search_request.dart';
 
 /// Recipes, best first. [byMeaning] is false when only words were compared.
 typedef RecipeResults = ({List<Recipe> recipes, bool byMeaning});
@@ -28,15 +29,20 @@ class RecipeRetriever {
       '${r.name} ${r.name} ${r.name} ${r.tags.join(' ')} ${r.tags.join(' ')} '
       '${r.summary ?? ''} ${r.ingredients.join(' ')}';
 
-  /// Only recipes that pass [allow] are returned. Code makes that check, so a
-  /// close match can never get around a student's diet, allergens or equipment.
+  /// Only recipes that pass [allow] and what [query] rules out are returned.
+  /// Code makes that check, so a close match can never get around a student's
+  /// diet, allergens or equipment.
   Future<RecipeResults> search(String query,
       {bool Function(Recipe r)? allow}) async {
-    final byMeaning = await rankByMeaning(query);
+    final request = SearchRequest(query);
+    final text = request.ranking;
+    // "No peanuts" is only a filter. There is nothing to compare.
+    final byMeaning =
+        text.isEmpty ? SampleRecipes.all : await rankByMeaning(text);
     return (
       recipes: [
-        for (final r in byMeaning ?? rankByWords(query))
-          if (allow == null || allow(r)) r,
+        for (final r in byMeaning ?? rankByWords(text))
+          if (request.allows(r) && (allow == null || allow(r))) r,
       ],
       byMeaning: byMeaning != null,
     );

@@ -89,13 +89,9 @@ class RecipeQuery {
         fitsMe: fitsMe ?? this.fitsMe,
       );
 
-  /// A recipe whose cost, time or equipment is unknown never passes a limit on
-  /// it.
+  /// Checks every filter except the search words. A recipe whose cost, time or
+  /// equipment is unknown never passes a limit on it.
   bool allows(Recipe r, FoodRules rules) =>
-      allowsFacts(r, rules) && matchesText(r);
-
-  /// Every filter except the search words.
-  bool allowsFacts(Recipe r, FoodRules rules) =>
       switch (kitchen) {
         KitchenFilter.all => true,
         KitchenFilter.dorm => r.dormFriendly,
@@ -115,20 +111,6 @@ class RecipeQuery {
       (!microwave || r.needs(Equipment.microwave)) &&
       (canUse == null || r.canMakeWith(canUse!) == true) &&
       (!fitsMe || rules.allows(r));
-
-  /// True when every word appears in the name, tags or ingredients.
-  bool matchesText(Recipe r) {
-    final words = text
-        .toLowerCase()
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .toList();
-    if (words.isEmpty) return true;
-    final haystack = '${r.name} ${r.summary ?? ''} ${r.tags.join(' ')} '
-            '${r.ingredients.join(' ')}'
-        .toLowerCase();
-    return words.every(haystack.contains);
-  }
 }
 
 /// Water, salt and pepper are assumed.

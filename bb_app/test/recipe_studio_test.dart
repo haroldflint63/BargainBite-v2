@@ -147,6 +147,25 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('a search leaves out what the student rules out, and says so',
+      (tester) async {
+    final page = TestPage(nav: AppNav()..open(AppPage.recipes));
+    await page.pump(tester, const RecipesScreen(),
+        size: const Size(1280, 3000));
+    final without = SampleRecipes.all
+        .where((r) => !r.allergens!.contains(Allergen.peanuts))
+        .length;
+    await tester.enterText(find.byType(TextField), 'no peanuts');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(find.text('$without recipes'), findsOneWidget);
+    expect(find.textContaining('Leaves out recipes that list peanuts.'),
+        findsOneWidget);
+    expect(find.textContaining('Peanut'), findsNothing);
+    expect(find.textContaining('only compared words'), findsNothing);
+    await close(tester);
+  });
+
   test('today’s suggestions follow the timetable, then the weather', () async {
     Future<BBAppState> at(int hour, Forecast forecast) async {
       final state = BBAppState(

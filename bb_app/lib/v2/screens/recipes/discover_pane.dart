@@ -12,6 +12,7 @@ import '../../data/usage.dart';
 import '../../recommend/recommender.dart';
 import '../../recommend/today_rule.dart';
 import '../../search/recipe_retriever.dart';
+import '../../search/search_request.dart';
 import '../../services/mealdb_service.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
@@ -33,6 +34,7 @@ class _DiscoverPaneState extends State<DiscoverPane> {
   static const _noQuery = RecipeQuery();
 
   var _query = _noQuery;
+  var _request = SearchRequest('');
   int _shown = _pageSize;
   final _search = TextEditingController();
 
@@ -62,6 +64,7 @@ class _DiscoverPaneState extends State<DiscoverPane> {
         ? usage.cancel(UsageTime.recipeFound)
         : usage.start(UsageTime.recipeFound);
     setState(() {
+      if (query.text != _query.text) _request = SearchRequest(query.text);
       _query = query;
       _shown = _pageSize;
     });
@@ -103,8 +106,8 @@ class _DiscoverPaneState extends State<DiscoverPane> {
     final closest = ranking?.take(6).toSet() ?? const <String>{};
     final found = [
       for (final r in SampleRecipes.all)
-        if (_query.allowsFacts(r, rules) &&
-            (_query.matchesText(r) || closest.contains(r.id)))
+        if (_allows(r, rules) &&
+            (_request.matches(r) || closest.contains(r.id)))
           r,
     ];
     if (ranking != null) {
@@ -113,6 +116,9 @@ class _DiscoverPaneState extends State<DiscoverPane> {
     }
     return found;
   }
+
+  bool _allows(Recipe r, FoodRules rules) =>
+      _query.allows(r, rules) && _request.allows(r);
 
   Future<void> _chooseEquipment() async {
     final chosen = await EquipmentPanel.show(context, _query.canUse);
@@ -153,12 +159,13 @@ class _DiscoverPaneState extends State<DiscoverPane> {
           if (!_query.isEmpty)
             TextButton(onPressed: _clear, child: const Text('Clear filters')),
         ]),
-        if (_byWords.contains(_searchKey))
-          Text(
+        for (final note in [
+          if (_request.note case final leftOut?) leftOut,
+          if (_byWords.contains(_searchKey))
             'Search by meaning is not available right now, so this only '
-            'compared words. Try the name of a dish or an ingredient.',
-            style: BBText.caption.copyWith(color: c.muted),
-          ),
+                'compared words. Try the name of a dish or an ingredient.',
+        ])
+          Text(note, style: BBText.caption.copyWith(color: c.muted)),
         const SizedBox(height: 12),
         if (results.isEmpty)
           const EmptyState(
@@ -261,7 +268,7 @@ class _DiscoverPaneState extends State<DiscoverPane> {
         builder: (context, snapshot) {
           final recipes = [
             for (final r in snapshot.data ?? const <Recipe>[])
-              if (_query.allows(r, rules)) r,
+              if (_allows(r, rules) && _request.matches(r)) r,
           ];
           final loading = snapshot.connectionState == ConnectionState.waiting;
           return Column(

@@ -40,7 +40,7 @@ class _WatchPaneState extends State<WatchPane> {
     final recipes = [
       for (final r in SampleRecipes.all)
         if (r.videoId != null &&
-            _query.allowsFacts(r, state.rules) &&
+            _query.allows(r, state.rules) &&
             (!_savedOnly || state.favorites.contains(r.id)))
           r,
     ];

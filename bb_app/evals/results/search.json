@@ -62,10 +62,10 @@
       ]
     },
     "Meaning (in the app)": {
-      "recall_at_5": 0.873,
-      "mrr": 0.933,
-      "ndcg_at_5": 0.865,
-      "median_ms": 139,
+      "recall_at_5": 0.858,
+      "mrr": 0.946,
+      "ndcg_at_5": 0.86,
+      "median_ms": 143,
       "found_nothing_right": []
     },
     "Meaning merged with keywords": {
@@ -83,12 +83,60 @@
       "recall_at_5": 0.797,
       "mrr": 0.766,
       "ndcg_at_5": 0.735,
-      "median_ms": 168,
+      "median_ms": 154,
       "found_nothing_right": [
         "shakshuka",
         "garbanzo beans",
         "french fries but healthier"
       ]
+    }
+  },
+  "exclusions": {
+    "Written by the developer": {
+      "requests": 20,
+      "whole_request_by_meaning": {
+        "shown": 100,
+        "broken": 68,
+        "requests_affected": 19
+      },
+      "whole_request_by_words": {
+        "shown": 99,
+        "broken": 58,
+        "requests_affected": 17
+      },
+      "in_the_app": {
+        "shown": 100,
+        "broken": 0,
+        "requests_affected": 0
+      },
+      "in_the_app_offline": {
+        "shown": 74,
+        "broken": 0,
+        "requests_affected": 0
+      }
+    },
+    "Written by a language model": {
+      "requests": 60,
+      "whole_request_by_meaning": {
+        "shown": 300,
+        "broken": 163,
+        "requests_affected": 49
+      },
+      "whole_request_by_words": {
+        "shown": 247,
+        "broken": 121,
+        "requests_affected": 39
+      },
+      "in_the_app": {
+        "shown": 300,
+        "broken": 0,
+        "requests_affected": 0
+      },
+      "in_the_app_offline": {
+        "shown": 146,
+        "broken": 0,
+        "requests_affected": 0
+      }
     }
   }
 }

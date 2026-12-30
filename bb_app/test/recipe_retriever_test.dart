@@ -31,6 +31,16 @@ void main() {
     expect(index.search('the berries'), isEmpty);
     expect(Bm25.wordsIn('Two Berries, tomatoes & hummus'),
         ['two', 'berry', 'tomato', 'hummu']);
+    for (final (one, many) in const [
+      ('smoothie', 'smoothies'),
+      ('sandwich', 'sandwiches'),
+      ('peach', 'peaches'),
+      ('berry', 'berries'),
+      ('pie', 'pies'),
+      ('egg', 'eggs'),
+    ]) {
+      expect(Bm25.wordsIn(one), Bm25.wordsIn(many), reason: many);
+    }
   });
 
   test('works from keywords alone when the server is down', () async {

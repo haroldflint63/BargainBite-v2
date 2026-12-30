@@ -39,15 +39,18 @@ class Bm25<T> {
           if (!_ignored.contains(m[0])) _singular(m[0]!),
       ];
 
-  static String _singular(String w) => w.length < 4 || w.endsWith('ss')
-      ? w
-      : w.endsWith('ies')
-          ? '${w.substring(0, w.length - 3)}y'
-          : w.endsWith('oes')
-              ? w.substring(0, w.length - 2)
-              : w.endsWith('s')
-                  ? w.substring(0, w.length - 1)
-                  : w;
+  static final _es = RegExp(r'(o|ch|sh|x|ss)es$');
+
+  /// One form for one and many. It need not be a real word: "smoothie" and
+  /// "smoothies" both become "smoothy".
+  static String _singular(String w) {
+    String without(int letters) => w.substring(0, w.length - letters);
+    if (w.length < 4 || w.endsWith('ss')) return w;
+    if (w.length > 4 && w.endsWith('ies')) return '${without(3)}y';
+    if (w.endsWith('ie')) return '${without(2)}y';
+    if (_es.hasMatch(w)) return without(2);
+    return w.endsWith('s') ? without(1) : w;
+  }
 
   /// Items that share a word with [query], best first.
   List<T> search(String query) {
