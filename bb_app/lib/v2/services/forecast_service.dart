@@ -83,8 +83,6 @@ class Forecast {
   /// One entry per hour of today, starting at midnight.
   final List<HourForecast> hours;
 
-  static const _likelyRain = 50;
-
   String get condition => switch (code) {
         0 || 1 => isDay ? 'Sunny' : 'Clear',
         2 => 'Partly cloudy',
@@ -106,12 +104,6 @@ class Forecast {
       };
 
   HourForecast? at(int hour) => hours.where((h) => h.hour == hour).firstOrNull;
-
-  /// The first hour from [hour] on when rain is likely, or null.
-  int? nextRain(int hour) => hours
-      .where((h) => h.hour >= hour && h.rainChance >= _likelyRain)
-      .firstOrNull
-      ?.hour;
 }
 
 class HourForecast {

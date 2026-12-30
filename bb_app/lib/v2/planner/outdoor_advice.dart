@@ -62,11 +62,4 @@ class OutdoorAdvice {
 
   final OutdoorLevel level;
   final List<String> reasons;
-
-  /// The longest walk to suggest without asking, in minutes.
-  int get longestWalk => switch (level) {
-        OutdoorLevel.good => 15,
-        OutdoorLevel.care => 8,
-        OutdoorLevel.avoid => 4,
-      };
 }

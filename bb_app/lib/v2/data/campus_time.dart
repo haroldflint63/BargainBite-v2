@@ -4,6 +4,9 @@
 /// hour. Use [campusToUtc] before comparing one with a real instant.
 DateTime campusNow() => utcToCampus(DateTime.now().toUtc());
 
+bool sameDay(DateTime? a, DateTime b) =>
+    a?.year == b.year && a?.month == b.month && a?.day == b.day;
+
 DateTime utcToCampus(DateTime utc) {
   final t = utc.toUtc().add(Duration(hours: _offsetHours(utc.toUtc())));
   return DateTime(t.year, t.month, t.day, t.hour, t.minute, t.second);

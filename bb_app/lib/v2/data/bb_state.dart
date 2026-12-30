@@ -303,9 +303,25 @@ class BBAppState extends ChangeNotifier {
 
   // ---- Weather ----
   Forecast? _forecast;
-  Forecast? get forecast => _forecast;
+
+  /// Today's forecast. Null until it is read, and again after midnight.
+  Forecast? get forecast => sameDay(_forecastAt, now()) ? _forecast : null;
+
+  static const _weatherAge = Duration(minutes: 10);
+  DateTime? _weatherAskedAt;
+
+  /// Called every minute while a page is open. Times such as "starts in 20
+  /// minutes" stay right, and older weather and alerts are read again.
+  void minutePassed() {
+    notifyListeners();
+    final asked = _weatherAskedAt;
+    if (asked != null && now().difference(asked) >= _weatherAge) {
+      refreshForecast();
+    }
+  }
 
   Future<void> refreshForecast() async {
+    _weatherAskedAt = now();
     final watch = Stopwatch()..start();
     final forecast = await _forecasts.today();
     if (forecast != null) {
@@ -330,7 +346,7 @@ class BBAppState extends ChangeNotifier {
 
   /// Whether a walk at [hour] today is comfortable.
   OutdoorAdvice outdoorAt(int hour) =>
-      OutdoorAdvice.at(hour, _forecast, _conditions);
+      OutdoorAdvice.at(hour, forecast, _conditions);
 
   /// Whether [venue] is open now. CSUN's own status wins over planned hours,
   /// and [confirmed] says which one this is.
@@ -588,12 +604,8 @@ class BBAppState extends ChangeNotifier {
   }
 
   // ---- Deals ----
-  bool _initialLoad = true;
-  bool get initialLoad => _initialLoad;
   Future<void> primeLoad() async {
     // Show the built-in deals at once, then swap in newer ones if they arrive.
-    _initialLoad = false;
-    notifyListeners();
     _deals = await _dealsRepository.fetchDeals();
     notifyListeners();
   }
@@ -628,12 +640,6 @@ class BBAppState extends ChangeNotifier {
       (d) => d.badges.contains(DealBadge.bestValue),
       orElse: () => list.first,
     );
-  }
-
-  /// Everything except [bestDealToday], which Home features separately.
-  Iterable<Deal> get otherDeals {
-    final best = bestDealToday;
-    return _rankedDeals.where((d) => d.id != best?.id);
   }
 
   // ---- Class schedule ----
@@ -735,9 +741,6 @@ class BBAppState extends ChangeNotifier {
 
   void removeCourse(String courseId) => _replaceClasses(
       remove: _classes.where((c) => c.courseId == courseId).toList());
-
-  void removeClass(String id) =>
-      _replaceClasses(remove: _classes.where((c) => c.id == id).toList());
 
   void removeClasses(List<ClassBlock> blocks) =>
       _replaceClasses(remove: blocks);

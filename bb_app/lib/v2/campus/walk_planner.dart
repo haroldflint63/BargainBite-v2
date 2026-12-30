@@ -45,7 +45,7 @@ class WalkPlanner {
       );
     }
     final now = state.now();
-    if (time.day != now.day) return null;
+    if (!sameDay(time, now)) return null;
     final hour = state.forecast?.at(time.hour);
     if ((hour?.sunlight, hour?.directBeam)
         case (final double total, final double beam)) {

@@ -45,7 +45,6 @@ void main() {
     await state.primeLoad();
     expect(state.visibleDeals, [remote]);
     expect(state.bestDealToday, remote);
-    expect(state.otherDeals, isEmpty);
     state.setQuery('pizza');
     expect(state.visibleDeals, isEmpty);
   });

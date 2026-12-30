@@ -49,12 +49,12 @@ void main() {
     test('survive a restart', () async {
       SharedPreferences.setMockInitialValues({});
       final store = LocalStore(await SharedPreferences.getInstance());
-      BBAppState(store: store)
+      final first = BBAppState(store: store)
         ..setGoal(MealGoal.cheapest)
         ..setDiningBalance(120)
         ..toggleDarkMode()
-        ..setTextSize(1.5)
-        ..removeClass('c1');
+        ..setTextSize(1.5);
+      first.removeClasses([first.classes.firstWhere((c) => c.id == 'c1')]);
 
       final restarted = BBAppState(store: store);
       expect(restarted.goal, MealGoal.cheapest);
@@ -67,7 +67,6 @@ void main() {
 
     test('built-in deals show before the network answers', () {
       final state = BBAppState()..primeLoad();
-      expect(state.initialLoad, isFalse);
       expect(state.bestDealToday, isNotNull);
     });
 
@@ -87,8 +86,6 @@ void main() {
       final forecast = (await service.today())!;
       expect(forecast.temperature, 58);
       expect(forecast.condition, 'Rain');
-      expect(forecast.nextRain(9), 15);
-      expect(forecast.nextRain(16), isNull);
 
       final state = BBAppState(forecast: service);
       final tools = AgentTools(state, clock: () => DateTime(2026, 9, 14, 20));

@@ -127,7 +127,7 @@ void main() {
       server.online = false;
       first
         ..addClass(_class('new', day: 2))
-        ..removeClass('old');
+        ..removeClasses([first.classes.first]);
       await pumpEventQueue();
       expect(server.rows.keys, ['old'], reason: 'the server heard nothing');
 
@@ -153,7 +153,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         state.addClass(_class('c$i', start: 480 + i * 90));
       }
-      state.removeClass('c1');
+      state.removeClasses([state.classes[1]]);
       await pumpEventQueue();
       expect(server.rows.keys, unorderedEquals(['c0', 'c2', 'c3', 'c4']));
     });

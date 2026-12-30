@@ -78,7 +78,6 @@ class Deal {
   final List<String> alternatives;
   final String? storeBrandSwap;
 
-  double get pricePerServing => price / servings;
   double get caloriesPerDollar => calories / price;
   double get proteinPerDollar => proteinGrams / price;
   double? get savingsPct => regularPrice == null

@@ -15,7 +15,6 @@ void main() {
     state.setQuery('no such deal');
     expect(state.visibleDeals, isEmpty);
     expect(state.bestDealToday, best);
-    expect(state.otherDeals, isNotEmpty);
   });
 
   test('no two recipes share a video, and each video has a thumbnail', () {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -38,12 +40,16 @@ class _BBV2ShellState extends State<BBV2Shell> {
   final _question = FocusNode(debugLabel: 'question');
   late final _nav = context.read<AppNav>();
   late AppPage _page;
+  late final Timer _everyMinute;
+  late final AppLifecycleListener _visibility;
 
   @override
   void initState() {
     super.initState();
     _page = _nav.page;
     _nav.addListener(_onNavigate);
+    _everyMinute = Timer.periodic(const Duration(minutes: 1), (_) => _update());
+    _visibility = AppLifecycleListener(onShow: _update);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final state = context.read<BBAppState>();
       state.primeLoad();
@@ -57,10 +63,21 @@ class _BBV2ShellState extends State<BBV2Shell> {
 
   @override
   void dispose() {
+    _everyMinute.cancel();
+    _visibility.dispose();
     _nav.removeListener(_onNavigate);
     _content.dispose();
     _question.dispose();
     super.dispose();
+  }
+
+  /// A page in a hidden tab waits until it is visible again.
+  void _update() {
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (life == AppLifecycleState.hidden || life == AppLifecycleState.paused) {
+      return;
+    }
+    context.read<BBAppState>().minutePassed();
   }
 
   void _onNavigate() {
