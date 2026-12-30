@@ -4,9 +4,9 @@
 // millisecond, so there is no vector database.
 import { createHash } from 'node:crypto';
 
-// Chosen by comparing five models on bb_app/evals/search_queries.dart.
+// Chosen by comparing models: see bb_app/evals/results/embedding_models.json.
 export const EMBED_MODEL = 'llama-text-embed-v2';
-export const EMBED_DIMS = 384;
+export const EMBED_DIMS = 1024;
 const MAX_QUERY = 300;
 
 export const docsHash = (docs) =>

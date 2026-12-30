@@ -1,0 +1,38 @@
+{
+  "data": "Requests and answers written by the developer, not real students",
+  "date": "2026-12-30",
+  "queries": 40,
+  "recipes": 100,
+  "results": {
+    "llama-text-embed-v2, 1024 numbers (in the app)": {
+      "recall_at_5": 0.873,
+      "mrr": 0.938,
+      "ndcg_at_5": 0.864
+    },
+    "llama-text-embed-v2, 384 numbers": {
+      "recall_at_5": 0.829,
+      "mrr": 0.915,
+      "ndcg_at_5": 0.826
+    },
+    "multilingual-e5-large, 1024 numbers": {
+      "recall_at_5": 0.745,
+      "mrr": 0.816,
+      "ndcg_at_5": 0.739
+    },
+    "embed-english-v3.0, 1024 numbers": {
+      "recall_at_5": 0.805,
+      "mrr": 0.86,
+      "ndcg_at_5": 0.8
+    },
+    "embed-english-light-v3.0, 384 numbers": {
+      "recall_at_5": 0.742,
+      "mrr": 0.794,
+      "ndcg_at_5": 0.745
+    },
+    "embed-v4.0, 512 numbers": {
+      "recall_at_5": 0.869,
+      "mrr": 0.938,
+      "ndcg_at_5": 0.86
+    }
+  }
+}

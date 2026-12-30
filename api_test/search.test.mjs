@@ -52,7 +52,7 @@ test('search answers with ids, and hides provider errors', async () => {
     assert.equal(good.status, 200);
     assert.equal((await good.json()).results.length, index.ids.length);
     globalThis.fetch = async () =>
-      Response.json({ data: [{ values: Array(1024).fill(1) }] });
+      Response.json({ data: [{ values: Array(index.dims / 2).fill(1) }] });
     assert.equal((await POST(request())).status, 502, 'wrong vector length');
     globalThis.fetch = async () => new Response('secret detail', { status: 429 });
     const bad = await POST(request());

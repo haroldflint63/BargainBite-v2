@@ -8,6 +8,7 @@ import Ajv from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 
 import { route } from '../api/_routes.mjs';
+import { EMBED_DIMS } from '../api/_search.mjs';
 import { breaker } from '../api/ai/[provider].mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -126,7 +127,7 @@ function example(operation) {
 function imitateProviders({ responses }) {
   globalThis.fetch = async (url) => {
     if (`${url}`.endsWith('/embed')) {
-      return Response.json({ data: [{ values: Array(384).fill(1) }] });
+      return Response.json({ data: [{ values: Array(EMBED_DIMS).fill(1) }] });
     }
     if (`${url}`.includes('m.csun.edu')) {
       return new Response(`<li class="kgo-status-list-item">
