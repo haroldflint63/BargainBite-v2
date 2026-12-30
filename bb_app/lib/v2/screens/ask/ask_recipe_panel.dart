@@ -6,7 +6,7 @@ import '../../data/recipe.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import 'ask_composer.dart';
-import 'ask_turn_view.dart';
+import 'ask_conversation.dart';
 
 /// Questions about one recipe. The page under it keeps running, so timers do
 /// not stop while the student asks.
@@ -49,31 +49,19 @@ class AskRecipePanel extends StatelessWidget {
                   : 'About ${recipe.name}, step ${step! + 1}',
               style: BBText.body.copyWith(color: c.muted),
             ),
-            const SizedBox(height: 16),
             Flexible(
-              child: SingleChildScrollView(
-                reverse: turns.isNotEmpty,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (turns.isEmpty)
-                      Wrap(spacing: 8, runSpacing: 8, children: [
+              child: turns.isEmpty
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: Wrap(spacing: 8, runSpacing: 8, children: [
                         for (final text in _examples)
                           ActionChip(
                             label: Text(text),
                             onPressed: ask.busy ? null : () => send(text),
                           ),
                       ]),
-                    for (final turn in turns)
-                      AskTurnView(
-                        key: ObjectKey(turn),
-                        turn: turn,
-                        onDecide: (action, accept) =>
-                            ask.decide(turn, action, accept: accept),
-                      ),
-                  ],
-                ),
-              ),
+                    )
+                  : AskConversation(turns),
             ),
             const SizedBox(height: 12),
             AskComposer(onSend: send, hint: 'Ask about this recipe'),

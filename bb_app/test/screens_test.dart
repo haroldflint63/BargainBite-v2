@@ -148,6 +148,29 @@ void main() {
     await _close(tester);
   });
 
+  testWidgets('a new answer is shown from its start', (tester) async {
+    await _pump(tester, const BBV2Shell(), size: const Size(393, 659));
+    await tester.tap(find.text('Ask AI'));
+    await tester.pump(const Duration(seconds: 1));
+    final (_, first) = AskScreen.suggestions.first;
+    await tester.tap(find.text(first));
+    const second = 'Something with protein';
+    for (final question in [first, second]) {
+      if (question == second) {
+        await tester.enterText(find.byType(EditableText).last, second);
+        await tester.testTextInput.receiveAction(TextInputAction.send);
+      }
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      final top = tester.getTopLeft(find.byType(SingleChildScrollView)).dy;
+      expect(tester.getTopLeft(find.text(question)).dy,
+          inInclusiveRange(top, top + 40),
+          reason: question);
+    }
+    await _close(tester);
+  });
+
   testWidgets('wide screens get a side rail, columns and Ctrl+K',
       (tester) async {
     await _pump(tester, const BBV2Shell(), size: const Size(1440, 900));

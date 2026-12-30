@@ -26,7 +26,7 @@ class AskTurnView extends StatelessWidget {
     final c = BBColors.of(context);
     final answer = turn.answer;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(top: 16, bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

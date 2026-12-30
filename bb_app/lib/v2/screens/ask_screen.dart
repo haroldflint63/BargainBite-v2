@@ -6,10 +6,10 @@ import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/responsive_grid.dart';
 import 'ask/ask_composer.dart';
-import 'ask/ask_turn_view.dart';
+import 'ask/ask_conversation.dart';
 
 /// Chat with the dining agent. Shows each lookup as it happens.
-class AskScreen extends StatefulWidget {
+class AskScreen extends StatelessWidget {
   const AskScreen({super.key, this.question});
 
   /// The focus of the question field, for a shortcut that goes there.
@@ -26,38 +26,13 @@ class AskScreen extends StatefulWidget {
     (Icons.add_rounded, 'Add COMP 380 on Tuesday 2 to 4 PM in Jacaranda'),
   ];
 
-  @override
-  State<AskScreen> createState() => _AskScreenState();
-}
-
-class _AskScreenState extends State<AskScreen> {
   static const _title = 'Ask BargainByte';
-
-  final _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _scrollToEnd() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
-      _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
-        duration: BBTokens.med,
-        curve: Curves.easeOutCubic,
-      );
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
     final ask = context.watch<AskController>();
     final turns = ask.turns;
-    if (turns.isNotEmpty) _scrollToEnd();
 
     return Scaffold(
       backgroundColor: c.bg,
@@ -86,28 +61,12 @@ class _AskScreenState extends State<AskScreen> {
               Expanded(
                 child: turns.isEmpty
                     ? _welcome(c, ask)
-                    // Not a lazy list: that would rebuild old turns, and replay
-                    // their entrance, each time they scroll back into view.
-                    : SingleChildScrollView(
-                        controller: _scroll,
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final turn in turns)
-                              AskTurnView(
-                                key: ObjectKey(turn),
-                                turn: turn,
-                                onDecide: (action, accept) =>
-                                    ask.decide(turn, action, accept: accept),
-                              ),
-                          ],
-                        ),
-                      ),
+                    : AskConversation(turns,
+                        padding: const EdgeInsets.symmetric(horizontal: 20)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                child: AskComposer(onSend: ask.ask, focusNode: widget.question),
+                child: AskComposer(onSend: ask.ask, focusNode: question),
               ),
             ]),
           ),
@@ -126,7 +85,7 @@ class _AskScreenState extends State<AskScreen> {
           'numbers before you see the answer.',
         ),
         ResponsiveGrid(minColumnWidth: 300, children: [
-          for (final (icon, text) in AskScreen.suggestions)
+          for (final (icon, text) in suggestions)
             GlassCard(
               onTap: () => ask.ask(text),
               child: Row(children: [
