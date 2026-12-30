@@ -782,6 +782,7 @@ class SegmentedSelector<T extends Object> extends StatelessWidget {
           selectedForegroundColor: Colors.white,
           side: BorderSide(color: c.divider),
           minimumSize: const Size(44, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           textStyle: BBText.bodyStrong,
         ),
         segments: [

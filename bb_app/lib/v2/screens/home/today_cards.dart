@@ -20,7 +20,7 @@ class TodayCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<BBAppState>();
-    return ResponsiveGrid(minColumnWidth: 160, gap: 12, children: [
+    return ResponsiveGrid(minColumnWidth: 160, evenRows: true, children: [
       _budget(state),
       _nextMeal(state),
       _nextClass(state),

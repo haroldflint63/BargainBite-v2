@@ -11,11 +11,16 @@ class ResponsiveGrid extends StatelessWidget {
     required this.children,
     this.minColumnWidth = 340,
     this.gap = 12,
+    this.evenRows = false,
   });
 
   final List<Widget> children;
   final double minColumnWidth;
   final double gap;
+
+  /// Makes all children of a row as tall as the tallest. Not for children with
+  /// a LayoutBuilder inside: they cannot tell their height in advance.
+  final bool evenRows;
 
   @override
   Widget build(BuildContext context) {
@@ -34,17 +39,30 @@ class ResponsiveGrid extends StatelessWidget {
         );
       }
       final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-      return Wrap(
+      final cells = [
+        for (final child in children)
+          // Rounded down so rounding error cannot push a card to a new row.
+          GlideOnMove(
+            key: child.key,
+            child: SizedBox(
+                width: width.floorToDouble(),
+                child: ReadTogether(child: child)),
+          ),
+      ];
+      if (!evenRows) {
+        return Wrap(spacing: gap, runSpacing: gap, children: cells);
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         spacing: gap,
-        runSpacing: gap,
         children: [
-          for (final child in children)
-            // Rounded down so rounding error cannot push a card to a new row.
-            GlideOnMove(
-              key: child.key,
-              child: SizedBox(
-                  width: width.floorToDouble(),
-                  child: ReadTogether(child: child)),
+          for (var i = 0; i < cells.length; i += columns)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: gap,
+                children: cells.skip(i).take(columns).toList(),
+              ),
             ),
         ],
       );

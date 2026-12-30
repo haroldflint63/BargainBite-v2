@@ -6,12 +6,14 @@ import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/screens/ask_screen.dart';
 import 'package:bb_app/v2/screens/deals_screen.dart';
+import 'package:bb_app/v2/screens/home/today_cards.dart';
 import 'package:bb_app/v2/screens/home_screen.dart';
 import 'package:bb_app/v2/screens/meal_plan/course_form.dart';
 import 'package:bb_app/v2/screens/meal_plan_screen.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
 import 'package:bb_app/v2/shell.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
+import 'package:bb_app/v2/widgets/bb_widgets.dart';
 import 'package:bb_app/v2/widgets/deal_card.dart';
 import 'package:bb_app/v2/widgets/food_tile.dart';
 import 'package:flutter/material.dart';
@@ -62,6 +64,28 @@ void main() {
     expect(firsts.length, greaterThan(5));
     // A short row may have nothing that the others did not show.
     expect(firsts.toSet().length, greaterThanOrEqualTo(firsts.length - 1));
+    await _close(tester);
+  });
+
+  testWidgets('cards in one row on Home end at the same height',
+      (tester) async {
+    await _pump(tester, const HomeScreen(), size: const Size(393, 2400));
+    final cards = [
+      for (final label in [
+        'Left to spend this week',
+        'Next planned meal',
+        'Next class (example)',
+        'Weather on campus',
+      ])
+        tester.getRect(find.ancestor(
+            of: find.descendant(
+                of: find.byType(TodayCards), matching: find.text(label)),
+            matching: find.byType(GlassCard))),
+    ];
+    for (final [left, right] in [cards.sublist(0, 2), cards.sublist(2)]) {
+      expect(left.top, right.top);
+      expect(left.bottom, right.bottom);
+    }
     await _close(tester);
   });
 
