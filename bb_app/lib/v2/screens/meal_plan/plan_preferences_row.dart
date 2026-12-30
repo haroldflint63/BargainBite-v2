@@ -21,7 +21,7 @@ class PlanPreferencesRow extends StatelessWidget {
     final budgets = {..._budgets, state.weeklyBudget}.toList()..sort();
     final ink = BBText.body.copyWith(color: c.ink);
     return GlassCard(
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ResponsiveGrid(minColumnWidth: 140, children: [
           ChoiceField(
             label: 'Goal',
