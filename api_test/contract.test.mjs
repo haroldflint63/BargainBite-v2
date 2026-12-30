@@ -212,16 +212,6 @@ const requests = {
     [{ image: image('image/jpeg') }],
     [{}, { image: image('text/html') }, { image: 'data:image/png;base64,' }],
   ],
-  rerank: [
-    [{ query: 'soup', documents: Array(100).fill({ text: 'a' }) }],
-    [
-      {},
-      { query: 'soup' },
-      { query: 7, documents: [{ text: 'a' }] },
-      { query: 'soup', documents: [] },
-      { query: 'soup', documents: Array(101).fill({ text: 'a' }) },
-    ],
-  ],
 };
 
 for (const operation of aiOperations.filter((o) => type(o) === 'application/json')) {

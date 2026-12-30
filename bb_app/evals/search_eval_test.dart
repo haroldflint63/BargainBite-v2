@@ -58,7 +58,8 @@ void main() {
     final url = '$evalServer/api/ai';
     final retriever = RecipeRetriever(
         client: AiProxyClient(baseUrl: url, client: SameOriginClient()));
-    final reranker = Reranker(client: SameOriginClient(), proxyUrl: url);
+    final reranker = Reranker();
+    addTearDown(reranker.dispose);
     Future<List<Recipe>> meaning(String q) async =>
         (await retriever.rankByMeaning(q))!;
     Future<List<Recipe>> merged(String q) async =>
@@ -71,12 +72,12 @@ void main() {
       'BM25 keywords (offline fallback)': (q) async => retriever.rankByWords(q),
       'Meaning (in the app)': meaning,
       'Meaning merged with keywords': merged,
-      'Merged, then reranked': (q) async => (await reranker.rerank<Recipe>(
+      'Merged, then reranked': (q) async => reranker.rerank<Recipe>(
             query: q,
             documents: (await merged(q)).take(20).toList(),
             toText: (r) => '${r.name}. ${r.summary} ${r.tags.join(', ')}. '
                 '${r.equipmentLabels.join(', ')}.',
-          ))!,
+          ),
     };
     final report = <String, Object>{
       'data':

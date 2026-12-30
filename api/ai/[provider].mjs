@@ -77,25 +77,6 @@ const jsonProviders = {
     maxBytes: MAX_MEDIA_BYTES,
     payload: pantryPayload,
   },
-  rerank: {
-    keyName: 'PINECONE_API_KEY',
-    url: 'https://api.pinecone.io/rerank',
-    auth: (key) => ({ 'Api-Key': key, 'X-Pinecone-API-Version': '2024-10' }),
-    valid: (body) =>
-      typeof body.query === 'string' &&
-      Array.isArray(body.documents) &&
-      body.documents.length > 0 &&
-      body.documents.length <= 100,
-    payload: (body) => ({
-      model: 'bge-reranker-v2-m3',
-      query: body.query,
-      documents: body.documents,
-      top_n: body.documents.length,
-      return_documents: false,
-      parameters: { truncate: 'END' },
-      rank_fields: ['text'],
-    }),
-  },
 };
 
 const visitors = new VisitorLimit();

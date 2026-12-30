@@ -1,51 +1,52 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:http/http.dart' as http;
 
-import 'package:bb_app/services/ai_proxy_client.dart';
-
-/// Semantic ranking through Pinecone's hosted rerank API. No index is needed.
+/// Orders documents with a model that Pinecone hosts.
 ///
-/// The app does not use it, because it made results worse. It is kept so that
-/// the comparison can be repeated.
+/// It made the results worse, so the app does not use it. It is kept so that
+/// the comparison can be repeated, and it reads PINECONE_API_KEY from .env.
 class Reranker {
-  Reranker({http.Client? client, String? proxyUrl})
-      : _ai = AiProxyClient(client: client, baseUrl: proxyUrl);
+  final _client = http.Client();
 
-  final AiProxyClient _ai;
+  late final _key = Platform.environment['PINECONE_API_KEY'] ??
+      RegExp(r'^PINECONE_API_KEY=(.+)$', multiLine: true)
+          .firstMatch(File('../.env').readAsStringSync())![1]!;
 
-  bool get isAvailable => _ai.isConfigured;
-
-  /// Returns [documents] ordered by relevance to [query], best first, or null
-  /// if they could not be ranked.
-  Future<List<T>?> rerank<T>({
+  /// Returns [documents], those that fit [query] best first.
+  Future<List<T>> rerank<T>({
     required String query,
     required List<T> documents,
     required String Function(T) toText,
   }) async {
-    if (documents.isEmpty || query.trim().isEmpty) return null;
-
-    final body = await _ai.post(
-      'rerank',
-      {
+    final response = await _client.post(
+      Uri.parse('https://api.pinecone.io/rerank'),
+      headers: {
+        'Api-Key': _key,
+        'Content-Type': 'application/json',
+        'X-Pinecone-API-Version': '2024-10',
+      },
+      body: jsonEncode({
+        'model': 'bge-reranker-v2-m3',
         'query': query,
         'documents': [
           for (final d in documents) {'text': toText(d)},
         ],
-      },
-      retries: 0,
+        'top_n': documents.length,
+        'return_documents': false,
+        'parameters': {'truncate': 'END'},
+        'rank_fields': ['text'],
+      }),
     );
-    final results = body?['data'];
-    if (results is! List || results.isEmpty) return null;
-
-    final order = <int>{
-      for (final result in results)
-        if (result case {'index': final int i}
-            when i >= 0 && i < documents.length)
-          i,
-      // Keep anything the API left out, after the ranked results.
-      for (var i = 0; i < documents.length; i++) i,
-    };
-    return [for (final i in order) documents[i]];
+    if (response.statusCode != 200) {
+      throw HttpException('Pinecone answered ${response.statusCode}');
+    }
+    final ranked = (jsonDecode(response.body) as Map)['data'] as List;
+    return [
+      for (final item in ranked) documents[(item as Map)['index'] as int]
+    ];
   }
 
-  void dispose() => _ai.dispose();
+  void dispose() => _client.close();
 }

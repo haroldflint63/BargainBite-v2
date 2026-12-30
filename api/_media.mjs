@@ -60,7 +60,7 @@ export function transcriptionForm(audio, extension) {
   // Names the model would otherwise misspell.
   form.append(
     'prompt',
-    "CSUN dining: Geronimo's, Freudian Sip, Matador Mercado, Sierra Center, Jacaranda Hall, COMP 380.",
+    "CSUN dining: G'mos, Freudian Sip, Matador Mercado, The Arbor Grill, Sierra Center, Jacaranda Hall, COMP 380.",
   );
   form.append('file', new Blob([audio]), `question.${extension}`);
   return form;
