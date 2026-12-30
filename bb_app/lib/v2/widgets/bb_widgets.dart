@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/bb_theme.dart';
+import 'data_kind.dart';
+
+export 'data_kind.dart';
 import 'motion.dart';
 
 /// A flat card with a hairline border. With [onTap] it becomes a button that
@@ -136,21 +139,25 @@ enum BadgeTone {
       };
 }
 
-/// Where a number came from. Shown beside it, so nobody mistakes an estimate
-/// for a measurement.
-enum DataKind {
-  observed('Recent observation', Icons.sensors_rounded, BadgeTone.good),
-  forecast('Forecast', Icons.schedule_rounded, BadgeTone.neutral),
-  historical('Historical', Icons.history_rounded, BadgeTone.neutral),
-  estimated('Estimated', Icons.calculate_outlined, BadgeTone.warn),
-  cached('Cached', Icons.save_outlined, BadgeTone.neutral),
-  unavailable('Unavailable', Icons.cloud_off_rounded, BadgeTone.warn),
-  demo('Example data', Icons.science_outlined, BadgeTone.warn);
+extension DataKindStyle on DataKind {
+  IconData get icon => switch (this) {
+        DataKind.observed => Icons.sensors_rounded,
+        DataKind.forecast => Icons.schedule_rounded,
+        DataKind.historical => Icons.history_rounded,
+        DataKind.estimated => Icons.calculate_outlined,
+        DataKind.cached => Icons.save_outlined,
+        DataKind.unavailable => Icons.cloud_off_rounded,
+        DataKind.demo => Icons.science_outlined,
+      };
 
-  const DataKind(this.label, this.icon, this.tone);
-  final String label;
-  final IconData icon;
-  final BadgeTone tone;
+  BadgeTone get tone => switch (this) {
+        DataKind.observed => BadgeTone.good,
+        DataKind.estimated ||
+        DataKind.unavailable ||
+        DataKind.demo =>
+          BadgeTone.warn,
+        _ => BadgeTone.neutral,
+      };
 }
 
 class DataTag extends StatelessWidget {
@@ -209,7 +216,7 @@ class SearchField extends StatelessWidget {
   }
 }
 
-/// A row of filters that wraps on narrow screens.
+/// Filters that wrap on wide screens and scroll sideways on phones.
 class FilterRow extends StatelessWidget {
   const FilterRow({super.key, required this.children});
 
@@ -217,7 +224,19 @@ class FilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Wrap(spacing: 8, runSpacing: 8, children: children);
+      MediaQuery.sizeOf(context).width >= BBBreakpoints.wide
+          ? Wrap(spacing: 8, runSpacing: 8, children: children)
+          : SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(spacing: 8, children: [
+                for (final child in children)
+                  // Without a limit, a chip keeps the width its label had
+                  // before the font loaded, and cuts the text off.
+                  ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      child: child),
+              ]),
+            );
 }
 
 /// The page title, with one line that says what the page is for.

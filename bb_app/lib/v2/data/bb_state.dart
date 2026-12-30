@@ -1,8 +1,12 @@
 import 'package:flutter/foundation.dart';
 
 import '../planner/week_planner.dart';
+import '../planner/outdoor_advice.dart';
+import '../services/conditions_service.dart';
 import '../services/forecast_service.dart';
 import '../services/supabase_service.dart';
+import 'campus_time.dart';
+import 'conditions.dart';
 import 'csun_data.dart';
 import 'deals_repository.dart';
 import 'local_store.dart';
@@ -14,20 +18,25 @@ import 'student_data.dart';
 class BBAppState extends ChangeNotifier {
   BBAppState({
     ForecastService? forecast,
+    ConditionsService? conditions,
     LocalStore? store,
     SupabaseService? supabase,
     DealsRepository? deals,
     DateTime Function()? clock,
   })  : _forecasts = forecast ?? ForecastService(),
+        _conditionsService = conditions,
         _store = store,
         _supabase = supabase ?? SupabaseService.instance,
         _dealsRepository = deals ?? DealsRepository(supabase: supabase),
-        now = clock ?? DateTime.now {
+        now = clock ?? campusNow {
     _restore();
     _hydrate();
   }
 
   final ForecastService _forecasts;
+
+  /// Null in tests, which must not use the network.
+  final ConditionsService? _conditionsService;
 
   /// Null in tests and when the device has no storage.
   final LocalStore? _store;
@@ -61,6 +70,12 @@ class BBAppState extends ChangeNotifier {
     );
     _favorites.addAll(_strings(saved['favorites']));
     _recent.addAll(_strings(saved['recent']));
+    if (saved['taste'] case final Map<String, dynamic> taste) {
+      _taste = {
+        for (final MapEntry(:key, :value) in taste.entries)
+          if (value is num) key: value.toDouble(),
+      };
+    }
     if (saved['meals'] case final List<dynamic> rows) {
       _mealLogs.addAll(rows.map(MealLog.fromJson).whereType<MealLog>());
     }
@@ -103,6 +118,7 @@ class BBAppState extends ChangeNotifier {
         'avoid': [for (final a in _rules.avoid) a.name],
         'favorites': _favorites.toList(),
         'recent': _recent,
+        'taste': _taste,
         'meals': [for (final m in _mealLogs) m.toJson()],
         'pantry': [for (final p in _pantry) p.toJson()],
         'example_schedule': _exampleSchedule,
@@ -187,8 +203,37 @@ class BBAppState extends ChangeNotifier {
   Forecast? get forecast => _forecast;
 
   Future<void> refreshForecast() async {
-    _forecast = await _forecasts.today() ?? _forecast;
+    final forecast = await _forecasts.today();
+    if (forecast != null) {
+      _forecast = forecast;
+      _forecastAt = now();
+    }
     notifyListeners();
+    final service = _conditionsService;
+    if (service == null) return;
+    _conditions = await service.load();
+    notifyListeners();
+  }
+
+  DateTime? _forecastAt;
+
+  /// When [forecast] was fetched.
+  DateTime? get forecastAt => _forecastAt;
+
+  CampusConditions _conditions = const CampusConditions();
+  CampusConditions get conditions => _conditions;
+
+  /// Whether a walk at [hour] today is comfortable.
+  OutdoorAdvice outdoorAt(int hour) =>
+      OutdoorAdvice.at(hour, _forecast, _conditions);
+
+  /// Whether [venue] is open now. CSUN's own status wins over planned hours,
+  /// and [confirmed] says which one this is.
+  ({bool open, bool confirmed}) openNow(CsunVenue venue) {
+    final status = _conditions.dining?.value[venue.name]?.open;
+    return status == null
+        ? (open: venue.isOpenAt(now().hour), confirmed: false)
+        : (open: status, confirmed: true);
   }
 
   // ---- Search ----
@@ -300,11 +345,25 @@ class BBAppState extends ChangeNotifier {
         .where((m) => !m.at.isBefore(monday) && m.at.isBefore(next));
   }
 
+  /// Savings on meals this week that have a usual price.
+  double get savedThisWeek =>
+      mealsThisWeek.fold(0, (cents, m) => cents + m.savedCents) / 100;
+
   double get spentThisWeek =>
       mealsThisWeek.fold(0, (cents, m) => cents + m.cents) / 100;
 
   /// The weekly budget minus meals logged this week. Negative when over.
   double get budgetLeft => _weeklyBudget - spentThisWeek;
+
+  // ---- Feedback on suggestions ----
+  Map<String, double> _taste = const {};
+
+  /// How far the student's feedback moved each ranking weight.
+  Map<String, double> get taste => _taste;
+  void setTaste(Map<String, double> taste) {
+    _taste = Map.unmodifiable(taste);
+    _changed();
+  }
 
   // ---- Pantry ----
   final List<PantryItem> _pantry = [];
@@ -521,6 +580,7 @@ class BBAppState extends ChangeNotifier {
     _preferDormCooking = true;
     _favorites.clear();
     _recent.clear();
+    _taste = const {};
     _mealLogs.clear();
     _pantry.clear();
     _classes

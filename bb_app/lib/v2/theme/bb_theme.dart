@@ -177,18 +177,21 @@ class BBText {
   static TextStyle get body => GoogleFonts.inter(
         fontSize: 15,
         fontWeight: FontWeight.w400,
+        letterSpacing: 0,
         height: 1.4,
       );
 
   static TextStyle get bodyStrong => GoogleFonts.inter(
         fontSize: 15,
         fontWeight: FontWeight.w600,
+        letterSpacing: 0,
         height: 1.4,
       );
 
   static TextStyle get caption => GoogleFonts.inter(
         fontSize: 13,
         fontWeight: FontWeight.w500,
+        letterSpacing: 0,
         height: 1.3,
       );
 
@@ -221,15 +224,21 @@ class BBTheme {
         surface: c.surface,
         onPrimary: Colors.white,
         onSurface: c.ink,
+        outline: c.muted,
+        outlineVariant: c.divider,
       ),
       textTheme: TextTheme(
         displayLarge: BBText.display.copyWith(color: c.ink),
         headlineLarge: BBText.h1.copyWith(color: c.ink),
         headlineMedium: BBText.h2.copyWith(color: c.ink),
         titleLarge: BBText.h3.copyWith(color: c.ink),
+        titleMedium: BBText.bodyStrong.copyWith(color: c.ink),
+        titleSmall: BBText.caption.copyWith(color: c.ink),
         bodyLarge: BBText.body.copyWith(color: c.ink),
         bodyMedium: BBText.body.copyWith(color: c.ink),
+        bodySmall: BBText.caption.copyWith(color: c.muted),
         labelLarge: BBText.bodyStrong.copyWith(color: c.ink),
+        labelMedium: BBText.caption.copyWith(color: c.ink),
         labelSmall: BBText.caption.copyWith(color: c.muted),
       ),
       iconTheme: IconThemeData(color: c.ink),
@@ -284,6 +293,17 @@ class BBTheme {
         ),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(BBTokens.r12)),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: c.brand.withValues(alpha: 0.12),
+        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+            color: states.contains(WidgetState.selected) ? c.link : c.muted)),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) =>
+            BBText.overline.copyWith(
+                color:
+                    states.contains(WidgetState.selected) ? c.link : c.muted)),
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

@@ -23,6 +23,12 @@ class AppConfig {
     return kIsWeb && kReleaseMode ? '${Uri.base.origin}/api/ai' : '';
   }
 
+  /// Base URL of the campus data API (`api/campus`), or empty when there is
+  /// none. It is deployed next to the AI proxy.
+  static String get campusApiUrl => aiProxyUrl.isEmpty
+      ? ''
+      : aiProxyUrl.replaceFirst(RegExp(r'/ai/?$'), '/campus');
+
   // Supabase — managed Postgres + auth + realtime (https://supabase.com).
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',

@@ -6,84 +6,76 @@ import 'agent/agent_tools.dart';
 import 'agent/ask_controller.dart';
 import 'agent/dining_agent.dart';
 import 'data/bb_state.dart';
+import 'router.dart';
 import 'screens/ask_screen.dart';
+import 'screens/campus/campus_screen.dart';
 import 'screens/deals_screen.dart';
-import 'screens/home_dashboard_screen.dart';
+import 'screens/home_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/meal_plan_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/recipes_screen.dart';
+import 'screens/savings_screen.dart';
 import 'theme/bb_theme.dart';
+import 'widgets/bb_widgets.dart';
 
-enum _Tab {
-  home('Home', Icons.home_rounded, maxWidth: 1080),
-  deals('Deals', Icons.local_offer_rounded, maxWidth: 1080),
-  ask('Ask AI', Icons.auto_awesome_rounded, maxWidth: 760),
-  map('Map', Icons.map_rounded),
-  plan('Plan', Icons.restaurant_menu_rounded, maxWidth: 760),
-  recipes('Recipes', Icons.menu_book_rounded, maxWidth: 1080);
-
-  const _Tab(this.label, this.icon, {this.maxWidth = double.infinity});
-
-  final String label;
-  final IconData icon;
-
-  /// Keeps lines readable on wide screens.
-  final double maxWidth;
-}
-
-/// The app's frame: a bottom bar on phones, a side rail on wider screens.
+/// The app's frame: a bottom bar on phones, a side bar on wider screens.
 /// Ctrl+K or Cmd+K opens the assistant from anywhere.
 class BBV2Shell extends StatefulWidget {
-  const BBV2Shell({super.key});
+  const BBV2Shell({super.key, this.nav});
+
+  final AppNav? nav;
 
   @override
   State<BBV2Shell> createState() => _BBV2ShellState();
 }
 
 class _BBV2ShellState extends State<BBV2Shell> {
-  _Tab _tab = _Tab.home;
+  late final _nav = widget.nav ?? AppNav();
 
   late final _ask = AskController(
     DiningAgent(tools: AgentTools(context.read<BBAppState>())),
   );
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final state = context.read<BBAppState>();
+      state.primeLoad();
+      state.refreshForecast();
+    });
+  }
+
+  @override
   void dispose() {
     _ask.dispose();
+    if (widget.nav == null) _nav.dispose();
     super.dispose();
   }
 
-  void _open(_Tab tab) => setState(() => _tab = tab);
-
-  Widget _screen() => switch (_tab) {
-        _Tab.home => HomeDashboardScreen(
-            onAsk: () => _open(_Tab.ask),
-            onOpenPlan: () => _open(_Tab.plan),
-          ),
-        _Tab.deals => const DealsScreen(),
-        _Tab.ask => const AskScreen(),
-        _Tab.map => const MapScreen(),
-        _Tab.plan => const MealPlanScreen(),
-        _Tab.recipes => const RecipesScreen(),
+  Widget _screen(AppPage page) => switch (page) {
+        AppPage.home => const HomeScreen(),
+        AppPage.deals => const DealsScreen(),
+        AppPage.ask => const AskScreen(),
+        AppPage.map => const MapScreen(),
+        AppPage.plan => const MealPlanScreen(),
+        AppPage.recipes => RecipesScreen(onAsk: () => _nav.open(AppPage.ask)),
+        AppPage.savings => const SavingsScreen(),
+        AppPage.campus => const CampusScreen(),
+        AppPage.profile => const ProfileScreen(),
       };
 
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
     final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
-    final body = PageTransitionSwitcher(
-      index: _tab.index,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: _tab.maxWidth),
-          child: _screen(),
-        ),
-      ),
-    );
-
-    void openAsk() => _open(_Tab.ask);
-    return ChangeNotifierProvider.value(
-      value: _ask,
+    void openAsk() => _nav.open(AppPage.ask);
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: _ask),
+        ChangeNotifierProvider.value(value: _nav),
+      ],
       child: CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.keyK, meta: true): openAsk,
@@ -92,16 +84,33 @@ class _BBV2ShellState extends State<BBV2Shell> {
         },
         child: Focus(
           autofocus: true,
-          child: Scaffold(
-            backgroundColor: c.bg,
-            body: wide
-                ? Row(children: [
-                    _SideRail(selected: _tab, onSelect: _open),
-                    Expanded(child: body),
-                  ])
-                : body,
-            bottomNavigationBar:
-                wide ? null : _BottomBar(selected: _tab, onSelect: _open),
+          child: ListenableBuilder(
+            listenable: _nav,
+            builder: (context, _) {
+              final page = _nav.page;
+              final body = AnimatedSwitcher(
+                duration: BBTokens.fast,
+                child: Center(
+                  key: ValueKey(page),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: page.maxWidth),
+                    child: _screen(page),
+                  ),
+                ),
+              );
+              return Scaffold(
+                backgroundColor: c.bg,
+                body: wide
+                    ? Row(children: [
+                        _SideBar(selected: page, onSelect: _nav.open),
+                        Expanded(child: body),
+                      ])
+                    : body,
+                bottomNavigationBar: wide
+                    ? null
+                    : _BottomBar(selected: page, onSelect: _nav.open),
+              );
+            },
           ),
         ),
       ),
@@ -109,66 +118,101 @@ class _BBV2ShellState extends State<BBV2Shell> {
   }
 }
 
-class _SideRail extends StatelessWidget {
-  const _SideRail({required this.selected, required this.onSelect});
+class Wordmark extends StatelessWidget {
+  const Wordmark({super.key});
 
-  final _Tab selected;
-  final ValueChanged<_Tab> onSelect;
+  @override
+  Widget build(BuildContext context) {
+    final c = BBColors.of(context);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      ExcludeSemantics(
+        child: Container(
+          width: 32,
+          height: 32,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: BBTokens.csunRed,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Text('B', style: BBText.h3.copyWith(color: Colors.white)),
+        ),
+      ),
+      const SizedBox(width: 10),
+      Flexible(
+          child: Text('BargainByte', style: BBText.h3.copyWith(color: c.ink))),
+    ]);
+  }
+}
+
+class _SideBar extends StatelessWidget {
+  const _SideBar({required this.selected, required this.onSelect});
+
+  final AppPage selected;
+  final ValueChanged<AppPage> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
     return Container(
-      width: 220,
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 20),
+      width: 236,
       decoration: BoxDecoration(
         color: c.surface,
         border: Border(right: BorderSide(color: c.divider)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final tab in _Tab.values)
+      child: SafeArea(
+        child: ListView(padding: const EdgeInsets.all(12), children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(8, 10, 8, 20),
+            child: Align(alignment: Alignment.centerLeft, child: Wordmark()),
+          ),
+          for (final page in AppPage.values)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Semantics(
-                button: true,
-                selected: tab == selected,
-                child: AnimatedContainer(
-                  duration: BBTokens.fast,
-                  decoration: BoxDecoration(
-                    color: c.brand.withValues(alpha: tab == selected ? 0.1 : 0),
-                    borderRadius: BorderRadius.circular(BBTokens.r12),
-                  ),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(BBTokens.r12),
-                      onTap: () => onSelect(tab),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Row(children: [
-                          Icon(tab.icon,
-                              size: 20,
-                              color: tab == selected ? c.brand : c.muted),
-                          const SizedBox(width: 12),
-                          Text(tab.label,
-                              style: BBText.bodyStrong.copyWith(
-                                  color: tab == selected ? c.brand : c.ink)),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              padding: const EdgeInsets.only(bottom: 2),
+              child: _PageLink(page,
+                  selected: page == selected, onTap: () => onSelect(page)),
             ),
-          const Spacer(),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text('Press Ctrl+K or ⌘K to ask',
+            padding: const EdgeInsets.fromLTRB(12, 20, 12, 8),
+            child: Text('Ctrl+K or ⌘K opens Ask AI',
                 style: BBText.caption.copyWith(color: c.muted)),
           ),
-        ],
+        ]),
+      ),
+    );
+  }
+}
+
+class _PageLink extends StatelessWidget {
+  const _PageLink(this.page, {required this.selected, required this.onTap});
+
+  final AppPage page;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BBColors.of(context);
+    return Semantics(
+      selected: selected,
+      child: Material(
+        color: selected ? c.brand.withValues(alpha: 0.08) : Colors.transparent,
+        borderRadius: BorderRadius.circular(BBTokens.r12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(BBTokens.r12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(children: [
+              Icon(page.icon, size: 20, color: selected ? c.link : c.muted),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(page.label,
+                    style: BBText.bodyStrong
+                        .copyWith(color: selected ? c.link : c.ink)),
+              ),
+            ]),
+          ),
+        ),
       ),
     );
   }
@@ -177,117 +221,51 @@ class _SideRail extends StatelessWidget {
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.selected, required this.onSelect});
 
-  final _Tab selected;
-  final ValueChanged<_Tab> onSelect;
+  final AppPage selected;
+  final ValueChanged<AppPage> onSelect;
 
-  @override
-  Widget build(BuildContext context) {
-    final c = BBColors.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.divider)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 20,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(children: [
-            for (final tab in _Tab.values)
-              Expanded(child: _item(c, tab, active: tab == selected)),
-          ]),
-        ),
-      ),
-    );
-  }
+  static const _pages = [
+    AppPage.home,
+    AppPage.map,
+    AppPage.plan,
+    AppPage.recipes,
+  ];
 
-  Widget _item(BBColors c, _Tab tab, {required bool active}) {
-    final color = active ? BBTokens.csunRed : c.muted;
-    return Semantics(
-      button: true,
-      selected: active,
-      child: InkWell(
-        onTap: () => onSelect(tab),
-        splashFactory: NoSplash.splashFactory,
-        highlightColor: Colors.transparent,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+  Future<void> _more(BuildContext context) async {
+    final page = await showPanel<AppPage>(
+      context,
+      (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           children: [
-            AnimatedContainer(
-              duration: BBTokens.med,
-              curve: Curves.easeOutCubic,
-              width: active ? 28 : 0,
-              height: 3,
-              margin: const EdgeInsets.only(bottom: 6),
-              decoration: BoxDecoration(
-                color: BBTokens.csunRed,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            AnimatedScale(
-              scale: active ? 1.08 : 1.0,
-              duration: BBTokens.med,
-              curve: Curves.easeOutBack,
-              child: Icon(tab.icon, size: 22, color: color),
-            ),
-            const SizedBox(height: 3),
-            AnimatedDefaultTextStyle(
-              duration: BBTokens.fast,
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                  color: color),
-              child: Text(tab.label),
-            ),
+            for (final page in AppPage.values)
+              if (!_pages.contains(page))
+                _PageLink(page,
+                    selected: page == selected,
+                    onTap: () => Navigator.pop(context, page)),
           ],
         ),
       ),
     );
+    if (page != null) onSelect(page);
   }
-}
-
-/// Cross-fade + slight slide between tab bodies.
-class PageTransitionSwitcher extends StatelessWidget {
-  const PageTransitionSwitcher(
-      {super.key, required this.index, required this.child});
-  final int index;
-  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 280),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      transitionBuilder: (child, anim) {
-        final offset = Tween<Offset>(
-          begin: const Offset(0, 0.02),
-          end: Offset.zero,
-        ).animate(anim);
-        return FadeTransition(
-          opacity: anim,
-          child: SlideTransition(position: offset, child: child),
-        );
-      },
-      child: KeyedSubtree(key: ValueKey(index), child: child),
-    );
-  }
-}
-
-class BBV2Root extends StatelessWidget {
-  const BBV2Root({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => BBAppState(),
-      child: const BBV2Shell(),
+    final index = _pages.indexOf(selected);
+    return NavigationBar(
+      selectedIndex: index < 0 ? _pages.length : index,
+      onDestinationSelected: (i) =>
+          i < _pages.length ? onSelect(_pages[i]) : _more(context),
+      destinations: [
+        for (final page in _pages)
+          NavigationDestination(
+              icon: Icon(page.icon),
+              label: page == AppPage.plan ? 'Plan' : page.label),
+        const NavigationDestination(
+            icon: Icon(Icons.more_horiz_rounded), label: 'More'),
+      ],
     );
   }
 }

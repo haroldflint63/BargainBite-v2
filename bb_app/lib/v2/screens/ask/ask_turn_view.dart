@@ -94,7 +94,7 @@ class AskTurnView extends StatelessWidget {
           padding: const EdgeInsets.only(top: 12),
           child: DealCard(
             deal: meal,
-            onTap: () => AIReasoningSheet.show(context, meal),
+            onTap: () => DealSheet.show(context, meal),
           ),
         )
             .animate(delay: (100 + 70 * i).ms)

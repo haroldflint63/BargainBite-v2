@@ -1,0 +1,128 @@
+{
+ "data": "Synthetic students and choices, with real campus weather",
+ "seed": 20261229,
+ "train_choices": 5760,
+ "test_choices": 1440,
+ "test_students": 120,
+ "options_per_choice": 12,
+ "hot_sunny_test_choices": 359,
+ "results": {
+  "Random order": {
+   "top1": 0.081,
+   "top1_low": 0.067,
+   "top1_high": 0.094,
+   "top3": 0.243,
+   "mrr": 0.253
+  },
+  "Cheapest first": {
+   "top1": 0.114,
+   "top1_low": 0.094,
+   "top1_high": 0.133,
+   "top3": 0.313,
+   "mrr": 0.301
+  },
+  "Nearest first": {
+   "top1": 0.206,
+   "top1_low": 0.183,
+   "top1_high": 0.228,
+   "top3": 0.449,
+   "mrr": 0.395
+  },
+  "Old planner formula": {
+   "top1": 0.153,
+   "top1_low": 0.135,
+   "top1_high": 0.172,
+   "top3": 0.39,
+   "mrr": 0.349
+  },
+  "Logistic regression": {
+   "top1": 0.224,
+   "top1_low": 0.203,
+   "top1_high": 0.249,
+   "top3": 0.498,
+   "mrr": 0.424
+  },
+  "Gradient boosting": {
+   "top1": 0.208,
+   "top1_low": 0.187,
+   "top1_high": 0.226,
+   "top3": 0.479,
+   "mrr": 0.41
+  },
+  "LightGBM ranker": {
+   "top1": 0.208,
+   "top1_low": 0.188,
+   "top1_high": 0.228,
+   "top3": 0.489,
+   "mrr": 0.416
+  },
+  "Choice model (in the app)": {
+   "top1": 0.221,
+   "top1_low": 0.199,
+   "top1_high": 0.242,
+   "top3": 0.499,
+   "mrr": 0.426
+  },
+  "Choice model with satellite sunlight": {
+   "top1": 0.222,
+   "top1_low": 0.2,
+   "top1_high": 0.242,
+   "top3": 0.501,
+   "mrr": 0.426
+  },
+  "Choice model without weather": {
+   "top1": 0.214,
+   "top1_low": 0.192,
+   "top1_high": 0.235,
+   "top3": 0.488,
+   "mrr": 0.418
+  }
+ },
+ "hot_sunny_results": {
+  "Choice model (in the app)": {
+   "top1": 0.265,
+   "top1_low": 0.214,
+   "top1_high": 0.327,
+   "top3": 0.563,
+   "mrr": 0.475
+  },
+  "Choice model with satellite sunlight": {
+   "top1": 0.259,
+   "top1_low": 0.198,
+   "top1_high": 0.293,
+   "top3": 0.577,
+   "mrr": 0.471
+  }
+ },
+ "shap_mean_abs": {
+  "price": 0.206,
+  "protein": 0.076,
+  "energy": 0.028,
+  "time": 0.113,
+  "walk": 0.264,
+  "bad_weather_walk": 0.098,
+  "sunny_hot_walk": 0.121,
+  "warm_meal_when_cold": 0.012,
+  "cold_meal_when_hot": 0.014,
+  "saved": 0.113,
+  "eaten_lately": 0.013,
+  "cooked": 0.034,
+  "protein_goal": 0.052,
+  "price_goal": 0.099
+ },
+ "weights": {
+  "price": -1.5455,
+  "protein": 0.474,
+  "energy": 0.3419,
+  "time": -0.9473,
+  "walk": -0.8322,
+  "bad_weather_walk": -1.4447,
+  "warm_meal_when_cold": 0.5367,
+  "cold_meal_when_hot": 0.4799,
+  "saved": 0.8523,
+  "eaten_lately": -0.7605,
+  "cooked": 0.2159,
+  "protein_goal": 0.7432,
+  "price_goal": -0.7493
+ }
+}

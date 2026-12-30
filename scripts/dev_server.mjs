@@ -9,6 +9,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { POST } from '../api/ai/[provider].mjs';
+import { GET } from '../api/campus/[resource].mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const web = process.env.WEB_DIR ?? join(root, 'bb_app/build/web');
@@ -26,7 +27,9 @@ const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.json': 'application/json',
+  '.jpg': 'image/jpeg',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.txt': 'text/plain',
   '.wasm': 'application/wasm',
   '.xml': 'application/xml',
@@ -44,18 +47,26 @@ async function api(request, path) {
   );
 }
 
+const campus = (request, path) =>
+  path.startsWith('/api/campus/')
+    ? GET(new Request(`http://${request.headers.host}${path}`))
+    : new Response(null, { status: 405 });
+
 createServer(async (request, response) => {
   try {
     const { pathname } = new URL(request.url, 'http://localhost');
     if (pathname.startsWith('/api/')) {
-      if (request.method !== 'POST') return response.writeHead(405).end();
-      const result = await api(request, pathname);
+      const handler = { GET: campus, POST: api }[request.method];
+      if (!handler) return response.writeHead(405).end();
+      const result = await handler(request, pathname);
       console.log(pathname, result.status);
       response.writeHead(result.status, { 'content-type': 'application/json' });
       return response.end(await result.text());
     }
-    const path = decodeURIComponent(pathname);
-    const file = join(web, normalize(path === '/' ? '/index.html' : path));
+    // Pages of the app, which web/vercel.json also sends to index.html.
+    const page = /^\/[a-z-]*$/.test(pathname);
+    const path = page ? '/index.html' : decodeURIComponent(pathname);
+    const file = join(web, normalize(path));
     if (!file.startsWith(web) || !existsSync(file) || !statSync(file).isFile()) {
       return response.writeHead(404).end();
     }

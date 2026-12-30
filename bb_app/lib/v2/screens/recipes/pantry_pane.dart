@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../screens/receipt_scan_page.dart';
 import '../../data/bb_state.dart';
 import '../../data/models.dart';
 import '../../data/recipe_catalog.g.dart';
@@ -17,8 +18,8 @@ import 'recipe_sheet.dart';
 class PantryPane extends StatelessWidget {
   const PantryPane({super.key});
 
-  Future<void> _scanReceipt(BuildContext context) =>
-      Navigator.of(context).pushNamed('/receipts');
+  Future<void> _scanReceipt(BuildContext context) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const ReceiptScanPage()));
 
   @override
   Widget build(BuildContext context) {

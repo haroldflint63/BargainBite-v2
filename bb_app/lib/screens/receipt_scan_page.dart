@@ -347,8 +347,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
                 SizedBox(width: 12),
                 Text(
                   'Reading receipt and analysing items…',
-                  style: TextStyle(
-                      color: _muted, fontWeight: FontWeight.w500),
+                  style: TextStyle(color: _muted, fontWeight: FontWeight.w500),
                 ),
               ],
             ),
@@ -442,8 +441,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
             const SizedBox(height: 12),
             Text(
               ins.summary,
-              style: const TextStyle(
-                  color: _ink, height: 1.4, fontSize: 14),
+              style: const TextStyle(color: _ink, height: 1.4, fontSize: 14),
             ),
             if (ins.suggestions.isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -479,8 +477,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
           Expanded(
             child: Text(
               s,
-              style: const TextStyle(
-                  fontSize: 13.5, color: _ink, height: 1.4),
+              style: const TextStyle(fontSize: 13.5, color: _ink, height: 1.4),
             ),
           ),
         ],
@@ -614,9 +611,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
                 Text(
                   it.name,
                   style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: _ink),
+                      fontSize: 14, fontWeight: FontWeight.w500, color: _ink),
                 ),
                 if (it.quantity > 1)
                   Text(
@@ -659,8 +654,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
               ),
               child: SelectableText(
                 text,
-                style: const TextStyle(
-                    fontFamily: 'monospace', fontSize: 12),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
               ),
             ),
           ],
@@ -682,8 +676,7 @@ class _ReceiptScanPageState extends State<ReceiptScanPage> {
           const Icon(Icons.error_outline_rounded, color: Color(0xFFB91C1C)),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(msg,
-                style: const TextStyle(color: Color(0xFFB91C1C))),
+            child: Text(msg, style: const TextStyle(color: Color(0xFFB91C1C))),
           ),
         ],
       ),
@@ -758,9 +751,7 @@ class _SectionHeader extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: _ink),
+                    fontSize: 16, fontWeight: FontWeight.w700, color: _ink),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 2),
@@ -794,8 +785,7 @@ class _PrimaryAction extends StatelessWidget {
     return ElevatedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 20),
-      label: Text(label,
-          style: const TextStyle(fontWeight: FontWeight.w600)),
+      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
         foregroundColor: Colors.white,
@@ -861,9 +851,7 @@ class _StatTile extends StatelessWidget {
           Text(
             value,
             style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: _ink),
+                fontSize: 18, fontWeight: FontWeight.w800, color: _ink),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

@@ -47,12 +47,12 @@ void main() {
     await _pump(tester, const DealsScreen());
     await tester.enterText(find.byType(TextField), 'burrito');
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('1 pick across CSUN dining'), findsOneWidget);
+    expect(find.text('1 meal'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('burrito'), findsNothing);
-    expect(find.text('8 picks across CSUN dining'), findsOneWidget);
+    expect(find.text('8 meals'), findsOneWidget);
     await _close(tester);
   });
 
@@ -90,6 +90,8 @@ void main() {
 
   testWidgets('Ask AI shows offline meals when there is no AI', (tester) async {
     await _pump(tester, const BBV2Shell());
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ask AI'));
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text(AskScreen.suggestions.first.$2));
