@@ -54,27 +54,59 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<bool> _confirm(String title, String text, String action) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(text),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(action),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  static const _keepChoices = {
+    null: 'Until I delete them',
+    365: '1 year',
+    90: '90 days',
+  };
+
+  final _keepField = GlobalKey<FormFieldState<int?>>();
+
+  Future<void> _setKeepDays(int? days) async {
+    final state = context.read<BBAppState>();
+    final old = state.olderThan(days);
+    final entries = old == 1 ? '1 older entry' : '$old older entries';
+    if (old == 0 ||
+        await _confirm(
+            'Delete $entries?',
+            'Meals and receipts older than ${_keepChoices[days]} are deleted '
+                'now, and later ones when they reach that age. You cannot '
+                'undo it.',
+            'Delete $entries')) {
+      state.setKeepDays(days);
+    } else {
+      _keepField.currentState?.reset();
+    }
+  }
+
   Future<void> _delete() async {
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete all your data?'),
-        content: const Text('This removes your classes, meals, pantry, saved '
-            'recipes and settings from this device and the server. You cannot '
-            'undo it.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete everything'),
-          ),
-        ],
-      ),
-    );
-    if (sure != true || !mounted) return;
+    final sure = await _confirm(
+        'Delete all your data?',
+        'This removes your classes, meals, pantry, saved recipes and settings '
+            'from this device, and your anonymous account from the server. You '
+            'cannot undo it.',
+        'Delete everything');
+    if (!sure || !mounted) return;
     final state = context.read<BBAppState>();
     final removed = await state.deleteEverything();
     if (!mounted) return;
@@ -82,8 +114,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _budget.text = state.weeklyBudget.toStringAsFixed(0);
     _notify(removed
         ? 'Your data was deleted.'
-        : 'Deleted from this device. The server did not respond, so try again '
-            'when you are online.');
+        : 'Deleted from this device. The server did not respond, so its copy '
+            'is deleted the next time you open BargainByte online.');
   }
 
   @override
@@ -197,11 +229,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _Group('Your data', [
               Text(
                   'Your settings, classes, meals and pantry are kept in this '
-                  'browser. Classes are also saved to the BargainByte server '
-                  'under an anonymous ID. Your location is used only when you '
+                  'browser. If you add classes, they are also saved to the '
+                  'BargainByte server under an anonymous ID. Your location is used only when you '
                   'ask for it on the map, and it is never saved. Your data is '
-                  'not used to train any model.',
+                  'not used to train any model. There is no tracking: the '
+                  'counts on the Results page stay in this browser too.',
                   style: BBText.body.copyWith(color: c.muted)),
+              const SizedBox(height: 14),
+              DropdownButtonFormField<int?>(
+                key: _keepField,
+                value: state.keepDays,
+                isExpanded: true,
+                decoration:
+                    const InputDecoration(labelText: 'Keep meals and receipts'),
+                items: [
+                  for (final MapEntry(:key, :value) in _keepChoices.entries)
+                    DropdownMenuItem(value: key, child: Text(value)),
+                ],
+                onChanged: _setKeepDays,
+              ),
               const SizedBox(height: 14),
               Wrap(spacing: 10, runSpacing: 10, children: [
                 OutlinedButton.icon(

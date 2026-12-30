@@ -1,0 +1,17 @@
+{
+  "id": "comp-380-0",
+  "label": "COMP 380",
+  "day": 1,
+  "start_hour": 14,
+  "end_hour": 16,
+  "location": "oviatt",
+  "course_id": "comp-380",
+  "title": "Software Engineering",
+  "start_minute": 840,
+  "end_minute": 915,
+  "room": "JD 1600",
+  "online": false,
+  "starts_on": "2026-08-24",
+  "ends_on": "2026-12-11",
+  "reminder_minutes": 15
+}

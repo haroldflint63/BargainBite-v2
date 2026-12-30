@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../nav.dart';
 import '../../data/bb_state.dart';
 import '../../data/money.dart';
+import '../../data/usage.dart';
 import '../../planner/budget_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
@@ -72,6 +73,7 @@ class _BudgetPaneState extends State<BudgetPane> {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     final result = BudgetPlanner(request, seed: _variant).plan();
     if (!mounted) return;
+    state.count(UsageCount.groceryPlans);
     setState(() {
       _working = false;
       _plannedDays = request.days;

@@ -21,9 +21,12 @@ class AskTurn {
 
 /// Holds the conversation, so it survives switching tabs.
 class AskController extends ChangeNotifier {
-  AskController(this._agent);
+  AskController(this._agent, {this.onAnswer});
 
   final DiningAgent _agent;
+
+  /// Told about every answer, and how long it took.
+  final void Function(AgentAnswer answer, Duration time)? onAnswer;
   final List<AskTurn> _turns = [];
   bool _disposed = false;
 
@@ -44,6 +47,7 @@ class AskController extends ChangeNotifier {
         : 'I am looking at the recipe "${recipe.name}" (id ${recipe.id})'
             '${step == null ? '.' : ', step ${step + 1}: '
                 '${recipe.steps[step]}'}';
+    final watch = Stopwatch()..start();
     await for (final event in _agent.ask(text, about: about)) {
       if (_disposed) return;
       switch (event) {
@@ -51,6 +55,7 @@ class AskController extends ChangeNotifier {
           turn.steps.add(event);
         case AgentAnswer():
           turn.answer = event;
+          onAnswer?.call(event, watch.elapsed);
       }
       notifyListeners();
     }

@@ -2,6 +2,8 @@
 // sends no CORS headers. Responses are cached at the edge, so many students
 // cause few requests to CSUN.
 
+import { log } from '../_guard.mjs';
+
 const DINING_URL =
   'https://m.csun.edu/student_redesigned_2024/mobile_redesign_student_2024/_/id_dining';
 const MAX_HTML_BYTES = 2 * 1024 * 1024;
@@ -65,7 +67,7 @@ async function dining() {
       'public, s-maxage=600, stale-while-revalidate=600',
     );
   } catch (error) {
-    console.error('dining', error.message);
+    log({ event: 'source_failed', source: 'dining', reason: error.message });
     return json({ error: 'source_unavailable' }, 502, 'no-store');
   }
 }

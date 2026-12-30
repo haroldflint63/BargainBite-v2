@@ -1,12 +1,9 @@
 {
   "data": "Questions written by the developer, one run each",
-  "date": "2026-12-29",
-  "questions": 25,
-  "passed": 23,
-  "median_ms": 1110,
-  "slowest_ms": 2050,
-  "failed": {
-    "Find me something warm and spicy with chickpeas.": "expected search_recipes{}, got search_meals{query: warm spicy chickpeas}",
-    "Log a burrito I bought for $6.50.": "fell back to app data: no reply"
-  }
+  "date": "2026-12-30",
+  "questions": 27,
+  "passed": 27,
+  "median_ms": 1894,
+  "slowest_ms": 6519,
+  "failed": {}
 }

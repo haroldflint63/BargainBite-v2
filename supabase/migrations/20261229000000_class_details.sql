@@ -14,9 +14,11 @@ alter table user_classes
   add column if not exists reminder_minutes int;
 
 alter table user_classes drop constraint if exists class_minutes_in_order;
+-- Both times or neither. A check that comes out as null passes, so the second
+-- line does not refuse a class without them.
 alter table user_classes add constraint class_minutes_in_order check (
-  (start_minute is null and end_minute is null)
-  or (start_minute >= 0 and end_minute > start_minute and end_minute <= 1440)
+  (start_minute is null) = (end_minute is null)
+  and start_minute >= 0 and end_minute > start_minute and end_minute <= 1440
 );
 
 alter table user_classes drop constraint if exists class_dates_in_order;

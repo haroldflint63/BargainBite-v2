@@ -16,8 +16,13 @@ import 'same_origin_client.dart';
 /// The lowest share of cases that may pass.
 const _passMark = 0.85;
 
-/// Groq's free tier allows 8,000 tokens a minute per model.
-const _pause = Duration(seconds: 12);
+/// Groq's free tier allows 8,000 tokens a minute per model, and a question
+/// takes about 6,000.
+const _pause = Duration(seconds: 20);
+
+/// How long to wait when every model has reached that limit, and how often.
+const _limitPause = Duration(seconds: 65);
+const _attempts = 4;
 
 class _Case {
   const _Case(this.question,
@@ -105,6 +110,10 @@ const _cases = [
       says: r"can't|cannot|only|sorry|unable|not"),
 ];
 
+/// The service gave no reply. That says nothing about the answers, so it does
+/// not count as one.
+class _NoReply implements Exception {}
+
 /// Returns what went wrong, or null if the case passed.
 Future<String?> _run(_Case c) async {
   final state = BBAppState();
@@ -120,11 +129,7 @@ Future<String?> _run(_Case c) async {
   agent.dispose();
 
   if (answer.source != AnswerSource.model) {
-    // No reply says nothing about the answers, so it must not count as one.
-    if (answer.rejected.isEmpty) {
-      fail('The AI service gave no reply to "${c.question}". Its free quota '
-          'may be used up. Nothing was saved.');
-    }
+    if (answer.rejected.isEmpty) throw _NoReply();
     return 'fell back to app data: ${answer.rejected.join(' ')}';
   }
   if (c.tool == null && used.isNotEmpty && c.says.isEmpty) {
@@ -151,6 +156,23 @@ Future<String?> _run(_Case c) async {
   return null;
 }
 
+/// Runs [c], waiting for the free plan's limit when needed. The time is that of
+/// the attempt that got a reply.
+Future<({String? problem, int ms})> _runWithinLimits(_Case c) async {
+  for (var attempt = 1; attempt <= _attempts; attempt++) {
+    final watch = Stopwatch()..start();
+    try {
+      return (problem: await _run(c), ms: watch.elapsedMilliseconds);
+    } on _NoReply {
+      // ignore: avoid_print
+      print('no reply, waiting for the limit');
+      await Future<void>.delayed(_limitPause);
+    }
+  }
+  fail('The AI service gave no reply to "${c.question}". Its free quota for '
+      'today may be used up. Nothing was saved.');
+}
+
 void main() {
   // Tests replace HTTP with a stub. This one needs the real server.
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -161,9 +183,8 @@ void main() {
     final times = <int>[];
     final failed = <String, String>{};
     for (final c in _cases) {
-      final watch = Stopwatch()..start();
-      final problem = await _run(c);
-      times.add(watch.elapsedMilliseconds);
+      final (:problem, :ms) = await _runWithinLimits(c);
+      times.add(ms);
       problem == null ? passed++ : failed[c.question] = problem;
       // ignore: avoid_print
       print('${problem == null ? 'PASS' : 'FAIL'}  ${times.last} ms  '
@@ -184,5 +205,5 @@ void main() {
     // ignore: avoid_print
     print('$passed of ${_cases.length} passed');
     expect(passed / _cases.length, greaterThanOrEqualTo(_passMark));
-  }, timeout: const Timeout(Duration(minutes: 20)));
+  }, timeout: const Timeout(Duration(minutes: 60)));
 }

@@ -54,6 +54,11 @@ flutter:
       fonts:
         - asset: assets/fonts/PlusJakartaSans-Bold.ttf
           weight: 700
+    # Flutter downloads Roboto from Google unless the app has a font by that
+    # name. Nothing uses it, so any font will do.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
 
   assets:
     - assets/images/

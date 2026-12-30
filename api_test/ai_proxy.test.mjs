@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, test } from 'node:test';
+import { afterEach, beforeEach, mock, test } from 'node:test';
 
-import { POST } from '../api/ai/[provider].mjs';
+import { breaker, POST } from '../api/ai/[provider].mjs';
 
 const realFetch = globalThis.fetch;
 let calls;
 
 beforeEach(() => {
   calls = [];
+  breaker.reset();
+  mock.method(console, 'log', () => {});
   process.env.GROQ_API_KEY = 'test-groq';
   process.env.OCR_SPACE_API_KEY = 'test-ocr';
   delete process.env.GROQ_MODEL;
@@ -19,6 +21,7 @@ beforeEach(() => {
   };
 });
 afterEach(() => {
+  mock.restoreAll();
   globalThis.fetch = realFetch;
 });
 

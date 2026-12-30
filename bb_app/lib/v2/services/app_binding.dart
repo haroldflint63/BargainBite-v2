@@ -3,8 +3,7 @@ import 'dart:ui';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import 'motion_preference_stub.dart'
-    if (dart.library.js_interop) 'motion_preference_web.dart';
+import 'browser_stub.dart' if (dart.library.js_interop) 'browser_web.dart';
 
 /// Fills two gaps in Flutter web.
 class AppBinding extends WidgetsFlutterBinding {

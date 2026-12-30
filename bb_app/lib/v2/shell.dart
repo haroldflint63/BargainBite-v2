@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'data/bb_state.dart';
+import 'data/usage.dart';
 import 'nav.dart';
 import 'screens/ask_screen.dart';
 import 'screens/campus/campus_screen.dart';
@@ -16,6 +17,8 @@ import 'screens/profile_screen.dart';
 import 'screens/recipes_screen.dart';
 import 'screens/satellite_lab_screen.dart';
 import 'screens/savings_screen.dart';
+import 'services/browser_stub.dart'
+    if (dart.library.js_interop) 'services/browser_web.dart';
 import 'theme/bb_theme.dart';
 import 'widgets/bb_widgets.dart';
 
@@ -36,6 +39,10 @@ class _BBV2ShellState extends State<BBV2Shell> {
       final state = context.read<BBAppState>();
       state.primeLoad();
       state.refreshForecast();
+      WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
+        final time = timeSincePageOpened();
+        if (time != null) state.addTime(UsageTime.firstScreen, time);
+      });
     });
   }
 

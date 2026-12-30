@@ -1,0 +1,12 @@
+# Secrets must never reach an image layer.
+.env
+.env.*
+
+.git
+node_modules
+**/.DS_Store
+**/__pycache__
+**/.venv
+bb_app/.dart_tool
+bb_app/build
+docs

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/bb_state.dart';
+import '../data/usage.dart';
 import '../nav.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
@@ -182,6 +184,7 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
         note: '${budget['requests']} generated requests that were not used to '
             'tune the search. Times are from a laptop, not a phone.',
       ),
+      ..._thisDevice(c),
       const SizedBox(height: 32),
       Wrap(spacing: 12, runSpacing: 12, children: [
         OutlinedButton.icon(
@@ -195,6 +198,39 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
           label: const Text('Satellite lab'),
         ),
       ]),
+    ];
+  }
+
+  /// What the visitor's own use measured.
+  List<Widget> _thisDevice(BBColors c) {
+    final state = context.watch<BBAppState>();
+    final usage = state.usage;
+    if (usage.isEmpty) return const [];
+    return [
+      _section(
+        c,
+        'On this device',
+        'Measured while you used BargainByte here. These numbers stay in this '
+            'browser and are never sent.',
+        [
+          for (final what in UsageTime.values)
+            if (usage.timeOf(what) case (:final medianMs, :final times))
+              (what.label, [_duration(medianMs), '$times']),
+          for (final what in UsageCount.values)
+            if (usage.of(what) case final count when count > 0)
+              (what.label, ['', '$count']),
+        ],
+        columns: const ['Median time', 'Count'],
+        note: 'Times cover the last 20 uses of each part. Counts never '
+            'include what you typed or searched for.',
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          onPressed: state.clearUsage,
+          child: const Text('Clear these numbers'),
+        ),
+      ),
     ];
   }
 
@@ -217,6 +253,7 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
       '${((share as num) * 100).toStringAsFixed(share == 1 ? 0 : 1)}%';
   static String _seconds(Object? ms) =>
       '${((ms as num) / 1000).toStringAsFixed(1)} s';
+  static String _duration(int ms) => ms < 1000 ? '$ms ms' : _seconds(ms);
 
   Widget _section(
     BBColors c,

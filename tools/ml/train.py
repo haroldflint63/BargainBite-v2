@@ -1,13 +1,14 @@
 """Train and compare ways to rank meals, and export the one the app uses.
 
-    python tools/ml/train.py <weather.json> <sunlight.json> [--mlflow DIR]
+    python tools/ml/train.py [--mlflow DIR]
 
-The weather and sunlight are real: a year of hourly values for the campus from
-Open-Meteo. The students and their choices are SYNTHETIC. They come from the
+The weather and sunlight are real: a year of hourly values for the campus, from
+weather.py. The students and their choices are SYNTHETIC. They come from the
 `Student` rules below, because BargainByte has no users to learn from. The
 scores show whether a method can recover those rules. They say nothing about
 how well it would predict real students.
 """
+import csv
 import json
 import re
 import sys
@@ -15,8 +16,6 @@ from datetime import datetime
 from pathlib import Path
 
 import numpy as np
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.linear_model import LogisticRegression
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -27,7 +26,7 @@ SEED = 20261229
 STUDENTS, MEALS_EACH, OPTIONS = 600, 12, 12
 
 # Keep SHIPPED and `features()` the same as lib/v2/recommend/features.dart.
-# test/ranking_model_test.dart checks them against each other.
+# test/features_test.dart checks them against each other.
 FEATURES = [
     "price", "protein", "energy", "time", "walk", "bad_weather_walk", "sunny_hot_walk",
     "warm_meal_when_cold", "cold_meal_when_hot", "saved", "eaten_lately", "cooked",
@@ -101,16 +100,13 @@ def load_options():
     return options
 
 
-def load_weather(weather_path, sun_path):
-    weather = json.loads(Path(weather_path).read_text())["hourly"]
-    sun = json.loads(Path(sun_path).read_text())["hourly"]
-    direct = dict(zip(sun["time"], sun["direct_radiation"]))
+def load_weather():
     hours = []
-    for t, feels, rain, wind in zip(weather["time"], weather["apparent_temperature"],
-                                    weather["precipitation"], weather["wind_speed_10m"]):
-        hour = datetime.fromisoformat(t).hour
-        if 7 <= hour <= 20 and direct.get(t) is not None and feels is not None:
-            hours.append(dict(hour=hour, feels_like=feels, direct_sun=direct[t],
+    with (HERE / "campus_weather.csv").open() as file:
+        for row in csv.DictReader(file):
+            feels, rain = float(row["feels_like_f"]), float(row["precipitation_mm"])
+            hours.append(dict(hour=datetime.fromisoformat(row["time"]).hour, feels_like=feels,
+                              direct_sun=float(row["direct_sun_wm2"]),
                               bad_weather=max(float(rain >= .2), clip((feels - 90) / 13, 0, 1),
                                               clip((45 - feels) / 15, 0, 1))))
     return hours
@@ -176,11 +172,19 @@ def summary(h, students, rng):
                 top3=round(h[:, 1].mean(), 3), mrr=round(h[:, 2].mean(), 3))
 
 
+def held_out(students):
+    """The students that no model sees while it is trained."""
+    return students >= STUDENTS * .8
+
+
 def main():
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    from sklearn.linear_model import LogisticRegression
+
     rng = np.random.default_rng(SEED)
-    options, weather = load_options(), load_weather(sys.argv[1], sys.argv[2])
+    options, weather = load_options(), load_weather()
     x, y, who, prices, walks = simulate(rng, options, weather)
-    test = who >= STUDENTS * .8  # Students the models have never seen.
+    test = held_out(who)
     xt, yt, xs, ys, ws = x[~test], y[~test], x[test], y[test], who[test]
     flat = xt.reshape(-1, len(FEATURES))
     label = (np.arange(OPTIONS) == yt[:, None]).astype(int).ravel()

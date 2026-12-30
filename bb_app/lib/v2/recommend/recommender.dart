@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import '../data/bb_state.dart';
 import '../data/recipes.dart';
 import '../data/student_data.dart';
+import '../data/usage.dart';
 import 'features.dart';
 import 'food_option.dart';
 import 'ranking_weights.g.dart';
@@ -198,6 +199,7 @@ class Recommender {
   void learn(Recommendation r, {required bool more}) {
     const step = 0.15;
     const furthest = 1.0;
+    state.usage.add(more ? UsageCount.liked : UsageCount.disliked);
     state.setTaste({
       ...state.taste,
       for (final name in _learned)

@@ -8,6 +8,7 @@ import '../../data/models.dart';
 import '../../data/recipe_search.dart';
 import '../../data/recipes.dart';
 import '../../data/student_data.dart';
+import '../../data/usage.dart';
 import '../../recommend/recommender.dart';
 import '../../recommend/today_rule.dart';
 import '../../search/recipe_retriever.dart';
@@ -52,10 +53,16 @@ class _DiscoverPaneState extends State<DiscoverPane> {
 
   String get _searchKey => _query.text.trim().toLowerCase();
 
-  void _setQuery(RecipeQuery query) => setState(() {
-        _query = query;
-        _shown = _pageSize;
-      });
+  void _setQuery(RecipeQuery query) {
+    final usage = context.read<BBAppState>().usage;
+    query.isEmpty
+        ? usage.cancel(UsageTime.recipeFound)
+        : usage.start(UsageTime.recipeFound);
+    setState(() {
+      _query = query;
+      _shown = _pageSize;
+    });
+  }
 
   void _clear() {
     _search.clear();
@@ -70,11 +77,19 @@ class _DiscoverPaneState extends State<DiscoverPane> {
   }
 
   Future<void> _rank() async {
+    final state = context.read<BBAppState>();
     final key = _searchKey;
-    if (_rankings.containsKey(key)) return;
-    final ranked = await _retriever.rankByMeaning(key);
-    if (ranked == null || !mounted) return;
-    setState(() => _rankings[key] = [for (final r in ranked) r.id]);
+    if (!_rankings.containsKey(key)) {
+      final watch = Stopwatch()..start();
+      final ranked = await _retriever.rankByMeaning(key);
+      if (!mounted) return;
+      if (ranked != null) {
+        state.addTime(UsageTime.recipeSearch, watch.elapsed);
+        setState(() => _rankings[key] = [for (final r in ranked) r.id]);
+      }
+    }
+    state.count(UsageCount.searches);
+    if (_results(state.rules).isEmpty) state.count(UsageCount.emptySearches);
   }
 
   /// Word matches, plus the closest matches by meaning once ranked. A filter
@@ -97,7 +112,8 @@ class _DiscoverPaneState extends State<DiscoverPane> {
 
   Future<void> _chooseEquipment() async {
     final chosen = await EquipmentPanel.show(context, _query.canUse);
-    if (chosen == null) return;
+    if (chosen == null || !mounted) return;
+    context.read<BBAppState>().count(UsageCount.equipmentFilters);
     final all = chosen.length == Equipment.values.length;
     _setQuery(_query.copyWith(canUse: () => all ? null : chosen));
   }

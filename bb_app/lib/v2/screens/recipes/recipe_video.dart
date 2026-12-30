@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/bb_state.dart';
 import '../../data/recipe.dart';
+import '../../data/usage.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/video_frame.dart';
 
@@ -55,6 +58,7 @@ class _VideoPlayerState extends State<VideoPlayer> {
   bool _playing = false;
 
   void _play() {
+    context.read<BBAppState>().count(UsageCount.videos);
     if (canEmbedVideo) {
       setState(() => _playing = true);
     } else {

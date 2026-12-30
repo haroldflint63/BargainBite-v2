@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bb_app/v2/data/bb_state.dart';
+import 'package:bb_app/v2/data/usage.dart';
 import 'package:bb_app/v2/demo/demo_script.dart';
 import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/satellite/imaging_passes.dart';
@@ -19,7 +20,7 @@ import 'package:provider/provider.dart';
 
 Future<void> _pump(WidgetTester tester, Widget screen, {double width = 390}) {
   tester.view
-    ..physicalSize = Size(width, 5000)
+    ..physicalSize = Size(width, 8000)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   return tester.pumpWidget(MultiProvider(
@@ -89,6 +90,35 @@ void main() {
       expect(find.text('Meaning (in the app)'), findsOneWidget);
     });
   }
+
+  testWidgets('results show what this device measured, and can clear it',
+      (tester) async {
+    await _pump(
+      tester,
+      EngineeringScreen(read: (path) async => File(path).readAsStringSync()),
+    );
+    await tester.pump();
+    expect(find.text('On this device'), findsNothing);
+
+    final state =
+        tester.element(find.byType(EngineeringScreen)).read<BBAppState>()
+          ..addTime(UsageTime.answer, const Duration(milliseconds: 900))
+          ..addTime(UsageTime.answer, const Duration(milliseconds: 1500))
+          ..addTime(UsageTime.answer, const Duration(milliseconds: 1400))
+          ..addTime(UsageTime.answer, const Duration(hours: 1))
+          ..toggleFavorite('oats');
+    await tester.pump();
+    expect(find.text('1.4 s'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget, reason: 'an hour is not an answer');
+    expect(find.text('Recipes saved'), findsOneWidget);
+
+    final again = Usage()..restore(jsonDecode(jsonEncode(state.usage)));
+    expect(again.toJson(), state.usage.toJson());
+
+    await tester.tap(find.text('Clear these numbers'));
+    await tester.pump();
+    expect(find.text('On this device'), findsNothing);
+  });
 
   group('satellite lab', () {
     Map<ImagingSatellite, Orbit> orbits(Duration age) {

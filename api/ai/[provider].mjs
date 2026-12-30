@@ -6,12 +6,14 @@
 
 import { agentPayload, validAgentRequest } from '../_agent.mjs';
 import recipeIndex from '../_recipe_index.mjs';
-import { embed, nearest, validQuery } from '../_search.mjs';
+import { Breaker, log, VisitorLimit } from '../_guard.mjs';
+import { embed, EMBED_MODEL, nearest, validQuery } from '../_search.mjs';
 import {
   audioExtension,
   MAX_MEDIA_BYTES,
   pantryPayload,
   schedulePayload,
+  SPEECH_MODEL,
   transcriptionForm,
   validImage,
 } from '../_media.mjs';
@@ -116,7 +118,16 @@ const jsonProviders = {
   },
 };
 
-const fail = (status, error) => Response.json({ error }, { status });
+const visitors = new VisitorLimit();
+export const breaker = new Breaker();
+
+function fail(status, error, waitMs = 0) {
+  const response = Response.json({ error }, { status });
+  if (waitMs > 0) {
+    response.headers.set('Retry-After', String(Math.ceil(waitMs / 1000)));
+  }
+  return response;
+}
 
 // Stops other websites from calling the proxy from a browser. It does not stop
 // scripts, which can forge Origin: set spending limits with each provider too.
@@ -132,8 +143,27 @@ function sameOrigin(request) {
   }
 }
 
-async function forward(url, init, timeoutMs = 20_000) {
-  try {
+/** Calls [service] unless it is paused. [run] returns our answer or throws. */
+async function guarded(service, run) {
+  const paused = breaker.wait(service);
+  if (paused > 0) {
+    log({ event: 'provider_paused', service, seconds: Math.ceil(paused / 1000) });
+    return fail(503, 'provider_paused', paused);
+  }
+  const started = Date.now();
+  const response = await run().catch(() => fail(502, 'provider_unreachable'));
+  breaker.record(service, response);
+  log({
+    event: 'provider_call',
+    service,
+    status: response.status,
+    ms: Date.now() - started,
+  });
+  return response;
+}
+
+const forward = (service, url, init, timeoutMs = 20_000) =>
+  guarded(service, async () => {
     const upstream = await fetch(url, {
       ...init,
       method: 'POST',
@@ -146,21 +176,22 @@ async function forward(url, init, timeoutMs = 20_000) {
     if (!upstream.ok) {
       // Error texts name our account and its limits, so they stay here. A busy
       // provider says how long to wait, and the app respects that.
-      const refusal = fail(upstream.status, 'provider_error');
-      const wait = upstream.headers.get('retry-after');
-      if (wait) refusal.headers.set('Retry-After', wait);
-      return refusal;
+      const wait = Number(upstream.headers.get('retry-after')) * 1000;
+      return fail(upstream.status, 'provider_error', wait);
     }
     return new Response(await upstream.text(), {
       headers: { 'Content-Type': 'application/json' },
     });
-  } catch {
-    return fail(502, 'provider_unreachable');
-  }
-}
+  });
 
 export async function POST(request) {
   if (!sameOrigin(request)) return fail(403, 'forbidden_origin');
+
+  const wait = visitors.wait(request.headers.get('x-real-ip'));
+  if (wait > 0) {
+    log({ event: 'visitor_limited' });
+    return fail(429, 'too_many_requests', wait);
+  }
 
   const name = new URL(request.url, 'http://localhost').pathname
     .split('/')
@@ -172,7 +203,7 @@ export async function POST(request) {
     if (!key) return fail(503, 'not_configured');
     const image = await request.arrayBuffer();
     if (image.byteLength > MAX_MEDIA_BYTES) return fail(413, 'too_large');
-    return forward('https://api.ocr.space/parse/image', {
+    return forward('ocr.space', 'https://api.ocr.space/parse/image', {
       headers: {
         apikey: key,
         'Content-Type': request.headers.get('content-type') ?? '',
@@ -188,10 +219,14 @@ export async function POST(request) {
     if (!extension) return fail(415, 'unsupported_audio');
     const audio = await request.arrayBuffer();
     if (audio.byteLength > MAX_MEDIA_BYTES) return fail(413, 'too_large');
-    return forward('https://api.groq.com/openai/v1/audio/transcriptions', {
-      headers: { Authorization: `Bearer ${key}` },
-      body: transcriptionForm(audio, extension),
-    });
+    return forward(
+      SPEECH_MODEL,
+      'https://api.groq.com/openai/v1/audio/transcriptions',
+      {
+        headers: { Authorization: `Bearer ${key}` },
+        body: transcriptionForm(audio, extension),
+      },
+    );
   }
 
   if (name === 'semantic') {
@@ -199,12 +234,10 @@ export async function POST(request) {
     if (!key) return fail(503, 'not_configured');
     const body = await request.json().catch(() => null);
     if (!validQuery(body)) return fail(400, 'invalid_request');
-    try {
+    return guarded(EMBED_MODEL, async () => {
       const [query] = await embed([body.query], 'query', key);
       return Response.json({ results: nearest(query, recipeIndex) });
-    } catch {
-      return fail(502, 'provider_unreachable');
-    }
+    });
   }
 
   const provider = Object.hasOwn(jsonProviders, name)
@@ -216,7 +249,9 @@ export async function POST(request) {
   if (!key) return fail(503, 'not_configured');
 
   const raw = await request.text();
-  if (Buffer.byteLength(raw) > (provider.maxBytes ?? MAX_JSON_BYTES)) return fail(413, 'too_large');
+  if (Buffer.byteLength(raw) > (provider.maxBytes ?? MAX_JSON_BYTES)) {
+    return fail(413, 'too_large');
+  }
 
   let body;
   try {
@@ -226,8 +261,11 @@ export async function POST(request) {
   }
   if (!body || !provider.valid(body)) return fail(400, 'invalid_request');
 
-  const send = (payload) =>
-    forward(
+  let response;
+  for (const prepare of [provider.payload, ...(provider.fallbacks ?? [])]) {
+    const payload = prepare(body);
+    response = await forward(
+      payload.model,
       provider.url,
       {
         headers: { 'Content-Type': 'application/json', ...provider.auth(key) },
@@ -235,11 +273,7 @@ export async function POST(request) {
       },
       provider.timeoutMs,
     );
-
-  let response = await send(provider.payload(body));
-  for (const fallback of provider.fallbacks ?? []) {
     if (response.ok) break;
-    response = await send(fallback(body));
   }
   return response;
 }

@@ -14,6 +14,7 @@ import 'models.dart';
 import 'sample_data.dart';
 import 'shopping.dart';
 import 'student_data.dart';
+import 'usage.dart';
 
 /// Everything the student has told the app, plus the deals and the forecast.
 class BBAppState extends ChangeNotifier {
@@ -31,7 +32,7 @@ class BBAppState extends ChangeNotifier {
         _dealsRepository = deals ?? DealsRepository(supabase: supabase),
         now = clock ?? campusNow {
     _restore();
-    _hydrate();
+    _connect();
   }
 
   final ForecastService _forecasts;
@@ -49,10 +50,9 @@ class BBAppState extends ChangeNotifier {
   List<Deal> _deals = SampleData.deals;
   List<Deal> get deals => List.unmodifiable(_deals);
 
-  bool _edited = false;
-
   void _restore() {
     final saved = _store?.load() ?? const {};
+    _deletePending = saved['delete_account'] == true;
     _goal = MealGoal.values.asNameMap()[saved['goal']] ?? _goal;
     if (saved['dark'] case final bool dark) _darkMode = dark;
     if (saved['prefer_dorm'] case final bool dorm) _preferDormCooking = dorm;
@@ -70,6 +70,7 @@ class BBAppState extends ChangeNotifier {
       diet: Diet.values.asNameMap()[saved['diet']] ?? Diet.any,
       avoid: _names(saved['avoid'], Allergen.values) ?? const {},
     );
+    usage.restore(saved['usage']);
     _favorites.addAll(_strings(saved['favorites']));
     _recent.addAll(_strings(saved['recent']));
     if (saved['taste'] case final Map<String, dynamic> taste) {
@@ -85,6 +86,8 @@ class BBAppState extends ChangeNotifier {
       _receipts.addAll(
           rows.map(GroceryReceipt.fromJson).whereType<GroceryReceipt>());
     }
+    if (saved['keep_days'] case final int days when days > 0) _keepDays = days;
+    _forgetOld();
     if (saved['pantry'] case final List<dynamic> rows) {
       _pantry.addAll(rows.map(PantryItem.fromJson).whereType<PantryItem>());
     }
@@ -133,35 +136,116 @@ class BBAppState extends ChangeNotifier {
         'taste': _taste,
         'meals': [for (final m in _mealLogs) m.toJson()],
         'receipts': [for (final r in _receipts) r.toJson()],
+        'keep_days': _keepDays,
         'pantry': [for (final p in _pantry) p.toJson()],
         'shopping': [for (final s in _shopping) s.toJson()],
         'picks': [for (final p in _picks) p.toJson()],
         'example_schedule': _exampleSchedule,
         'classes': [for (final c in _classes) classToRow(c)],
+        'usage': usage.toJson(),
+        if (_deletePending) 'delete_account': true,
       };
+
+  /// Read it anywhere, but change it with [count] and the timing methods, so
+  /// that the numbers are saved.
+  final usage = Usage();
+
+  /// Counts [what] on this device. Screens do not show it, so none is told.
+  void count(UsageCount what) {
+    usage.add(what);
+    _store?.save(toJson());
+  }
+
+  void addTime(UsageTime what, Duration time) {
+    usage.addTime(what, time);
+    _store?.save(toJson());
+  }
+
+  void clearUsage() {
+    usage.clear();
+    _changed();
+  }
 
   /// Tells the screens about a change and saves it on this device.
   void _changed() {
-    _edited = true;
     notifyListeners();
     _store?.save(toJson());
   }
 
-  Future<void> _hydrate() async {
+  // ---- The server's copy of the schedule ----
+
+  /// Sends changes that did not reach the server last time. A device without a
+  /// schedule of its own reads the server's instead.
+  Future<void> _connect() async {
     if (!_supabase.isReady) return;
-    try {
-      await _supabase.ensureSignedIn();
-      final rows = await _supabase.fetchUserClasses();
-      // Keep an edit made while this was loading.
-      if (rows.isEmpty || _edited) return;
-      _exampleSchedule = false;
-      _classes
-        ..clear()
-        ..addAll(rows.map(classFromRow).whereType<ClassBlock>());
-      notifyListeners();
-    } catch (e) {
-      debugPrint('[BBAppState] hydrate failed: $e');
+    if (_deletePending) {
+      if (!await _supabase.deleteAccount()) return;
+      _deletePending = false;
+      _changed();
     }
+    if (!_exampleSchedule) return _sendClasses();
+    final rows = await _supabase.fetchClasses() ?? const [];
+    final saved = rows.map(classFromRow).whereType<ClassBlock>().toList();
+    // Keep an edit made while this was loading.
+    if (saved.isEmpty || !_exampleSchedule) return;
+    _exampleSchedule = false;
+    _classes
+      ..clear()
+      ..addAll(saved);
+    _changed();
+  }
+
+  bool _sending = false;
+  bool _sendAgain = false;
+
+  /// Makes the server's copy match this device. The account belongs to this
+  /// browser, so this device always has the newest schedule. A change made
+  /// offline goes out with the next change, or when the app next starts.
+  Future<void> _sendClasses() async {
+    if (!_supabase.isReady) return;
+    if (_sending) {
+      _sendAgain = true;
+      return;
+    }
+    _sending = true;
+    do {
+      _sendAgain = false;
+      await _matchServer();
+    } while (_sendAgain);
+    _sending = false;
+  }
+
+  Future<void> _matchServer() async {
+    List<Map<String, dynamic>> here() =>
+        _exampleSchedule ? const [] : [..._classes.map(classToRow)];
+    if (here().isEmpty && _supabase.currentUserId == null) return;
+    if (!await _supabase.ensureSignedIn()) return;
+    final there = await _supabase.fetchClasses();
+    if (there == null) return;
+    final (:send, :remove) = classChanges(here: here(), there: there);
+    if (remove.isNotEmpty) await _supabase.deleteClasses(remove);
+    if (send.isNotEmpty) await _supabase.upsertClasses(send);
+  }
+
+  /// What it takes to make the rows [there] equal to the rows [here].
+  @visibleForTesting
+  static ({List<Map<String, dynamic>> send, List<String> remove}) classChanges({
+    required List<Map<String, dynamic>> here,
+    required List<Map<String, dynamic>> there,
+  }) {
+    final server = {for (final row in there) row['id'] as String: row};
+    // A database that has not been migrated lacks some of the columns.
+    bool same(Map<String, dynamic> row, Map<String, dynamic>? other) =>
+        other != null &&
+        row.entries
+            .every((e) => !other.containsKey(e.key) || other[e.key] == e.value);
+    return (
+      send: [
+        for (final row in here)
+          if (!same(row, server.remove(row['id']))) row,
+      ],
+      remove: server.keys.toList(),
+    );
   }
 
   @visibleForTesting
@@ -218,6 +302,7 @@ class BBAppState extends ChangeNotifier {
   Forecast? get forecast => _forecast;
 
   Future<void> refreshForecast() async {
+    final watch = Stopwatch()..start();
     final forecast = await _forecasts.today();
     if (forecast != null) {
       _forecast = forecast;
@@ -227,6 +312,7 @@ class BBAppState extends ChangeNotifier {
     final service = _conditionsService;
     if (service == null) return;
     _conditions = await service.load();
+    addTime(UsageTime.campusData, watch.elapsed);
     notifyListeners();
   }
 
@@ -323,11 +409,15 @@ class BBAppState extends ChangeNotifier {
   List<String> get recent => List.unmodifiable(_recent);
 
   void toggleFavorite(String recipeId) {
-    if (!_favorites.remove(recipeId)) _favorites.add(recipeId);
+    if (!_favorites.remove(recipeId)) {
+      _favorites.add(recipeId);
+      usage.add(UsageCount.saves);
+    }
     _changed();
   }
 
   void markViewed(String recipeId) {
+    usage.stop(UsageTime.recipeFound);
     _recent
       ..remove(recipeId)
       ..insert(0, recipeId);
@@ -351,6 +441,29 @@ class BBAppState extends ChangeNotifier {
   void removeMealLog(String id) {
     _mealLogs.removeWhere((m) => m.id == id);
     _changed();
+  }
+
+  /// How many days meals and receipts are kept, or null for no limit.
+  int? _keepDays;
+  int? get keepDays => _keepDays;
+
+  bool _isOlder(DateTime at, int? days) =>
+      days != null && at.isBefore(now().subtract(Duration(days: days)));
+
+  /// How many meals and receipts [setKeepDays] would delete at once.
+  int olderThan(int? days) =>
+      _mealLogs.where((m) => _isOlder(m.at, days)).length +
+      _receipts.where((r) => _isOlder(r.at, days)).length;
+
+  void setKeepDays(int? days) {
+    _keepDays = days;
+    _forgetOld();
+    _changed();
+  }
+
+  void _forgetOld() {
+    _mealLogs.removeWhere((m) => _isOlder(m.at, _keepDays));
+    _receipts.removeWhere((r) => _isOlder(r.at, _keepDays));
   }
 
   Iterable<MealLog> get mealsThisWeek {
@@ -543,6 +656,7 @@ class BBAppState extends ChangeNotifier {
     _picks
       ..removeWhere((p) => p.day == pick.day && p.meal == pick.meal)
       ..add(pick);
+    usage.add(UsageCount.plannedMeals);
     _changed();
   }
 
@@ -624,34 +738,28 @@ class BBAppState extends ChangeNotifier {
   void undoClasses() {
     final before = _beforeLastChange;
     if (before == null) return;
-    final wasExample = _wasExample;
     _replaceClasses(
       remove: _classes.where((c) => !before.contains(c)).toList(),
       add: before.where((c) => !_classes.contains(c)).toList(),
+      example: _wasExample,
     );
-    _exampleSchedule = wasExample;
     _beforeLastChange = null;
-    _changed();
+    notifyListeners();
   }
 
   void _replaceClasses({
     List<ClassBlock> remove = const [],
     List<ClassBlock> add = const [],
+    bool example = false,
   }) {
     _beforeLastChange = [..._classes];
     _wasExample = _exampleSchedule;
-    _exampleSchedule = false;
+    _exampleSchedule = example;
     _classes
       ..removeWhere(remove.contains)
       ..addAll(add);
     _changed();
-    final kept = {for (final c in add) c.id};
-    for (final c in remove) {
-      if (!kept.contains(c.id)) _supabase.deleteClass(c.id);
-    }
-    for (final c in add) {
-      _supabase.upsertClass(classToRow(c));
-    }
+    _sendClasses();
   }
 
   // ---- Dining dollars ----
@@ -672,10 +780,16 @@ class BBAppState extends ChangeNotifier {
     _changed();
   }
 
-  /// Deletes everything about the student from this device and the server.
+  /// The student deleted everything while the server could not be reached.
+  bool _deletePending = false;
+
+  /// Deletes everything about the student from this device and the server. If
+  /// the server does not answer this is false, and the app asks it again when
+  /// it next starts.
   Future<bool> deleteEverything() async {
-    final removed = await _supabase.deleteMyData();
+    _deletePending = !await _supabase.deleteAccount();
     await _store?.clear();
+    if (_deletePending) await _store?.save({'delete_account': true});
     _name = '';
     _home = CampusBuilding.oviatt;
     _rules = const FoodRules();
@@ -688,6 +802,7 @@ class BBAppState extends ChangeNotifier {
     _taste = const {};
     _mealLogs.clear();
     _receipts.clear();
+    _keepDays = null;
     _pantry.clear();
     _shopping.clear();
     _picks.clear();
@@ -696,7 +811,8 @@ class BBAppState extends ChangeNotifier {
       ..addAll(SampleData.schedule);
     _exampleSchedule = true;
     _beforeLastChange = null;
+    usage.clear();
     notifyListeners();
-    return removed;
+    return !_deletePending;
   }
 }

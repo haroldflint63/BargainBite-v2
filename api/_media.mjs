@@ -50,9 +50,11 @@ const audioExtensions = {
 export const audioExtension = (contentType) =>
   audioExtensions[(contentType ?? '').split(';')[0].trim()];
 
+export const SPEECH_MODEL = 'whisper-large-v3-turbo';
+
 export function transcriptionForm(audio, extension) {
   const form = new FormData();
-  form.append('model', 'whisper-large-v3-turbo');
+  form.append('model', SPEECH_MODEL);
   form.append('language', 'en');
   form.append('temperature', '0');
   // Names the model would otherwise misspell.

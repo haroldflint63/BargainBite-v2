@@ -1,0 +1,20 @@
+// CloudFront runs this before every request. Terraform fills in the recipes.
+var recipes = ${recipes};
+
+function handler(event) {
+  var request = event.request;
+  if (request.uri.indexOf('/api/') === 0) {
+    // API Gateway replaces the host, and the API needs it to turn away other
+    // websites. It also counts requests by address.
+    request.headers['x-forwarded-host'] = { value: request.headers.host.value };
+    request.headers['x-visitor-address'] = { value: event.viewer.ip };
+    return request;
+  }
+  // A page of the app. Recipes have their own file, and the others share one.
+  if (request.uri.indexOf('.') < 0) {
+    var recipe = request.uri.match(/^\/recipes\/([^/]+)\/?$/);
+    var own = recipe && recipes.indexOf(recipe[1]) >= 0;
+    request.uri = own ? '/recipes/' + recipe[1] + '/index.html' : '/index.html';
+  }
+  return request;
+}

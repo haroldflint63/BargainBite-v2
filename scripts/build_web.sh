@@ -6,7 +6,8 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/scripts/dart_defines.sh"
 
 cd "$ROOT_DIR/bb_app"
-flutter build web --release ${DEFINES[@]+"${DEFINES[@]}"}
+# The drawing engine comes from our own site, not from Google's.
+flutter build web --release --no-web-resources-cdn ${DEFINES[@]+"${DEFINES[@]}"}
 
 mkdir -p build/web/api
 cp -R "$ROOT_DIR/api/." build/web/api/

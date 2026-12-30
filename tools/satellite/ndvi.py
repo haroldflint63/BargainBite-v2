@@ -70,6 +70,14 @@ def scaled(item, name):
     return np.where(raw == 0, np.nan, np.maximum(raw * band.get("scale", 1e-4) + offset, 0))
 
 
+def vegetation(red, nir, clear):
+    """NDVI for each pixel, and NaN where the ground cannot be seen."""
+    ndvi = np.where(clear, (nir - red) / np.maximum(nir + red, 1e-6), np.nan)
+    if np.nanmin(ndvi) < -1 or np.nanmax(ndvi) > 1:
+        raise ValueError("NDVI is out of range. Check the band scale and offset.")
+    return ndvi
+
+
 def main():
     os.environ.update(AWS_NO_SIGN_REQUEST="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR")
     for item in find(sys.argv[1] if len(sys.argv) > 1 else None):
@@ -81,9 +89,7 @@ def main():
             break
     else:
         raise SystemExit("No scene is clear enough over campus.")
-    ndvi = np.where(clear, (nir - red) / np.maximum(nir + red, 1e-6), np.nan)
-    if np.nanmin(ndvi) < -1 or np.nanmax(ndvi) > 1:
-        raise SystemExit("NDVI is out of range. Check the band scale and offset.")
+    ndvi = vegetation(red, nir, clear)
     stops, colors = [s for s, _ in RAMP], np.array([c for _, c in RAMP])
     filled = np.nan_to_num(ndvi, nan=0)
     rgba = np.dstack([np.interp(filled, stops, colors[:, i]) for i in range(3)] + [np.where(np.isnan(ndvi), 0, 200)])

@@ -11,6 +11,7 @@ import 'v2/data/bb_state.dart';
 import 'v2/data/campus_time.dart';
 import 'v2/data/deals_repository.dart';
 import 'v2/data/local_store.dart';
+import 'v2/data/usage.dart';
 import 'v2/nav.dart';
 import 'v2/router.dart';
 import 'v2/services/conditions_service.dart';
@@ -57,6 +58,18 @@ class _MyAppState extends State<MyApp> {
   final _nav = AppNav(Uri.base);
   late final _router = AppRouterDelegate(_nav, shell: const BBV2Shell());
 
+  static void _countAnswer(BBAppState state, AgentAnswer answer, Duration t) {
+    // An emergency reply is nobody's statistic.
+    if (answer.source == AnswerSource.safety) return;
+    state
+      ..count(UsageCount.answers)
+      ..addTime(UsageTime.answer, t);
+    if (answer.rejected.isNotEmpty) state.count(UsageCount.correctedAnswers);
+    if (answer.source == AnswerSource.fallback) {
+      state.count(UsageCount.fallbackAnswers);
+    }
+  }
+
   @override
   void dispose() {
     _router.dispose();
@@ -80,10 +93,13 @@ class _MyAppState extends State<MyApp> {
             },
           ),
         ),
-        ChangeNotifierProvider(
-          create: (c) => AskController(
-              DiningAgent(tools: AgentTools(c.read<BBAppState>()))),
-        ),
+        ChangeNotifierProvider(create: (c) {
+          final state = c.read<BBAppState>();
+          return AskController(
+            DiningAgent(tools: AgentTools(state)),
+            onAnswer: (answer, time) => _countAnswer(state, answer, time),
+          );
+        }),
         ChangeNotifierProvider.value(value: _nav),
       ],
       child: Builder(builder: (context) {
