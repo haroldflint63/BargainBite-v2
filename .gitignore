@@ -17,8 +17,10 @@ actual_config/
 # macOS
 .DS_Store
 
-# IDE
-.vscode/settings.json
+# Editors. The launch settings for Flutter are shared.
+.vscode/*
+bb_app/.vscode/
+!.vscode/launch.json
 .idea/
 
 # Logs

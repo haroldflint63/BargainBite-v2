@@ -60,7 +60,6 @@ flutter:
         - asset: assets/fonts/Inter-Regular.ttf
 
   assets:
-    - assets/images/
     - assets/campus/
     - assets/recipes/
     # Shown on the "Under the hood" page.
