@@ -1,0 +1,14 @@
+{
+  "data": "every campus building to every dining place, at 9 AM, noon and 4 PM on 2026-09-15, in clear-sky sunlight",
+  "measured_on": "Dart VM on macos, not a browser",
+  "pairs": 2046,
+  "routes": 8184,
+  "shade_grid_ms_slowest": 36.5,
+  "route_ms_median": 0.15,
+  "route_ms_slowest": 23.9,
+  "pairs_with_a_route_without_steps": 2046,
+  "pairs_where_the_shadiest_route_differs": 1612,
+  "extra_minutes_median": 0.69,
+  "extra_minutes_most": 9.3,
+  "estimated_sun_saved_median": 0.13
+}

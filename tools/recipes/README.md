@@ -6,9 +6,12 @@ Edit the text files, never the generated ones.
 ```bash
 pip install -r tools/requirements.txt
 python tools/recipes/build.py          # write the catalog
+dart format bb_app/lib/v2/data/recipe_catalog.g.dart
 python tools/recipes/build.py --check  # fail if the catalog is out of date
 python tools/recipes/check_videos.py   # fail if a linked video is gone
 ```
+
+After a change to a recipe, the search index is out of date too. See [Building the index](../../docs/rag-pipeline.md#building-the-index).
 
 | File | Contents |
 |---|---|
@@ -23,7 +26,7 @@ python tools/recipes/check_videos.py   # fail if a linked video is gone
 
 ## How to write a recipe
 
-```
+```text
 @mw_edamame_rice|Edamame Sesame Rice|lunch,dinner|microwave|1|3|4|0|2|edamame rice bowl
 = Rice and edamame with soy sauce and sesame oil.
 + 1 cup frozen shelled edamame|edamame|118

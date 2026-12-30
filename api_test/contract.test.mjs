@@ -7,6 +7,7 @@ import { after, afterEach, beforeEach, mock, test } from 'node:test';
 import Ajv from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 
+import { agentTools } from '../api/_agent.mjs';
 import { route } from '../api/_routes.mjs';
 import { EMBED_DIMS } from '../api/_search.mjs';
 import { breaker } from '../api/ai/[provider].mjs';
@@ -293,6 +294,17 @@ test('other addresses and methods are refused', async () => {
     const unknown = { id: path, method, path, responses: { 404: ProviderError } };
     assert.equal((await send(unknown)).response.status, 404);
   }
+});
+
+test('the reference page names every address, error and tool', () => {
+  const page = read('docs/api-reference.md');
+  const names = [
+    ...operations.map(({ id }) => id),
+    ...spec.components.schemas.Error.properties.error.enum,
+    ...agentTools.map((tool) => tool.function.name),
+  ];
+  assert.deepEqual(names.filter((name) => !page.includes(`\`${name}\``)), []);
+  for (const [, example] of page.matchAll(/```json\n(.*?)```/gs)) JSON.parse(example);
 });
 
 // Each test above adds the answers it saw.
