@@ -73,8 +73,8 @@ class VenueList extends StatelessWidget {
                       : 'Opens at ${formatHour(venue.openHour)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: BBText.caption
-                      .copyWith(color: open ? BBTokens.openGreen : c.muted),
+                  style:
+                      BBText.caption.copyWith(color: open ? c.good : c.muted),
                 ),
               ],
             ),

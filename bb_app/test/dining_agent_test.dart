@@ -183,7 +183,7 @@ void main() {
         'near': 'oviatt',
       }).data['venues'] as List;
       final walks = [for (final v in venues) (v as Map)['walk_minutes'] as int];
-      expect(walks.first, 0);
+      expect(walks.first, lessThan(4));
       expect(walks, [...walks]..sort());
     });
 

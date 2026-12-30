@@ -110,24 +110,24 @@ void main() {
   });
 
   group('schedule import', () {
-    test('splits days, rounds times and matches buildings', () {
+    test('splits days, keeps minutes and matches buildings', () {
       final found = ScheduleImportService.parse({
         'classes': [
-          _row(
-              'COMP 380', ['Tue', 'Thu'], '14:00', '15:15', 'Jacaranda Hall 1'),
+          _row('COMP 380', ['Tue', 'Thu'], '14:00', '15:15',
+              'Jacaranda Hall 1600'),
           _row('ART 124', ['Mon'], '09:30', '10:45', 'SQ104'),
           _row('MUS 1', ['Fri'], '08:00', '09:00', null),
         ],
       });
       expect([
         for (final f in found)
-          '${f.block.label} ${f.block.day} ${f.block.startHour}-'
-              '${f.block.endHour} ${f.block.location.name} ${f.buildingKnown}',
+          '${f.block.label} ${f.block.day} ${f.block.start}-${f.block.end} '
+              '${f.block.location.name} ${f.block.room} ${f.buildingKnown}',
       ], [
-        'ART 124 0 9-11 sequoiaHall true',
-        'COMP 380 1 14-16 jacarandaHall true',
-        'COMP 380 3 14-16 jacarandaHall true',
-        'MUS 1 4 8-9 oviatt false',
+        'ART 124 0 570-645 sequoiaHall 104 true',
+        'COMP 380 1 840-915 jacarandaHall 1600 true',
+        'COMP 380 3 840-915 jacarandaHall 1600 true',
+        'MUS 1 4 480-540 oviatt  false',
       ]);
       expect({for (final f in found) f.block.id}, hasLength(4));
     });
@@ -190,7 +190,7 @@ void main() {
       ));
       await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
-      expect(find.text('COMP 380 · Tue 14:00–16:00'), findsOneWidget);
+      expect(find.text('COMP 380 · Tue 2 PM to 3:15 PM'), findsOneWidget);
       expect(find.text('Overlaps COMP 110'), findsOneWidget);
       expect(find.text('Add 1 class'), findsOneWidget);
     });

@@ -8,19 +8,22 @@ import 'deals_repository.dart';
 import 'local_store.dart';
 import 'models.dart';
 import 'sample_data.dart';
+import 'student_data.dart';
 
+/// Everything the student has told the app, plus the deals and the forecast.
 class BBAppState extends ChangeNotifier {
   BBAppState({
     ForecastService? forecast,
     LocalStore? store,
     SupabaseService? supabase,
     DealsRepository? deals,
+    DateTime Function()? clock,
   })  : _forecasts = forecast ?? ForecastService(),
         _store = store,
         _supabase = supabase ?? SupabaseService.instance,
-        _dealsRepository = deals ?? DealsRepository(supabase: supabase) {
+        _dealsRepository = deals ?? DealsRepository(supabase: supabase),
+        now = clock ?? DateTime.now {
     _restore();
-    // Hydrate user-specific state from Supabase if available. Fails-soft.
     _hydrate();
   }
 
@@ -30,6 +33,7 @@ class BBAppState extends ChangeNotifier {
   final LocalStore? _store;
   final SupabaseService _supabase;
   final DealsRepository _dealsRepository;
+  final DateTime Function() now;
 
   List<Deal> _deals = SampleData.deals;
   List<Deal> get deals => List.unmodifiable(_deals);
@@ -39,34 +43,77 @@ class BBAppState extends ChangeNotifier {
   void _restore() {
     final saved = _store?.load() ?? const {};
     _goal = MealGoal.values.asNameMap()[saved['goal']] ?? _goal;
-    _budget = BudgetTier.values.asNameMap()[saved['budget']] ?? _budget;
     if (saved['dark'] case final bool dark) _darkMode = dark;
     if (saved['prefer_dorm'] case final bool dorm) _preferDormCooking = dorm;
     if (saved['dining_balance'] case final num balance when balance >= 0) {
       _diningBalance = balance.toDouble();
     }
+    if (saved['weekly_budget'] case final num budget when budget >= 0) {
+      _weeklyBudget = budget.toDouble();
+    }
+    if (saved['name'] case final String name) _name = name;
+    _home = campusBuildingNamed(saved['home']) ?? _home;
+    _rules = FoodRules(
+      equipment: _names(saved['equipment'], Equipment.values) ??
+          FoodRules.defaultEquipment,
+      diet: Diet.values.asNameMap()[saved['diet']] ?? Diet.any,
+      avoid: _names(saved['avoid'], Allergen.values) ?? const {},
+    );
+    _favorites.addAll(_strings(saved['favorites']));
+    _recent.addAll(_strings(saved['recent']));
+    if (saved['meals'] case final List<dynamic> rows) {
+      _mealLogs.addAll(rows.map(MealLog.fromJson).whereType<MealLog>());
+    }
+    if (saved['pantry'] case final List<dynamic> rows) {
+      _pantry.addAll(rows.map(PantryItem.fromJson).whereType<PantryItem>());
+    }
     if (saved['classes'] case final List<dynamic> rows) {
+      _exampleSchedule = saved['example_schedule'] == true;
       _classes
         ..clear()
         ..addAll(rows
             .whereType<Map<String, dynamic>>()
-            .map(_classFromRow)
+            .map(classFromRow)
             .whereType<ClassBlock>());
     }
   }
+
+  static Set<T>? _names<T extends Enum>(Object? saved, List<T> values) =>
+      saved is List
+          ? {
+              for (final name in saved)
+                if (values.asNameMap()[name] case final value?) value,
+            }
+          : null;
+
+  static Iterable<String> _strings(Object? saved) =>
+      saved is List ? saved.whereType<String>() : const [];
+
+  /// Everything saved on this device, which is also what "Export" contains.
+  Map<String, dynamic> toJson() => {
+        'name': _name,
+        'home': _home.name,
+        'goal': _goal.name,
+        'dark': _darkMode,
+        'prefer_dorm': _preferDormCooking,
+        'dining_balance': _diningBalance,
+        'weekly_budget': _weeklyBudget,
+        'equipment': [for (final e in _rules.equipment) e.name],
+        'diet': _rules.diet.name,
+        'avoid': [for (final a in _rules.avoid) a.name],
+        'favorites': _favorites.toList(),
+        'recent': _recent,
+        'meals': [for (final m in _mealLogs) m.toJson()],
+        'pantry': [for (final p in _pantry) p.toJson()],
+        'example_schedule': _exampleSchedule,
+        'classes': [for (final c in _classes) classToRow(c)],
+      };
 
   /// Tells the screens about a change and saves it on this device.
   void _changed() {
     _edited = true;
     notifyListeners();
-    _store?.save({
-      'goal': _goal.name,
-      'budget': _budget.name,
-      'dark': _darkMode,
-      'prefer_dorm': _preferDormCooking,
-      'dining_balance': _diningBalance,
-      'classes': [for (final c in _classes) _classToRow(c)],
-    });
+    _store?.save(toJson());
   }
 
   Future<void> _hydrate() async {
@@ -76,42 +123,64 @@ class BBAppState extends ChangeNotifier {
       final rows = await _supabase.fetchUserClasses();
       // Keep an edit made while this was loading.
       if (rows.isEmpty || _edited) return;
+      _exampleSchedule = false;
       _classes
         ..clear()
-        ..addAll(rows.map(_classFromRow).whereType<ClassBlock>());
+        ..addAll(rows.map(classFromRow).whereType<ClassBlock>());
       notifyListeners();
     } catch (e) {
       debugPrint('[BBAppState] hydrate failed: $e');
     }
   }
 
-  ClassBlock? _classFromRow(Map<String, dynamic> r) {
+  @visibleForTesting
+  static ClassBlock? classFromRow(Map<String, dynamic> r) {
     final id = r['id'] as String?;
     final label = r['label'] as String?;
-    final loc = r['location'] as String?;
-    if (id == null || label == null || loc == null) return null;
-    final building = CampusBuilding.values.firstWhere(
-      (b) => b.name == loc,
-      orElse: () => CampusBuilding.usu,
-    );
+    if (id == null || label == null || r['location'] is! String) return null;
+    int? number(String field) => (r[field] as num?)?.toInt();
+    final start = number('start_minute') ?? (number('start_hour') ?? 9) * 60;
+    final end = number('end_minute') ?? (number('end_hour') ?? 10) * 60;
+    final day = number('day') ?? 0;
+    if (day < 0 || day > 6 || start < 0 || end <= start) return null;
     return ClassBlock(
       id: id,
+      courseId: r['course_id'] as String?,
       label: label,
-      day: (r['day'] as num?)?.toInt() ?? 0,
-      startHour: (r['start_hour'] as num?)?.toInt() ?? 9,
-      endHour: (r['end_hour'] as num?)?.toInt() ?? 10,
-      location: building,
+      title: r['title'] as String? ?? '',
+      day: day,
+      start: start,
+      end: end,
+      location: campusBuildingNamed(r['location']) ?? CampusBuilding.usu,
+      room: r['room'] as String? ?? '',
+      online: r['online'] == true,
+      firstDay: DateTime.tryParse('${r['starts_on']}'),
+      lastDay: DateTime.tryParse('${r['ends_on']}'),
+      reminderMinutes: number('reminder_minutes'),
     );
   }
 
-  static Map<String, dynamic> _classToRow(ClassBlock c) => {
+  @visibleForTesting
+  static Map<String, dynamic> classToRow(ClassBlock c) => {
         'id': c.id,
         'label': c.label,
         'day': c.day,
         'start_hour': c.startHour,
         'end_hour': c.endHour,
         'location': c.location.name,
+        'course_id': c.courseId,
+        'title': c.title,
+        'start_minute': c.start,
+        'end_minute': c.end,
+        'room': c.room,
+        'online': c.online,
+        'starts_on': _date(c.firstDay),
+        'ends_on': _date(c.lastDay),
+        'reminder_minutes': c.reminderMinutes,
       };
+
+  static String? _date(DateTime? day) =>
+      day?.toIso8601String().substring(0, 10);
 
   // ---- Weather ----
   Forecast? _forecast;
@@ -130,6 +199,37 @@ class BBAppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- Profile ----
+  String _name = '';
+  String get name => _name;
+  void setName(String name) {
+    _name = name.trim();
+    _changed();
+  }
+
+  /// Where the student usually starts from.
+  CampusBuilding _home = CampusBuilding.oviatt;
+  CampusBuilding get home => _home;
+  void setHome(CampusBuilding building) {
+    _home = building;
+    _changed();
+  }
+
+  FoodRules _rules = const FoodRules();
+  FoodRules get rules => _rules;
+  void setRules({
+    Set<Equipment>? equipment,
+    Diet? diet,
+    Set<Allergen>? avoid,
+  }) {
+    _rules = FoodRules(
+      equipment: equipment ?? _rules.equipment,
+      diet: diet ?? _rules.diet,
+      avoid: avoid ?? _rules.avoid,
+    );
+    _changed();
+  }
+
   bool _darkMode = false;
   bool get darkMode => _darkMode;
   void toggleDarkMode() {
@@ -137,10 +237,11 @@ class BBAppState extends ChangeNotifier {
     _changed();
   }
 
-  BudgetTier _budget = BudgetTier.balanced;
-  BudgetTier get budget => _budget;
-  void setBudget(BudgetTier b) {
-    _budget = b;
+  /// What the student wants to spend on food in a week.
+  double _weeklyBudget = 60;
+  double get weeklyBudget => _weeklyBudget;
+  void setWeeklyBudget(double dollars) {
+    _weeklyBudget = dollars < 0 ? 0 : dollars;
     _changed();
   }
 
@@ -151,6 +252,79 @@ class BBAppState extends ChangeNotifier {
     _changed();
   }
 
+  // ---- Favorites and history ----
+  static const _maxRecent = 12;
+  final Set<String> _favorites = {};
+  final List<String> _recent = [];
+
+  Set<String> get favorites => Set.unmodifiable(_favorites);
+
+  /// Recipe ids, most recently opened first.
+  List<String> get recent => List.unmodifiable(_recent);
+
+  void toggleFavorite(String recipeId) {
+    if (!_favorites.remove(recipeId)) _favorites.add(recipeId);
+    _changed();
+  }
+
+  void markViewed(String recipeId) {
+    _recent
+      ..remove(recipeId)
+      ..insert(0, recipeId);
+    if (_recent.length > _maxRecent) _recent.removeLast();
+    _changed();
+  }
+
+  // ---- Meals eaten ----
+  final List<MealLog> _mealLogs = [];
+
+  /// Newest first.
+  List<MealLog> get mealLogs => List.unmodifiable(_mealLogs);
+
+  void logMeal(MealLog meal) {
+    _mealLogs
+      ..add(meal)
+      ..sort((a, b) => b.at.compareTo(a.at));
+    _changed();
+  }
+
+  void removeMealLog(String id) {
+    _mealLogs.removeWhere((m) => m.id == id);
+    _changed();
+  }
+
+  Iterable<MealLog> get mealsThisWeek {
+    final monday = mondayOf(now());
+    final next = DateTime(monday.year, monday.month, monday.day + 7);
+    return _mealLogs
+        .where((m) => !m.at.isBefore(monday) && m.at.isBefore(next));
+  }
+
+  double get spentThisWeek =>
+      mealsThisWeek.fold(0, (cents, m) => cents + m.cents) / 100;
+
+  /// The weekly budget minus meals logged this week. Negative when over.
+  double get budgetLeft => _weeklyBudget - spentThisWeek;
+
+  // ---- Pantry ----
+  final List<PantryItem> _pantry = [];
+  List<PantryItem> get pantry => List.unmodifiable(_pantry);
+
+  void addPantryItems(Iterable<PantryItem> items) {
+    for (final item in items) {
+      _pantry
+        ..removeWhere((p) => p.name.toLowerCase() == item.name.toLowerCase())
+        ..add(item);
+    }
+    _changed();
+  }
+
+  void removePantryItem(PantryItem item) {
+    _pantry.remove(item);
+    _changed();
+  }
+
+  // ---- Deals ----
   bool _initialLoad = true;
   bool get initialLoad => _initialLoad;
   Future<void> primeLoad() async {
@@ -160,8 +334,6 @@ class BBAppState extends ChangeNotifier {
     _deals = await _dealsRepository.fetchDeals();
     notifyListeners();
   }
-
-  // ---- Computed views ----
 
   /// Deals for the current goal that match the Deals search box.
   List<Deal> get visibleDeals {
@@ -186,9 +358,6 @@ class BBAppState extends ChangeNotifier {
     return list;
   }
 
-  WeeklyPlan buildPlan() =>
-      WeeklyPlan(budget: _budget.amount, meals: SampleData.sampleMeals());
-
   Deal? get bestDealToday {
     final list = _rankedDeals;
     if (list.isEmpty) return null;
@@ -204,105 +373,162 @@ class BBAppState extends ChangeNotifier {
     return _rankedDeals.where((d) => d.id != best?.id);
   }
 
-  double get estimatedDailyCost {
-    final plan = buildPlan();
-    return plan.totalCost; // 4 sample meals = a typical campus day
-  }
+  // ---- Class schedule ----
 
-  // ---- CSUN class schedule + dining dollars ----
+  /// True while the schedule is the example that new students see.
+  bool _exampleSchedule = true;
+  bool get exampleSchedule => _exampleSchedule;
 
-  // Default to a believable example schedule so first-time users see
-  // something useful instead of a blank week.
-  final List<ClassBlock> _classes = [
-    const ClassBlock(
-        id: 'c1',
-        label: 'COMP 110',
-        day: 0,
-        startHour: 9,
-        endHour: 11,
-        location: CampusBuilding.jacarandaHall),
-    const ClassBlock(
-        id: 'c2',
-        label: 'MATH 150',
-        day: 0,
-        startHour: 13,
-        endHour: 14,
-        location: CampusBuilding.sierraCenter),
-    const ClassBlock(
-        id: 'c3',
-        label: 'PHIL 230',
-        day: 1,
-        startHour: 10,
-        endHour: 12,
-        location: CampusBuilding.manzanitaHall),
-    const ClassBlock(
-        id: 'c4',
-        label: 'COMP 110 LAB',
-        day: 2,
-        startHour: 9,
-        endHour: 12,
-        location: CampusBuilding.jacarandaHall),
-    const ClassBlock(
-        id: 'c5',
-        label: 'MATH 150',
-        day: 3,
-        startHour: 13,
-        endHour: 14,
-        location: CampusBuilding.sierraCenter),
-    const ClassBlock(
-        id: 'c6',
-        label: 'ENGL 115',
-        day: 4,
-        startHour: 11,
-        endHour: 12,
-        location: CampusBuilding.oviatt),
-  ];
+  final List<ClassBlock> _classes = [...SampleData.schedule];
   List<ClassBlock> get classes => List.unmodifiable(_classes);
 
-  /// The class that overlaps these hours, if any.
-  ClassBlock? classDuring(int day, int startHour, int endHour) => _classes
-      .where(
-          (c) => c.day == day && startHour < c.endHour && endHour > c.startHour)
-      .firstOrNull;
+  /// Every meeting of the course that [block] belongs to, in week order.
+  List<ClassBlock> courseOf(ClassBlock block) =>
+      _classes.where((c) => c.courseId == block.courseId).toList()
+        ..sort((a, b) => (a.day * 1440 + a.start) - (b.day * 1440 + b.start));
 
-  WeekPlan get weekPlan => WeekPlanner(
-        classes: classes,
-        goal: _goal,
-        preferDorm: _preferDormCooking,
-      ).plan();
+  /// The class that overlaps these whole hours, if any.
+  ClassBlock? classDuring(int day, int startHour, int endHour) =>
+      clash(day, startHour * 60, endHour * 60);
 
-  void addClass(ClassBlock c) {
-    _classes.add(c);
-    _changed();
-    _supabase.upsertClass(_classToRow(c));
+  /// The class that overlaps these times, ignoring [exceptCourse].
+  ClassBlock? clash(int day, int start, int end, {String? exceptCourse}) =>
+      _classes
+          .where(
+              (c) => c.courseId != exceptCourse && c.overlaps(day, start, end))
+          .firstOrNull;
+
+  WeekPlan get weekPlan {
+    final monday = mondayOf(now());
+    return WeekPlanner(
+      classes: [
+        for (final c in _classes)
+          if (c.meetsInWeekOf(monday)) c,
+      ],
+      goal: _goal,
+      preferDorm: _preferDormCooking,
+      rules: _rules,
+    ).plan();
   }
 
-  void removeClass(String id) {
-    _classes.removeWhere((c) => c.id == id);
-    _changed();
-    _supabase.deleteClass(id);
+  /// The next class from now, looking up to a week ahead.
+  ({ClassBlock block, DateTime start})? get nextClass {
+    final time = now();
+    for (var offset = 0; offset <= 7; offset++) {
+      final date = DateTime(time.year, time.month, time.day + offset);
+      final monday = mondayOf(date);
+      final today = _classes
+          .where((c) => c.day == date.weekday - 1 && c.meetsInWeekOf(monday))
+          .toList()
+        ..sort((a, b) => a.start - b.start);
+      for (final c in today) {
+        final start = DateTime(
+            date.year, date.month, date.day, c.start ~/ 60, c.start % 60);
+        if (start.isAfter(time)) return (block: c, start: start);
+      }
+    }
+    return null;
   }
 
-  void clearClasses() {
-    _classes.clear();
+  void addClass(ClassBlock c) => _replaceClasses(add: [c]);
+
+  /// Adds a course, or replaces the meetings it had before.
+  void saveCourse(List<ClassBlock> blocks) {
+    if (blocks.isEmpty) return;
+    _replaceClasses(
+      remove:
+          _classes.where((c) => c.courseId == blocks.first.courseId).toList(),
+      add: blocks,
+    );
+  }
+
+  void addClasses(List<ClassBlock> blocks) => _replaceClasses(add: blocks);
+
+  void removeCourse(String courseId) => _replaceClasses(
+      remove: _classes.where((c) => c.courseId == courseId).toList());
+
+  void removeClass(String id) =>
+      _replaceClasses(remove: _classes.where((c) => c.id == id).toList());
+
+  void clearClasses() => _replaceClasses(remove: [..._classes]);
+
+  /// The schedule before the last change, for Undo.
+  List<ClassBlock>? _beforeLastChange;
+  bool _wasExample = true;
+  bool get canUndoClasses => _beforeLastChange != null;
+
+  void undoClasses() {
+    final before = _beforeLastChange;
+    if (before == null) return;
+    final wasExample = _wasExample;
+    _replaceClasses(
+      remove: _classes.where((c) => !before.contains(c)).toList(),
+      add: before.where((c) => !_classes.contains(c)).toList(),
+    );
+    _exampleSchedule = wasExample;
+    _beforeLastChange = null;
     _changed();
   }
 
-  // Matador Money / dining-dollars balance the student wants to budget for
-  // the week. Independent from cash budget — many CSUN students get a fixed
-  // amount per semester loaded onto their card.
-  double _diningBalance = 75.0;
+  void _replaceClasses({
+    List<ClassBlock> remove = const [],
+    List<ClassBlock> add = const [],
+  }) {
+    _beforeLastChange = [..._classes];
+    _wasExample = _exampleSchedule;
+    _exampleSchedule = false;
+    _classes
+      ..removeWhere(remove.contains)
+      ..addAll(add);
+    _changed();
+    final kept = {for (final c in add) c.id};
+    for (final c in remove) {
+      if (!kept.contains(c.id)) _supabase.deleteClass(c.id);
+    }
+    for (final c in add) {
+      _supabase.upsertClass(classToRow(c));
+    }
+  }
+
+  // ---- Dining dollars ----
+
+  /// What the student has loaded for this week, separate from [weeklyBudget].
+  double _diningBalance = 75;
   double get diningBalance => _diningBalance;
   void setDiningBalance(double v) {
     _diningBalance = v < 0 ? 0 : v;
     _changed();
   }
 
-  // What the student prefers when there's a meal gap.
+  /// Whether to plan home cooking when there is time for it.
   bool _preferDormCooking = true;
   bool get preferDormCooking => _preferDormCooking;
   void setPreferDormCooking(bool v) {
     _preferDormCooking = v;
     _changed();
+  }
+
+  /// Deletes everything about the student from this device and the server.
+  Future<bool> deleteEverything() async {
+    final removed = await _supabase.deleteMyData();
+    await _store?.clear();
+    _name = '';
+    _home = CampusBuilding.oviatt;
+    _rules = const FoodRules();
+    _goal = MealGoal.balanced;
+    _weeklyBudget = 60;
+    _diningBalance = 75;
+    _preferDormCooking = true;
+    _favorites.clear();
+    _recent.clear();
+    _mealLogs.clear();
+    _pantry.clear();
+    _classes
+      ..clear()
+      ..addAll(SampleData.schedule);
+    _exampleSchedule = true;
+    _beforeLastChange = null;
+    notifyListeners();
+    return removed;
   }
 }

@@ -5,193 +5,90 @@ import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/motion.dart';
 
-/// Weekly cost at a glance, split into cash and dining dollars.
+/// The planned cost of the week, split into cash and dining dollars.
 class PlanSummaryCard extends StatelessWidget {
   const PlanSummaryCard({
     super.key,
     required this.plan,
     required this.diningBalance,
+    required this.weeklyBudget,
   });
 
   final WeekPlan plan;
   final double diningBalance;
+  final double weeklyBudget;
 
   @override
   Widget build(BuildContext context) {
-    final dining = plan.diningDollarCost;
-    final remaining = diningBalance - dining;
-    final pct =
-        diningBalance == 0 ? 0.0 : (dining / diningBalance).clamp(0.0, 1.5);
+    final c = BBColors.of(context);
+    final left = weeklyBudget - plan.totalCost;
+    final used = weeklyBudget == 0
+        ? (plan.totalCost > 0 ? 1.0 : 0.0)
+        : (plan.totalCost / weeklyBudget).clamp(0.0, 1.0);
     return GlassCard(
-      elevated: true,
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [BBTokens.matadorBlack, Color(0xFF1F2026)],
-      ),
-      borderColor: Colors.transparent,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Text('THIS WEEK',
-                style: TextStyle(
-                    color: Colors.white60,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.2)),
-            const SizedBox(width: 8),
-            Expanded(
-                child: Align(
-                    alignment: Alignment.centerRight,
-                    child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color:
-                                BBTokens.successGreen.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.school_rounded,
-                                size: 12, color: BBTokens.successGreen),
-                            const SizedBox(width: 4),
-                            Text(
-                                '${plan.meals.length} meals · ${plan.dormMeals.length} cooked',
-                                style: const TextStyle(
-                                    color: BBTokens.successGreen,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800)),
-                          ]),
-                        )))),
-          ]),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Flexible(
-                  child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: AnimatedMoney(plan.totalCost,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 40,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -1.5,
-                            height: 1,
-                          )))),
-              const SizedBox(width: 8),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 6),
-                child: Text('total / wk',
-                    style: TextStyle(
-                        color: Colors.white60,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700)),
-              ),
-            ],
+          Text('Planned this week, estimated',
+              style: BBText.bodyStrong.copyWith(color: c.muted)),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: AnimatedMoney(plan.totalCost,
+                style: BBText.display.copyWith(color: c.ink)),
           ),
-          const SizedBox(height: 14),
-          Row(children: [
-            Expanded(
-              child: _miniStat(
-                icon: Icons.payments_rounded,
-                label: 'Cash',
-                value: plan.cashCost,
-                color: const Color(0xFF7B61FF),
-              ),
-            ),
-            Container(
-                width: 1,
-                height: 36,
-                color: Colors.white.withValues(alpha: 0.08)),
-            Expanded(
-              child: _miniStat(
-                icon: Icons.credit_card_rounded,
-                label: 'Matador \$',
-                value: dining,
-                color: const Color(0xFFE85D2C),
-              ),
-            ),
-            Container(
-                width: 1,
-                height: 36,
-                color: Colors.white.withValues(alpha: 0.08)),
-            Expanded(
-              child: _miniStat(
-                icon: Icons.account_balance_wallet_rounded,
-                label: 'Left',
-                value: remaining,
-                color: remaining >= 0
-                    ? BBTokens.successGreen
-                    : Colors.orangeAccent,
-              ),
-            ),
-          ]),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(4),
             child: TweenAnimationBuilder<double>(
-              tween: Tween(end: pct),
+              tween: Tween(end: used),
               duration: BBTokens.slow,
               curve: Curves.easeOutCubic,
               builder: (context, shown, _) => LinearProgressIndicator(
                 value: shown,
                 minHeight: 8,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
-                valueColor: AlwaysStoppedAnimation(
-                  remaining >= 0 ? const Color(0xFFE85D2C) : Colors.orange,
-                ),
+                color: left >= 0 ? c.good : c.warn,
+                backgroundColor: c.divider,
+                semanticsLabel: 'Share of the weekly budget planned',
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
-            'Matador / dining \$ used: ${(pct * 100).round()}% of \$${diningBalance.toStringAsFixed(0)}',
-            style: const TextStyle(
-                color: Colors.white60,
-                fontSize: 11,
-                fontWeight: FontWeight.w700),
+            left >= 0
+                ? '\$${left.toStringAsFixed(2)} under your '
+                    '\$${weeklyBudget.toStringAsFixed(0)} budget'
+                : '\$${(-left).toStringAsFixed(2)} over your '
+                    '\$${weeklyBudget.toStringAsFixed(0)} budget',
+            style:
+                BBText.bodyStrong.copyWith(color: left >= 0 ? c.good : c.warn),
+          ),
+          const SizedBox(height: 16),
+          Wrap(spacing: 28, runSpacing: 12, children: [
+            _stat(c, 'Cash', plan.cashCost),
+            _stat(c, 'Dining dollars', plan.diningDollarCost),
+            _stat(c, 'Dining dollars left',
+                diningBalance - plan.diningDollarCost),
+          ]),
+          const SizedBox(height: 12),
+          Text(
+            '${plan.meals.length} meals, ${plan.dormMeals.length} cooked at '
+            'home',
+            style: BBText.caption.copyWith(color: c.muted),
           ),
         ],
       ),
     );
   }
 
-  Widget _miniStat({
-    required IconData icon,
-    required String label,
-    required double value,
-    required Color color,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
-            Text(label.toUpperCase(),
-                style: const TextStyle(
-                    color: Colors.white60,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6)),
-          ]),
-          const SizedBox(height: 4),
-          AnimatedMoney(value,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                height: 1,
-              )),
-        ],
-      ),
-    );
-  }
+  static Widget _stat(BBColors c, String label, double value) => MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: BBText.caption.copyWith(color: c.muted)),
+            AnimatedMoney(value, style: BBText.h3.copyWith(color: c.ink)),
+          ],
+        ),
+      );
 }

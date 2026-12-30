@@ -1,86 +1,44 @@
 import 'package:flutter/material.dart';
 
-/// CSUN-specific reference data: dining venues, common buildings, walking
-/// times, and a few rules of thumb for slotting meals around classes.
-///
-/// All times are local to Northridge (Pacific). Walking times come from the
-/// CSUN campus map. Hours/prices are typical published values; treat them as
-/// guidance, not contracts.
+import 'campus_walks.g.dart';
 
-enum CampusBuilding {
-  usu, // University Student Union
-  sierraCenter,
-  oviatt, // University Library, formerly Oviatt
-  jacarandaHall,
-  manzanitaHall,
-  sequoiaHall,
-  redwoodHall,
-  bookstoreComplex,
-  matadorBookstore,
-  housingNorth, // Geronimo's / dorm cluster
-  housingSouth,
-  studentRecCenter,
-  matadome,
-  citrusHall,
-  liveOakHall,
-}
+export 'campus_walks.g.dart' show CampusBuilding;
 
-extension CampusBuildingX on CampusBuilding {
-  String get label => switch (this) {
-        CampusBuilding.usu => 'USU',
-        CampusBuilding.sierraCenter => 'Sierra Center',
-        CampusBuilding.oviatt => 'University Library',
-        CampusBuilding.jacarandaHall => 'Jacaranda Hall',
-        CampusBuilding.manzanitaHall => 'Manzanita Hall',
-        CampusBuilding.sequoiaHall => 'Sequoia Hall',
-        CampusBuilding.redwoodHall => 'Redwood Hall',
-        CampusBuilding.bookstoreComplex => 'Bookstore Complex',
-        CampusBuilding.matadorBookstore => 'Matador Bookstore',
-        CampusBuilding.housingNorth => 'Housing (north)',
-        CampusBuilding.housingSouth => 'Housing (south)',
-        CampusBuilding.studentRecCenter => 'Student Rec Center',
-        CampusBuilding.matadome => 'Matadome',
-        CampusBuilding.citrusHall => 'Citrus Hall',
-        CampusBuilding.liveOakHall => 'Live Oak Hall',
-      };
-}
+/// Building names that older versions of the app saved.
+const _renamedBuildings = {
+  'matadorBookstore': CampusBuilding.bookstoreComplex,
+  'matadome': CampusBuilding.redwoodHall,
+};
+
+/// Finds a building by its saved name, including names no longer in use.
+CampusBuilding? campusBuildingNamed(Object? name) =>
+    CampusBuilding.values.asNameMap()[name] ?? _renamedBuildings[name];
 
 /// [hour] on a 12-hour clock, for example "2 PM".
-String formatHour(int hour) {
-  final h = hour % 24;
-  final twelve = h % 12 == 0 ? 12 : h % 12;
-  return '$twelve ${h < 12 ? 'AM' : 'PM'}';
+String formatHour(int hour) => formatMinute(hour * 60);
+
+/// Minutes after midnight on a 12-hour clock: "2 PM" or "2:30 PM".
+String formatMinute(int minute) {
+  final hour = minute ~/ 60 % 24;
+  final twelve = hour % 12 == 0 ? 12 : hour % 12;
+  final past = minute % 60;
+  return '$twelve${past == 0 ? '' : ':${past.toString().padLeft(2, '0')}'} '
+      '${hour < 12 ? 'AM' : 'PM'}';
 }
 
-/// Typical walking time in minutes between two campus buildings.
-/// We keep this small and symmetric — exact paths don't matter for slotting.
-int walkMinutes(CampusBuilding a, CampusBuilding b) {
-  if (a == b) return 0;
-  final pair = <Set<CampusBuilding>, int>{
-    {CampusBuilding.usu, CampusBuilding.oviatt}: 5,
-    {CampusBuilding.usu, CampusBuilding.sierraCenter}: 8,
-    {CampusBuilding.usu, CampusBuilding.jacarandaHall}: 9,
-    {CampusBuilding.usu, CampusBuilding.manzanitaHall}: 6,
-    {CampusBuilding.usu, CampusBuilding.bookstoreComplex}: 4,
-    {CampusBuilding.usu, CampusBuilding.housingNorth}: 12,
-    {CampusBuilding.usu, CampusBuilding.housingSouth}: 8,
-    {CampusBuilding.oviatt, CampusBuilding.sierraCenter}: 10,
-    {CampusBuilding.oviatt, CampusBuilding.jacarandaHall}: 6,
-    {CampusBuilding.oviatt, CampusBuilding.manzanitaHall}: 4,
-    {CampusBuilding.sierraCenter, CampusBuilding.jacarandaHall}: 11,
-    {CampusBuilding.sierraCenter, CampusBuilding.housingNorth}: 7,
-    {CampusBuilding.housingNorth, CampusBuilding.housingSouth}: 9,
-    {CampusBuilding.studentRecCenter, CampusBuilding.usu}: 6,
-    {CampusBuilding.matadome, CampusBuilding.usu}: 11,
-  }.map((k, v) => MapEntry(k, v));
+/// Minutes on foot between two buildings, along mapped paths.
+int walkMinutes(CampusBuilding a, CampusBuilding b) =>
+    walkMinutesBetween(a.name, b.name);
 
-  for (final e in pair.entries) {
-    if (e.key.contains(a) && e.key.contains(b)) return e.value;
-  }
-  return 10; // default
-}
+/// Like [walkMinutes], for building names and venue ids.
+int walkMinutesBetween(String a, String b) =>
+    walkingMinutes[walkingStops.indexOf(a)][walkingStops.indexOf(b)];
 
-/// On-campus dining venue.
+/// A place to eat on campus.
+///
+/// Names and positions come from the CSUN dining page. CSUN publishes no price
+/// list or machine-readable hours, so [avgPrice] and the hours are planning
+/// estimates and the screens say so.
 class CsunVenue {
   const CsunVenue({
     required this.id,
@@ -90,167 +48,379 @@ class CsunVenue {
     required this.openHour,
     required this.closeHour,
     required this.avgPrice,
-    required this.acceptsDiningDollars,
     required this.minutesToServe,
     required this.tags,
     required this.color,
     required this.lat,
     required this.lng,
+    this.hoursSource = 'Planning estimate',
+    this.acceptsDiningDollars = true,
+    this.indoorSeating = false,
   });
 
   final String id;
   final String name;
-  final String kind; // e.g. 'Burgers', 'Coffee', 'Bowl'
+  final String kind;
   final CampusBuilding location;
-  final int openHour; // 24h, e.g. 7
-  final int closeHour; // 24h, e.g. 21
+  final int openHour;
+  final int closeHour;
   final double avgPrice;
   final bool acceptsDiningDollars;
-  final int minutesToServe; // realistic wait + eat
+
+  /// Time to order, collect and eat.
+  final int minutesToServe;
   final List<String> tags;
   final Color color;
   final double lat;
   final double lng;
+  final String hoursSource;
+
+  /// True when the venue is inside a building with shared seating.
+  final bool indoorSeating;
 
   bool isOpenAt(int hour) => hour >= openHour && hour < closeHour;
+
+  int walkFrom(CampusBuilding building) =>
+      walkMinutesBetween(building.name, id);
+
+  String get menuUrl => 'https://dineoncampus.com/csun/whats-on-the-menu';
 }
 
 class CsunDining {
+  static const officialPage =
+      'https://m.csun.edu/student_redesigned_2024/mobile_redesign_student_2024/_/id_dining';
+
+  static const _coffee = Color(0xFF6B3F22);
+  static const _market = Color(0xFF1D4ED8);
+
   static const venues = <CsunVenue>[
     CsunVenue(
-      id: 'gerry',
-      name: "Geronimo's",
-      kind: 'All-you-care-to-eat',
+      id: 'gmos',
+      name: "G'mos",
+      kind: 'Dining hall',
       location: CampusBuilding.housingNorth,
       openHour: 7,
       closeHour: 21,
-      avgPrice: 12.0,
-      acceptsDiningDollars: true,
+      avgPrice: 12,
       minutesToServe: 35,
-      tags: ['salad bar', 'hot meals', 'unlimited'],
-      color: Color(0xFFE85D2C),
-      lat: 34.24288,
-      lng: -118.52780,
+      tags: ['protein', 'hot meals', 'salad bar'],
+      color: Color(0xFFC2410C),
+      lat: 34.24963,
+      lng: -118.52386,
+      indoorSeating: true,
     ),
     CsunVenue(
-      id: 'mattys',
-      name: "Matty's Burger Bar",
-      kind: 'Burgers',
-      location: CampusBuilding.usu,
+      id: 'bamboo-terrace',
+      name: 'Bamboo Terrace',
+      kind: 'Asian',
+      location: CampusBuilding.housingNorth,
       openHour: 11,
+      closeHour: 21,
+      avgPrice: 11,
+      minutesToServe: 20,
+      tags: ['protein', 'rice'],
+      color: Color(0xFF166534),
+      lat: 34.24960,
+      lng: -118.52388,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'arbor-grill',
+      name: 'The Arbor Grill',
+      kind: 'Burgers',
+      location: CampusBuilding.sagebrushHall,
+      openHour: 9,
       closeHour: 20,
       avgPrice: 9.5,
-      acceptsDiningDollars: true,
       minutesToServe: 18,
-      tags: ['protein', 'fast', 'classic'],
-      color: Color(0xFFB8261C),
-      lat: 34.23932,
-      lng: -118.52831,
+      tags: ['protein', 'grill'],
+      color: Color(0xFF2E7D32),
+      lat: 34.24116,
+      lng: -118.52974,
     ),
     CsunVenue(
-      id: 'sushi-ave',
-      name: 'Sushi Avenue',
-      kind: 'Sushi',
-      location: CampusBuilding.usu,
-      openHour: 11,
+      id: 'arbor-market',
+      name: 'The Arbor Market',
+      kind: 'Market',
+      location: CampusBuilding.sagebrushHall,
+      openHour: 8,
+      closeHour: 18,
+      avgPrice: 6,
+      minutesToServe: 8,
+      tags: ['snack', 'grab-go'],
+      color: _market,
+      lat: 34.24123,
+      lng: -118.52971,
+    ),
+    CsunVenue(
+      id: 'freudian-arbor',
+      name: 'Freudian Sip at Arbor Court',
+      kind: 'Coffee',
+      location: CampusBuilding.sagebrushHall,
+      openHour: 7,
+      closeHour: 18,
+      avgPrice: 6,
+      minutesToServe: 8,
+      tags: ['coffee', 'snack'],
+      color: _coffee,
+      lat: 34.24111,
+      lng: -118.52969,
+    ),
+    CsunVenue(
+      id: 'freudian-library',
+      name: 'Freudian Sip at University Library',
+      kind: 'Coffee',
+      location: CampusBuilding.oviatt,
+      openHour: 8,
+      closeHour: 20,
+      avgPrice: 6,
+      minutesToServe: 8,
+      tags: ['coffee', 'snack', 'study'],
+      color: _coffee,
+      lat: 34.23991,
+      lng: -118.52948,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'freudian-sierra',
+      name: 'Freudian Sip at Sierra Center',
+      kind: 'Coffee',
+      location: CampusBuilding.sierraCenter,
+      openHour: 7,
+      closeHour: 18,
+      avgPrice: 6,
+      minutesToServe: 8,
+      tags: ['coffee', 'snack'],
+      color: _coffee,
+      lat: 34.23889,
+      lng: -118.53133,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'freudian-usu',
+      name: 'Freudian Sip at Univ. Student Union',
+      kind: 'Coffee',
+      location: CampusBuilding.solCenter,
+      openHour: 7,
       closeHour: 19,
-      avgPrice: 11.0,
-      acceptsDiningDollars: true,
-      minutesToServe: 12,
-      tags: ['light', 'lean', 'grab-go'],
-      color: Color(0xFF1B6FFF),
-      lat: 34.23944,
-      lng: -118.52834,
+      avgPrice: 6,
+      minutesToServe: 8,
+      tags: ['coffee', 'snack'],
+      color: _coffee,
+      lat: 34.23993,
+      lng: -118.52716,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'babas-pizza',
+      name: "Baba's Pizza",
+      kind: 'Pizza',
+      location: CampusBuilding.sierraCenter,
+      openHour: 10,
+      closeHour: 17,
+      avgPrice: 9,
+      minutesToServe: 15,
+      tags: ['hot meals'],
+      color: Color(0xFFB91C1C),
+      lat: 34.23902,
+      lng: -118.53122,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'halal-shack',
+      name: 'The Halal Shack',
+      kind: 'Bowls',
+      location: CampusBuilding.sierraCenter,
+      openHour: 10,
+      closeHour: 17,
+      avgPrice: 11,
+      minutesToServe: 16,
+      tags: ['protein', 'rice'],
+      color: Color(0xFF9A3412),
+      lat: 34.23901,
+      lng: -118.53111,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'wild-blue',
+      name: 'Wild Blue Modern Japanese Kitchen',
+      kind: 'Japanese',
+      location: CampusBuilding.sierraCenter,
+      openHour: 10,
+      closeHour: 17,
+      avgPrice: 11,
+      minutesToServe: 15,
+      tags: ['protein', 'light'],
+      color: Color(0xFF1E40AF),
+      lat: 34.23888,
+      lng: -118.53108,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'pueblo',
+      name: 'Pueblo',
+      kind: 'Mexican',
+      location: CampusBuilding.sierraCenter,
+      openHour: 10,
+      closeHour: 17,
+      avgPrice: 10,
+      minutesToServe: 15,
+      tags: ['protein', 'hot meals'],
+      color: Color(0xFFB45309),
+      lat: 34.23896,
+      lng: -118.53108,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'mercado-sierra',
+      name: 'Matador Mercado at Sierra Center',
+      kind: 'Market',
+      location: CampusBuilding.sierraCenter,
+      openHour: 8,
+      closeHour: 18,
+      avgPrice: 6,
+      minutesToServe: 8,
+      tags: ['snack', 'grab-go'],
+      color: _market,
+      lat: 34.23893,
+      lng: -118.53101,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'mercado-usu',
+      name: 'Matador Mercado at Univ Student Union',
+      kind: 'Market',
+      location: CampusBuilding.solCenter,
+      openHour: 8,
+      closeHour: 20,
+      avgPrice: 6,
+      minutesToServe: 8,
+      tags: ['snack', 'grab-go'],
+      color: _market,
+      lat: 34.24004,
+      lng: -118.52694,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'mercado-store',
+      name: 'Matador Mercado at Campus Store Complex',
+      kind: 'Market',
+      location: CampusBuilding.bookstoreComplex,
+      openHour: 8,
+      closeHour: 18,
+      avgPrice: 6,
+      minutesToServe: 8,
+      tags: ['snack', 'grab-go'],
+      color: _market,
+      lat: 34.23731,
+      lng: -118.52843,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'mercado-housing',
+      name: 'Matador Mercado at Housing',
+      kind: 'Market',
+      location: CampusBuilding.housingSouth,
+      openHour: 9,
+      closeHour: 22,
+      avgPrice: 6,
+      minutesToServe: 8,
+      tags: ['snack', 'grab-go'],
+      color: _market,
+      lat: 34.24786,
+      lng: -118.52534,
     ),
     CsunVenue(
       id: 'panda',
       name: 'Panda Express',
       kind: 'Chinese',
-      location: CampusBuilding.usu,
+      location: CampusBuilding.bookstoreComplex,
       openHour: 10,
-      closeHour: 21,
-      avgPrice: 10.5,
-      acceptsDiningDollars: true,
+      closeHour: 18,
+      avgPrice: 11,
       minutesToServe: 14,
-      tags: ['hot', 'protein', 'rice'],
-      color: Color(0xFFD2232A),
-      lat: 34.23927,
-      lng: -118.52838,
-    ),
-    CsunVenue(
-      id: 'subway',
-      name: 'Subway',
-      kind: 'Sandwich',
-      location: CampusBuilding.usu,
-      openHour: 9,
-      closeHour: 19,
-      avgPrice: 8.5,
-      acceptsDiningDollars: true,
-      minutesToServe: 10,
-      tags: ['custom', 'fast', 'lean'],
-      color: Color(0xFF008C15),
-      lat: 34.23921,
-      lng: -118.52844,
-    ),
-    CsunVenue(
-      id: 'freudian',
-      name: 'Freudian Sip',
-      kind: 'Coffee + Bites',
-      location: CampusBuilding.oviatt,
-      openHour: 7,
-      closeHour: 22,
-      avgPrice: 6.0,
-      acceptsDiningDollars: true,
-      minutesToServe: 8,
-      tags: ['coffee', 'snack', 'study'],
-      color: Color(0xFF6B3F22),
-      lat: 34.24028,
-      lng: -118.52866,
+      tags: ['protein', 'rice'],
+      color: Color(0xFFBE123C),
+      lat: 34.23723,
+      lng: -118.52858,
+      hoursSource: 'OpenStreetMap',
+      indoorSeating: true,
     ),
     CsunVenue(
       id: 'el-pollo',
       name: 'El Pollo Loco',
       kind: 'Mexican',
-      location: CampusBuilding.usu,
+      location: CampusBuilding.bookstoreComplex,
       openHour: 10,
-      closeHour: 20,
-      avgPrice: 11.0,
-      acceptsDiningDollars: true,
+      closeHour: 18,
+      avgPrice: 11,
       minutesToServe: 14,
-      tags: ['protein', 'flame-grilled'],
-      color: Color(0xFFE9A41B),
-      lat: 34.23938,
-      lng: -118.52861,
+      tags: ['protein', 'grill'],
+      color: Color(0xFFA16207),
+      lat: 34.23721,
+      lng: -118.52853,
+      hoursSource: 'OpenStreetMap',
+      indoorSeating: true,
     ),
     CsunVenue(
-      id: 'pub-sports',
-      name: 'Pub Sports Grill',
-      kind: 'American',
-      location: CampusBuilding.usu,
+      id: 'karne',
+      name: 'Karne',
+      kind: 'Grill',
+      location: CampusBuilding.bookstoreComplex,
       openHour: 11,
-      closeHour: 22,
-      avgPrice: 13.0,
-      acceptsDiningDollars: true,
-      minutesToServe: 25,
-      tags: ['social', 'sit-down'],
-      color: Color(0xFF2A2A2A),
-      lat: 34.23916,
-      lng: -118.52822,
+      closeHour: 16,
+      avgPrice: 12,
+      minutesToServe: 18,
+      tags: ['protein', 'grill'],
+      color: Color(0xFF7F1D1D),
+      lat: 34.23713,
+      lng: -118.52856,
+      hoursSource: 'OpenStreetMap',
+      indoorSeating: true,
     ),
     CsunVenue(
-      id: 'sierra-square',
-      name: 'Sierra Square',
-      kind: 'Marketplace',
-      location: CampusBuilding.sierraCenter,
+      id: 'sambazon',
+      name: 'Sambazon Acai Bowls',
+      kind: 'Acai bowls',
+      location: CampusBuilding.bookstoreComplex,
+      openHour: 9,
+      closeHour: 17,
+      avgPrice: 10,
+      minutesToServe: 10,
+      tags: ['snack', 'light'],
+      color: Color(0xFF6B21A8),
+      lat: 34.23749,
+      lng: -118.52839,
+    ),
+    CsunVenue(
+      id: 'subway',
+      name: 'Subway',
+      kind: 'Sandwiches',
+      location: CampusBuilding.usu,
+      openHour: 9,
+      closeHour: 19,
+      avgPrice: 9,
+      minutesToServe: 12,
+      tags: ['protein', 'light'],
+      color: Color(0xFF15803D),
+      lat: 34.23968,
+      lng: -118.52647,
+      indoorSeating: true,
+    ),
+    CsunVenue(
+      id: 'shake-smart',
+      name: 'Shake Smart',
+      kind: 'Smoothies',
+      location: CampusBuilding.studentRecCenter,
       openHour: 8,
-      closeHour: 16,
-      avgPrice: 9.0,
-      acceptsDiningDollars: true,
-      minutesToServe: 15,
-      tags: ['variety', 'fresh', 'study'],
-      color: Color(0xFFB54900),
-      lat: 34.23843,
-      lng: -118.52688,
+      closeHour: 20,
+      avgPrice: 9,
+      minutesToServe: 10,
+      tags: ['protein', 'light', 'snack'],
+      color: Color(0xFF0F766E),
+      lat: 34.23967,
+      lng: -118.52539,
+      indoorSeating: true,
     ),
   ];
 

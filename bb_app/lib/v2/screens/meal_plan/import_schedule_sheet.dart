@@ -3,7 +3,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/bb_state.dart';
-import '../../data/csun_data.dart';
 import '../../data/models.dart';
 import '../../planner/week_planner.dart';
 import '../../services/schedule_import_service.dart';
@@ -66,7 +65,9 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
     _finish(
       found: found ?? const [],
       error: switch (found) {
-        null => 'The photo could not be read right now. Please try again.',
+        null =>
+          'The photo could not be read. Try again, or add your classes by '
+              'hand.',
         [] => 'No classes found. Try a clearer photo of your schedule.',
         _ => null,
       },
@@ -88,9 +89,8 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
     });
   }
 
-  ClassBlock? _clash(ClassBlock block) => context
-      .read<BBAppState>()
-      .classDuring(block.day, block.startHour, block.endHour);
+  ClassBlock? _clash(ClassBlock block) =>
+      context.read<BBAppState>().clash(block.day, block.start, block.end);
 
   @override
   Widget build(BuildContext context) {
@@ -110,8 +110,7 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
                   ? 'Choose a screenshot or photo of your class schedule. It is '
                       'sent to Groq to be read, and BargainByte does not keep '
                       'it.'
-                  : 'Check these before adding them. Times are rounded to '
-                      'whole hours.',
+                  : 'Check these before adding them.',
               style: BBText.body.copyWith(color: c.muted),
             ),
             const SizedBox(height: 16),
@@ -158,7 +157,7 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
     final note = clash != null
         ? 'Overlaps ${clash.label}'
         : item.buildingKnown
-            ? block.location.label
+            ? block.placeLabel
             : 'Building not recognized, using ${block.location.label}';
     return CheckboxListTile(
       contentPadding: EdgeInsets.zero,
@@ -170,7 +169,7 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
               () => on! ? _chosen.add(block.id) : _chosen.remove(block.id)),
       title: Text(
         '${block.label} · ${WeekPlan.dayNames[block.day]} '
-        '${block.startHour}:00–${block.endHour}:00',
+        '${block.timeLabel}',
         style: BBText.bodyStrong.copyWith(color: c.ink),
       ),
       subtitle: Text(note, style: BBText.caption.copyWith(color: c.muted)),

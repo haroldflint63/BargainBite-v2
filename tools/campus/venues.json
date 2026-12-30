@@ -1,0 +1,28 @@
+{
+ "source": "https://m.csun.edu/student_redesigned_2024/mobile_redesign_student_2024/_/id_dining",
+ "checked": "2026-12-29",
+ "venues": [
+  {"id": "gmos", "name": "G'mos", "lat": 34.24963, "lng": -118.52386},
+  {"id": "babas-pizza", "name": "Baba's Pizza", "lat": 34.23902, "lng": -118.53122},
+  {"id": "sambazon", "name": "Sambazon Acai Bowls", "lat": 34.23749, "lng": -118.52839},
+  {"id": "arbor-grill", "name": "The Arbor Grill", "lat": 34.24116, "lng": -118.52974},
+  {"id": "shake-smart", "name": "Shake Smart", "lat": 34.23967, "lng": -118.52539},
+  {"id": "halal-shack", "name": "The Halal Shack", "lat": 34.23901, "lng": -118.53111},
+  {"id": "subway", "name": "Subway", "lat": 34.23968, "lng": -118.52647},
+  {"id": "mercado-housing", "name": "Matador Mercado at Housing", "lat": 34.24786, "lng": -118.52534},
+  {"id": "arbor-market", "name": "The Arbor Market", "lat": 34.24123, "lng": -118.52971},
+  {"id": "panda", "name": "Panda Express", "lat": 34.23723, "lng": -118.52858},
+  {"id": "bamboo-terrace", "name": "Bamboo Terrace", "lat": 34.24960, "lng": -118.52388},
+  {"id": "freudian-arbor", "name": "Freudian Sip at Arbor Court", "lat": 34.24111, "lng": -118.52969},
+  {"id": "karne", "name": "Karne", "lat": 34.23713, "lng": -118.52856},
+  {"id": "mercado-sierra", "name": "Matador Mercado at Sierra Center", "lat": 34.23893, "lng": -118.53101},
+  {"id": "mercado-usu", "name": "Matador Mercado at Univ Student Union", "lat": 34.24004, "lng": -118.52694},
+  {"id": "freudian-sierra", "name": "Freudian Sip at Sierra Center", "lat": 34.23889, "lng": -118.53133},
+  {"id": "freudian-usu", "name": "Freudian Sip at Univ. Student Union", "lat": 34.23993, "lng": -118.52716},
+  {"id": "el-pollo", "name": "El Pollo Loco", "lat": 34.23721, "lng": -118.52853},
+  {"id": "mercado-store", "name": "Matador Mercado at Campus Store Complex", "lat": 34.23731, "lng": -118.52843},
+  {"id": "freudian-library", "name": "Freudian Sip at University Library", "lat": 34.23991, "lng": -118.52948},
+  {"id": "wild-blue", "name": "Wild Blue Modern Japanese Kitchen", "lat": 34.23888, "lng": -118.53108},
+  {"id": "pueblo", "name": "Pueblo", "lat": 34.23896, "lng": -118.53108}
+ ]
+}

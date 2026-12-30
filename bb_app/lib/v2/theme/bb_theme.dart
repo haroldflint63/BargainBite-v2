@@ -1,39 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// BargainByte v2 design tokens — premium fintech-meets-food-delivery.
+/// BargainByte design tokens. Status colors are dark enough to read as text on
+/// white; [BBColors] has lighter ones for the dark theme.
 class BBTokens {
   BBTokens._();
 
   // Brand
-  static const csunRed = Color(0xFFCE1126);
-  static const csunRedDeep = Color(0xFF8B0A1A);
+  static const csunRed = Color(0xFFC8102E);
+  static const csunRedDeep = Color(0xFF970C24);
   static const csunGold = Color(0xFFFFB81C);
   static const matadorBlack = Color(0xFF111114);
 
   // Accents
-  static const successGreen = Color(0xFF22C55E);
+  static const successGreen = Color(0xFF15803D);
 
-  /// Dark enough to read as small text on white and on near-black.
-  static const openGreen = Color(0xFF16A34A);
-  static const warningAmber = Color(0xFFF59E0B);
-  static const aiPurple = Color(0xFF8B5CF6);
-  static const aiCyan = Color(0xFF06B6D4);
+  static const warningAmber = Color(0xFFB45309);
+  static const aiPurple = Color(0xFF7C3AED);
+  static const satelliteBlue = Color(0xFF2563EB);
 
   // Light surfaces (warmer off-white, gentler on the eye)
-  static const lightBg = Color(0xFFFAF8F4);
+  static const lightBg = Color(0xFFFAFAF8);
   static const lightSurface = Color(0xFFFFFFFF);
-  static const lightInk = Color(0xFF0B0B10);
-  static const lightMuted = Color(0xFF6B7280);
-  static const lightDivider = Color(0xFFEDEAE3);
+  static const lightInk = Color(0xFF18181B);
+  static const lightMuted = Color(0xFF5F6470);
+  static const lightDivider = Color(0xFFE7E5E0);
 
   // Dark surfaces (true-black OLED with elevated near-black cards)
-  static const darkBg = Color(0xFF07070A);
-  static const darkSurface = Color(0xFF101117);
-  static const darkSurfaceElevated = Color(0xFF181922);
+  static const darkBg = Color(0xFF111113);
+  static const darkSurface = Color(0xFF1B1B1F);
+  static const darkSurfaceElevated = Color(0xFF242429);
   static const darkInk = Color(0xFFF6F6F8);
-  static const darkMuted = Color(0xFF9CA3AF);
-  static const darkDivider = Color(0xFF22232C);
+  static const darkMuted = Color(0xFFA9AEB9);
+  static const darkDivider = Color(0xFF34343B);
 
   // Spacing
   static const s4 = 4.0;
@@ -79,6 +78,11 @@ class BBColors {
     required this.brand,
     required this.brandDeep,
     required this.accent,
+    required this.link,
+    required this.good,
+    required this.warn,
+    required this.ai,
+    required this.satellite,
   });
 
   final Color bg;
@@ -90,6 +94,13 @@ class BBColors {
   final Color brand;
   final Color brandDeep;
   final Color accent;
+
+  // Colors for text and icons. [brand] is for fills behind white text.
+  final Color link;
+  final Color good;
+  final Color warn;
+  final Color ai;
+  final Color satellite;
 
   static BBColors of(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -106,6 +117,11 @@ class BBColors {
     brand: BBTokens.csunRed,
     brandDeep: BBTokens.csunRedDeep,
     accent: BBTokens.csunGold,
+    link: BBTokens.csunRed,
+    good: BBTokens.successGreen,
+    warn: BBTokens.warningAmber,
+    ai: BBTokens.aiPurple,
+    satellite: BBTokens.satelliteBlue,
   );
 
   static const _dark = BBColors(
@@ -118,28 +134,33 @@ class BBColors {
     brand: BBTokens.csunRed,
     brandDeep: BBTokens.csunRedDeep,
     accent: BBTokens.csunGold,
+    link: Color(0xFFFF8A98),
+    good: Color(0xFF6EE7A0),
+    warn: Color(0xFFFBBF6B),
+    ai: Color(0xFFC4A7FF),
+    satellite: Color(0xFF93B4FF),
   );
 }
 
-/// Typographic scale — Space Grotesk display + Inter UI.
+/// Typographic scale — Plus Jakarta Sans for headings, Inter for the rest.
 class BBText {
   BBText._();
 
-  static TextStyle get display => GoogleFonts.spaceGrotesk(
+  static TextStyle get display => GoogleFonts.plusJakartaSans(
         fontSize: 44,
         fontWeight: FontWeight.w700,
         letterSpacing: -1.4,
         height: 1.05,
       );
 
-  static TextStyle get h1 => GoogleFonts.spaceGrotesk(
+  static TextStyle get h1 => GoogleFonts.plusJakartaSans(
         fontSize: 28,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.6,
         height: 1.15,
       );
 
-  static TextStyle get h2 => GoogleFonts.spaceGrotesk(
+  static TextStyle get h2 => GoogleFonts.plusJakartaSans(
         fontSize: 22,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
@@ -154,34 +175,28 @@ class BBText {
       );
 
   static TextStyle get body => GoogleFonts.inter(
-        fontSize: 14.5,
-        fontWeight: FontWeight.w500,
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
         height: 1.4,
       );
 
   static TextStyle get bodyStrong => GoogleFonts.inter(
-        fontSize: 14.5,
-        fontWeight: FontWeight.w700,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
         height: 1.4,
       );
 
   static TextStyle get caption => GoogleFonts.inter(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.2,
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
         height: 1.3,
       );
 
   static TextStyle get overline => GoogleFonts.inter(
-        fontSize: 10.5,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.4,
-        height: 1.2,
-      );
-
-  static TextStyle get mono => GoogleFonts.jetBrainsMono(
         fontSize: 12,
         fontWeight: FontWeight.w600,
+        letterSpacing: 0.2,
+        height: 1.2,
       );
 }
 
@@ -226,6 +241,53 @@ class BBTheme {
         side: BorderSide(color: c.divider),
         shape: const StadiumBorder(),
         labelStyle: BBText.caption.copyWith(color: c.ink),
+      ),
+      focusColor: c.brand.withValues(alpha: 0.18),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: c.brand,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          textStyle: BBText.bodyStrong,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(BBTokens.r12)),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: c.ink,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          textStyle: BBText.bodyStrong,
+          side: BorderSide(color: c.divider),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(BBTokens.r12)),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: c.link,
+          minimumSize: const Size(44, 44),
+          textStyle: BBText.bodyStrong,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: c.surface,
+        labelStyle: BBText.body.copyWith(color: c.muted),
+        hintStyle: BBText.body.copyWith(color: c.muted),
+        errorStyle: BBText.caption.copyWith(color: c.link),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(BBTokens.r12),
+          borderSide: BorderSide(color: c.divider),
+        ),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(BBTokens.r12)),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        width: 440,
       ),
       splashFactory: InkSparkle.splashFactory,
     );

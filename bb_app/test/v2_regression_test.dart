@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:bb_app/v2/data/bb_state.dart';
+import 'package:bb_app/v2/data/recipe.dart';
 import 'package:bb_app/v2/data/recipes.dart';
 import 'package:bb_app/v2/services/mealdb_service.dart';
 import 'package:bb_app/v2/services/pinecone_service.dart';
@@ -18,24 +19,22 @@ void main() {
     expect(state.otherDeals, isNotEmpty);
   });
 
-  test('every hand-picked recipe has its own video with a thumbnail', () {
-    final urls = SampleRecipes.all.map((r) => r.videoUrl).toList();
-    expect(urls.toSet().length, urls.length);
-    for (final r in SampleRecipes.all) {
+  test('no two recipes share a video, and each video has a thumbnail', () {
+    final withVideo = SampleRecipes.all.where((r) => r.videoUrl != null);
+    expect(withVideo, isNotEmpty);
+    expect(
+        {for (final r in withVideo) r.videoUrl}, hasLength(withVideo.length));
+    for (final r in withVideo) {
       expect(r.videoThumbnailUrl, isNotNull, reason: r.name);
     }
   });
 
-  test('stovetop and oven recipes are not marked dorm friendly', () {
-    expect(MealDbService.isDormFriendly('Heat oil in a skillet.'), isFalse);
-    expect(MealDbService.isDormFriendly('Simmer for 10 minutes.'), isFalse);
-    expect(MealDbService.isDormFriendly('Preheat the oven.'), isFalse);
-    expect(MealDbService.isDormFriendly('Heat oil, add the eggs.'), isFalse);
-    expect(MealDbService.isDormFriendly('Make and enjoy'), isFalse);
-    expect(
-        MealDbService.isDormFriendly(
-            'Mix the oats and milk, chill overnight and serve cold.'),
-        isTrue);
+  test('an outside recipe is never called dorm friendly by guessing', () {
+    expect(MealDbService.equipmentIn('Heat oil in a skillet.'),
+        {Equipment.stovetop});
+    expect(MealDbService.equipmentIn('Preheat the oven.'), {Equipment.oven});
+    // No oven is mentioned, but that does not show that none is needed.
+    expect(MealDbService.equipmentIn('Make and enjoy'), isEmpty);
   });
 
   test('one failed TheMealDB request does not lose the other recipes',

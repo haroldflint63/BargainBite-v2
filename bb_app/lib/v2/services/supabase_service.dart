@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../config/app_config.dart';
 
-/// Thin wrapper around Supabase for BargainBite.
+/// Thin wrapper around Supabase for BargainByte.
 ///
 /// Tables and row-level security policies are in `supabase/schema.sql`.
 ///
@@ -74,12 +74,37 @@ class SupabaseService {
     }
   }
 
+  /// Columns that `supabase/migrations` added after the first release.
+  static const _newClassColumns = {
+    'course_id',
+    'title',
+    'start_minute',
+    'end_minute',
+    'room',
+    'online',
+    'starts_on',
+    'ends_on',
+    'reminder_minutes',
+  };
+
   Future<bool> upsertClass(Map<String, dynamic> classRow) async {
     final c = _client;
     if (c == null || c.auth.currentUser == null) return false;
+    final row = {...classRow, 'user_id': c.auth.currentUser!.id};
     try {
-      classRow['user_id'] = c.auth.currentUser!.id;
-      await c.from('user_classes').upsert(classRow);
+      await c.from('user_classes').upsert(row);
+      return true;
+    } on PostgrestException catch (e) {
+      debugPrint('[supabase] upsertClass failed: ${e.message}');
+      // PGRST204: the database has not been migrated and lacks a column.
+      if (e.code != 'PGRST204') return false;
+    } catch (e) {
+      debugPrint('[supabase] upsertClass failed: $e');
+      return false;
+    }
+    try {
+      row.removeWhere((column, _) => _newClassColumns.contains(column));
+      await c.from('user_classes').upsert(row);
       return true;
     } catch (e) {
       debugPrint('[supabase] upsertClass failed: $e');
@@ -95,6 +120,21 @@ class SupabaseService {
       return true;
     } catch (e) {
       debugPrint('[supabase] deleteClass failed: $e');
+      return false;
+    }
+  }
+
+  /// Deletes this student's rows. True when there is nothing left on the server.
+  Future<bool> deleteMyData() async {
+    final c = _client;
+    final user = c?.auth.currentUser;
+    if (c == null || user == null) return true;
+    try {
+      await c.from('user_classes').delete().eq('user_id', user.id);
+      await c.from('meal_logs').delete().eq('user_id', user.id);
+      return true;
+    } catch (e) {
+      debugPrint('[supabase] deleteMyData failed: $e');
       return false;
     }
   }

@@ -2,7 +2,7 @@ import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/screens/ask_screen.dart';
 import 'package:bb_app/v2/screens/deals_screen.dart';
-import 'package:bb_app/v2/screens/meal_plan/add_class_sheet.dart';
+import 'package:bb_app/v2/screens/meal_plan/course_form.dart';
 import 'package:bb_app/v2/screens/meal_plan_screen.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
 import 'package:bb_app/v2/shell.dart';
@@ -23,7 +23,10 @@ Future<BBAppState> _pump(WidgetTester tester, Widget screen,
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final state = BBAppState(forecast: _NoForecast());
+  final state = BBAppState(
+    forecast: _NoForecast(),
+    clock: () => DateTime(2026, 9, 14, 8), // A Monday.
+  );
   await tester.pumpWidget(ChangeNotifierProvider.value(
     value: state,
     child: MaterialApp(theme: BBTheme.light(), home: screen),
@@ -53,18 +56,35 @@ void main() {
     await _close(tester);
   });
 
-  testWidgets('Planner removes a class, and labels canned advice honestly',
-      (tester) async {
+  testWidgets('removing a class asks first and can be undone', (tester) async {
     final state = await _pump(tester, const MealPlanScreen());
     final before = state.classes.length;
-    await tester.tap(find.byTooltip('Remove class').first);
-    await tester.pump(const Duration(seconds: 1));
-    expect(state.classes.length, before - 1);
+    final button = find.byTooltip('Remove COMP 110');
 
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep it'));
+    await tester.pumpAndSettle();
+    expect(state.classes, hasLength(before));
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(state.classes, hasLength(before - 1));
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(state.classes, hasLength(before));
+    await _close(tester);
+  });
+
+  testWidgets('advice made without AI is not labelled as AI', (tester) async {
+    await _pump(tester, const MealPlanScreen());
     await tester.tap(find.text('Coach'));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('COACH'), findsOneWidget);
-    expect(find.text('AI COACH'), findsNothing);
+    expect(find.text('Tips for this week'), findsOneWidget);
+    expect(find.textContaining('Written by AI'), findsNothing);
     await _close(tester);
   });
 
@@ -102,11 +122,43 @@ void main() {
     await _close(tester);
   });
 
-  testWidgets('Add class explains what is missing', (tester) async {
-    await _pump(tester, const Scaffold(body: AddClassSheet()));
-    await tester.tap(find.text('Add to week'));
+  testWidgets('a class can meet on several days, and overlaps need consent',
+      (tester) async {
+    final state = await _pump(tester, const Scaffold(body: CourseForm()));
+    await tester.tap(find.text('Save class'));
     await tester.pump();
-    expect(find.text('Enter a class name.'), findsOneWidget);
+    expect(find.textContaining('Enter the course number'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'ART 100');
+    await tester.tap(find.text('Mon'));
+    await tester.tap(find.text('Fri'));
+    await tester.tap(find.text('Save class'));
+    await tester.pump();
+    expect(
+        find.textContaining('This overlaps COMP 110 on Mon'), findsOneWidget);
+    expect(state.classes.any((b) => b.label == 'ART 100'), isFalse);
+
+    await tester.tap(find.text('Save anyway'));
+    await tester.pump();
+    final saved = state.classes.where((b) => b.label == 'ART 100').toList();
+    expect({for (final b in saved) b.day}, {0, 4});
+    expect({for (final b in saved) b.courseId}, hasLength(1));
+    await _close(tester);
+  });
+
+  testWidgets('editing a class replaces its meetings', (tester) async {
+    final state = await _pump(tester, const MealPlanScreen());
+    final before = state.classes.length;
+    await tester.tap(find.byTooltip('Edit MATH 150').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'MATH 150A');
+    await tester.ensureVisible(find.text('Save class'));
+    await tester.tap(find.text('Save class'));
+    await tester.pumpAndSettle();
+    expect(state.classes, hasLength(before));
+    expect(state.classes.where((b) => b.label == 'MATH 150'), isEmpty);
+    expect(state.classes.where((b) => b.label == 'MATH 150A'), hasLength(2));
+    await _close(tester);
   });
 
   test('walking times are defined for every pair of buildings', () {

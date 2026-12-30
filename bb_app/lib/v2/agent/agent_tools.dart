@@ -2,6 +2,7 @@ import '../data/bb_state.dart';
 import '../data/csun_data.dart';
 import '../data/models.dart';
 import '../data/recipes.dart';
+import '../data/sample_data.dart';
 import '../planner/week_planner.dart';
 
 /// A change the agent wants to make. Nothing happens until [apply] is called,
@@ -94,6 +95,7 @@ class AgentTools {
     return ToolOutcome(
       data: {
         'total_matches': found.length,
+        'note': SampleData.notice,
         'meals': [
           for (final d in top)
             {
@@ -116,12 +118,13 @@ class AgentTools {
         args['near'] == null ? null : _building(args['near'], field: 'near');
     final open = CsunDining.openAt(hour);
     if (near != null) {
-      open.sort((a, b) => walkMinutes(near, a.location)
-          .compareTo(walkMinutes(near, b.location)));
+      open.sort((a, b) => a.walkFrom(near).compareTo(b.walkFrom(near)));
     }
     return ToolOutcome(
       data: {
         'hour_checked': formatHour(hour),
+        'note':
+            'Hours and prices are planning estimates, not published by CSUN',
         'venues': [
           for (final v in open.take(_maxResults))
             {
@@ -130,7 +133,7 @@ class AgentTools {
               'building': v.location.label,
               'closes': formatHour(v.closeHour),
               'average_price_usd': v.avgPrice,
-              if (near != null) 'walk_minutes': walkMinutes(near, v.location),
+              if (near != null) 'walk_minutes': v.walkFrom(near),
             },
         ],
       },
@@ -158,13 +161,13 @@ class AgentTools {
                 'day': WeekPlan.dayNames[d],
                 'classes': [
                   for (final c in _state.classes.where((c) => c.day == d))
-                    '${c.label} ${formatHour(c.startHour)}-${formatHour(c.endHour)} '
-                        'at ${c.location.label}',
+                    '${c.label} ${formatMinute(c.start)}-${formatMinute(c.end)} '
+                        'at ${c.placeLabel}',
                 ],
                 'meals': [
                   for (final m in plan.days[d])
                     {
-                      'time': formatHour(m.hour),
+                      'time': formatMinute(m.minute),
                       'meal': m.mealName,
                       switch (m) {
                         DormMeal() => 'cook_in_dorm',
@@ -213,13 +216,13 @@ class AgentTools {
     final maxCost = _number(args, 'max_cost_usd');
     final found = SampleRecipes.all
         .where((r) =>
-            r.dormFriendly &&
+            _state.rules.allows(r) &&
             _matches(args['query'],
                 '${r.name} ${r.tags.join(' ')} ${r.ingredients.join(' ')}') &&
-            (maxMinutes == null || r.minutes <= maxMinutes) &&
-            (maxCost == null || r.estimatedCost <= maxCost))
+            (maxMinutes == null || (r.totalMinutes ?? 9999) <= maxMinutes) &&
+            (maxCost == null || (r.estimatedCost ?? 9999) <= maxCost))
         .toList()
-      ..sort((a, b) => a.estimatedCost.compareTo(b.estimatedCost));
+      ..sort((a, b) => a.estimatedCost!.compareTo(b.estimatedCost!));
     return ToolOutcome(
       data: {
         'total_matches': found.length,
@@ -227,7 +230,8 @@ class AgentTools {
           for (final r in found.take(_maxResults))
             {
               'name': r.name,
-              'minutes': r.minutes,
+              'minutes': r.totalMinutes,
+              'equipment': r.equipmentLabels,
               'cost_usd': r.estimatedCost,
               'protein_grams': r.proteinGrams,
               'ingredients': r.ingredients,
@@ -253,8 +257,8 @@ class AgentTools {
     final clash = _state.classDuring(day, start, end);
     if (clash != null) {
       throw FormatException(
-          'Overlaps ${clash.label}, ${formatHour(clash.startHour)}-'
-          '${formatHour(clash.endHour)} on ${WeekPlan.dayNames[day]}');
+          'Overlaps ${clash.label}, ${formatMinute(clash.start)}-'
+          '${formatMinute(clash.end)} on ${WeekPlan.dayNames[day]}');
     }
     final description = 'Add ${label.trim()} on ${WeekPlan.dayNames[day]}, '
         '${formatHour(start)}-${formatHour(end)}, ${building.label}';

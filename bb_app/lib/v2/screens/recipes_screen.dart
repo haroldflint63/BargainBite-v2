@@ -1,312 +1,297 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:provider/provider.dart';
 
+import '../data/bb_state.dart';
 import '../data/models.dart';
+import '../data/recipe_search.dart';
 import '../data/recipes.dart';
+import '../data/student_data.dart';
 import '../services/mealdb_service.dart';
 import '../services/pinecone_service.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/responsive_grid.dart';
+import 'recipes/pantry_pane.dart';
 import 'recipes/recipe_card.dart';
 import 'recipes/recipe_sheet.dart';
 
+enum _Pane {
+  discover('Discover'),
+  saved('Saved'),
+  pantry('My pantry');
+
+  const _Pane(this.label);
+  final String label;
+}
+
+/// Recipe Studio: find a recipe, keep it, or start from what is in the pantry.
 class RecipesScreen extends StatefulWidget {
-  const RecipesScreen({super.key});
+  const RecipesScreen({super.key, this.onAsk});
+
+  /// Opens the assistant.
+  final VoidCallback? onAsk;
 
   @override
   State<RecipesScreen> createState() => _RecipesScreenState();
 }
 
 class _RecipesScreenState extends State<RecipesScreen> {
-  String _query = '';
-  String _filter = 'All'; // All / Dorm / Kitchen
-  bool _smartSort = true;
-  late Future<List<Recipe>> _apiFuture;
+  static const _pageSize = 18;
 
-  final _pinecone = PineconeService();
+  var _pane = _Pane.discover;
+  var _query = const RecipeQuery();
+  int _shown = _pageSize;
+  final _search = TextEditingController();
 
-  /// Recipe ids by relevance, best first, for each query already ranked.
+  late Future<List<Recipe>> _external;
+  final _reranker = PineconeService();
+
+  /// Recipe ids by relevance, best first, for each search already ranked.
   final Map<String, List<String>> _rankings = {};
   Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
-    _apiFuture = MealDbService.instance.fetchCurated();
+    _external = MealDbService.instance.fetchCurated();
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
-    _pinecone.dispose();
+    _reranker.dispose();
+    _search.dispose();
     super.dispose();
   }
 
-  String _docText(Recipe r) => '${r.name}. ${r.tags.join(", ")}. Ingredients: '
-      '${r.ingredients.take(8).join(", ")}. '
-      '${r.minutes} min, ${r.proteinGrams}g protein, '
-      '${r.dormFriendly ? "dorm-friendly" : "needs kitchen"}.';
+  String get _searchKey => _query.text.trim().toLowerCase();
 
-  String get _queryKey => _query.trim().toLowerCase();
+  void _setQuery(RecipeQuery query) => setState(() {
+        _query = query;
+        _shown = _pageSize;
+      });
 
-  void _onQueryChanged(String value) {
-    setState(() => _query = value);
-    _scheduleRanking();
-  }
-
-  void _scheduleRanking() {
+  void _onSearch(String text) {
+    _setQuery(_query.copyWith(text: text));
     _debounce?.cancel();
-    if (!_smartSort || !_pinecone.isAvailable || _queryKey.length < 3) return;
+    if (!_reranker.isAvailable || _searchKey.length < 3) return;
     _debounce = Timer(const Duration(milliseconds: 500), _rank);
   }
 
+  /// The reranker takes at most 100 documents, which is the whole catalog.
   Future<void> _rank() async {
-    final key = _queryKey;
+    final key = _searchKey;
     if (_rankings.containsKey(key)) return;
-    final ranked = await _pinecone.rerank<Recipe>(
+    final ranked = await _reranker.rerank<Recipe>(
       query: key,
-      documents: [...SampleRecipes.all, ...MealDbService.instance.cached],
-      toText: _docText,
+      documents: SampleRecipes.all.take(100).toList(),
+      toText: (r) => '${r.name}. ${r.summary ?? ''} ${r.tags.join(', ')}. '
+          '${r.ingredients.take(8).join(', ')}. ${r.minutes} minutes.',
     );
     if (ranked == null || !mounted) return;
     setState(() => _rankings[key] = [for (final r in ranked) r.id]);
   }
 
-  Future<void> _refresh() async {
-    setState(() {
-      _apiFuture = MealDbService.instance.fetchCurated();
-    });
-    try {
-      await _apiFuture;
-    } catch (_) {
-      // The FutureBuilder shows the error.
-    }
-  }
-
-  /// Plain text matches, plus the closest matches by meaning once ranked.
-  List<Recipe> _applyFilters(List<Recipe> all) {
-    final ranking = _smartSort ? _rankings[_queryKey] : null;
+  /// Word matches, plus the closest matches by meaning once ranked. A filter
+  /// always applies, however close the match is.
+  List<Recipe> _results(FoodRules rules) {
+    final ranking = _rankings[_searchKey];
     final closest = ranking?.take(6).toSet() ?? const <String>{};
-    final matches = all.where((r) {
-      final matchesQuery = _queryKey.isEmpty ||
-          closest.contains(r.id) ||
-          r.name.toLowerCase().contains(_queryKey) ||
-          r.ingredients.any((i) => i.toLowerCase().contains(_queryKey));
-      final matchesFilter = _filter == 'All' ||
-          (_filter == 'Dorm' && r.dormFriendly) ||
-          (_filter == 'Kitchen' && !r.dormFriendly);
-      return matchesQuery && matchesFilter;
-    }).toList();
+    final found = [
+      for (final r in SampleRecipes.all)
+        if (_query.allowsFacts(r, rules) &&
+            (_query.matchesText(r) || closest.contains(r.id)))
+          r,
+    ];
     if (ranking != null) {
-      int rank(Recipe r) {
-        final i = ranking.indexOf(r.id);
-        return i < 0 ? ranking.length : i;
-      }
-
-      matches.sort((a, b) => rank(a).compareTo(rank(b)));
+      final place = {for (final (i, id) in ranking.indexed) id: i};
+      found.sort((a, b) => (place[a.id] ?? 999).compareTo(place[b.id] ?? 999));
     }
-    return matches;
+    return found;
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = BBColors.of(context);
+    final state = context.watch<BBAppState>();
     return Scaffold(
-      backgroundColor: c.bg,
+      backgroundColor: BBColors.of(context).bg,
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: _refresh,
-          child: FutureBuilder<List<Recipe>>(
-            future: _apiFuture,
-            builder: (context, snap) {
-              final apiRecipes = snap.data ?? const <Recipe>[];
-              final featured = _applyFilters(SampleRecipes.all);
-              final browse = _applyFilters(apiRecipes);
-              final loading = snap.connectionState == ConnectionState.waiting;
-
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                children: [
-                  Text('Recipes', style: BBText.h1.copyWith(color: c.ink)),
-                  const SizedBox(height: 4),
-                  Text(
-                    loading
-                        ? 'Loading more recipes from TheMealDB…'
-                        : '${featured.length + browse.length} recipes · ${featured.length} dorm-friendly',
-                    style: BBText.body.copyWith(color: c.muted),
-                  ),
-                  const SizedBox(height: 16),
-                  _searchBar(c),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    _filterChip(c, 'All'),
-                    const SizedBox(width: 8),
-                    _filterChip(c, 'Dorm'),
-                    const SizedBox(width: 8),
-                    _filterChip(c, 'Kitchen'),
-                    const Spacer(),
-                    if (_pinecone.isAvailable) _smartSortToggle(c),
-                  ]),
-                  const SizedBox(height: 20),
-                  if (featured.isNotEmpty) ...[
-                    _sectionHeader(c, 'Dorm-friendly', Icons.home_work_rounded,
-                        '${featured.length} hand-picked'),
-                    const SizedBox(height: 10),
-                    _grid(featured),
-                  ],
-                  const SizedBox(height: 22),
-                  _sectionHeader(c, 'Browse more', Icons.travel_explore_rounded,
-                      'Free · TheMealDB API'),
-                  const SizedBox(height: 10),
-                  if (loading && apiRecipes.isEmpty)
-                    ...List.generate(3, (i) => const RecipeSkeleton())
-                  else if (browse.isEmpty && snap.hasError)
-                    _errorBox(c, snap.error)
-                  else if (browse.isEmpty)
-                    EmptyState(
-                      icon: Icons.restaurant_rounded,
-                      title: 'No matches',
-                      message: 'Try a different search or filter.',
-                    )
-                  else
-                    _grid(browse),
-                ],
-              );
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+          children: [
+            const PageHeader(
+                'Recipes', 'Low-cost recipes, sorted by the kitchen you have.'),
+            SegmentedSelector<_Pane>(
+              options: _Pane.values,
+              selected: _pane,
+              labelBuilder: (p) => p.label,
+              onChanged: (p) => setState(() => _pane = p),
+            ),
+            const SizedBox(height: 20),
+            switch (_pane) {
+              _Pane.discover => _discover(state),
+              _Pane.saved => _saved(state),
+              _Pane.pantry => const PantryPane(),
             },
-          ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _grid(List<Recipe> recipes) => ResponsiveGrid(
-        gap: 14,
-        children: [
-          for (final (i, recipe) in recipes.indexed)
-            RecipeCard(
-              recipe: recipe,
-              onTap: () => RecipeSheet.show(context, recipe),
-            )
-                .animate(delay: (40 * i).ms)
-                .fadeIn(duration: 260.ms)
-                .slideY(begin: 0.05, end: 0, curve: Curves.easeOutCubic),
+  Widget _discover(BBAppState state) {
+    final c = BBColors.of(context);
+    final results = _results(state.rules);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SearchField(
+          hint: 'Search by dish or ingredient',
+          controller: _search,
+          onChanged: _onSearch,
+        ),
+        const SizedBox(height: 12),
+        _filters(state),
+        const SizedBox(height: 16),
+        Row(children: [
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                  '${results.length} ${results.length == 1 ? 'recipe' : 'recipes'}',
+                  style: BBText.bodyStrong.copyWith(color: c.ink)),
+            ),
+          ),
+          if (widget.onAsk != null)
+            TextButton.icon(
+              onPressed: widget.onAsk,
+              icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+              label: const Text('Ask the AI chef'),
+            ),
+        ]),
+        const SizedBox(height: 8),
+        if (results.isEmpty)
+          EmptyState(
+            icon: Icons.search_off_rounded,
+            title: 'No recipe matches',
+            message: 'Clear the filters, or search for one ingredient.',
+            actionLabel: 'Clear filters',
+            onAction: () {
+              _search.clear();
+              _setQuery(const RecipeQuery());
+            },
+          )
+        else
+          _grid(results.take(_shown)),
+        if (results.length > _shown) ...[
+          const SizedBox(height: 20),
+          Center(
+            child: OutlinedButton(
+              onPressed: () => setState(() => _shown += _pageSize),
+              child: Text('Show ${results.length - _shown} more'),
+            ),
+          ),
         ],
-      );
+        const SizedBox(height: 40),
+        _externalSection(c),
+      ],
+    );
+  }
 
-  Widget _sectionHeader(BBColors c, String title, IconData icon, String hint) {
-    return Row(children: [
-      Icon(icon, size: 18, color: c.ink),
-      const SizedBox(width: 8),
-      Text(title, style: BBText.h3.copyWith(color: c.ink)),
-      const Spacer(),
-      Text(hint, style: BBText.caption.copyWith(color: c.muted)),
+  Widget _filters(BBAppState state) {
+    Widget chip(String label, bool on, RecipeQuery Function(bool on) change) =>
+        FilterChip(
+          label: Text(label),
+          selected: on,
+          onSelected: (on) => _setQuery(change(on)),
+        );
+    return FilterRow(children: [
+      for (final kitchen in KitchenFilter.values)
+        ChoiceChip(
+          label: Text(kitchen.label),
+          selected: _query.kitchen == kitchen,
+          onSelected: (_) => _setQuery(_query.copyWith(kitchen: kitchen)),
+        ),
+      chip('Fits my profile', _query.fitsMe,
+          (on) => _query.copyWith(fitsMe: on)),
+      for (final dollars in const [2.0, 3.0])
+        chip('Under \$${dollars.toInt()}', _query.maxCost == dollars,
+            (on) => _query.copyWith(maxCost: () => on ? dollars : null)),
+      chip('15 minutes or less', _query.maxMinutes == 15,
+          (on) => _query.copyWith(maxMinutes: () => on ? 15 : null)),
+      chip('High protein', _query.highProtein,
+          (on) => _query.copyWith(highProtein: on)),
+      for (final diet in const [Diet.vegetarian, Diet.vegan])
+        chip(diet.label, _query.diet == diet,
+            (on) => _query.copyWith(diet: on ? diet : Diet.any)),
+      for (final meal in const ['breakfast', 'lunch', 'dinner', 'snack'])
+        chip(
+            '${meal[0].toUpperCase()}${meal.substring(1)}',
+            _query.meal == meal,
+            (on) => _query.copyWith(meal: () => on ? meal : null)),
     ]);
   }
 
-  Widget _errorBox(BBColors c, Object? err) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: c.divider),
-      ),
-      child: Row(children: [
-        Icon(Icons.cloud_off_rounded, color: c.muted),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            'Could not reach TheMealDB. Pull to retry.',
-            style: BBText.caption.copyWith(color: c.ink),
-          ),
-        ),
-      ]),
-    );
+  Widget _saved(BBAppState state) {
+    final saved = [
+      for (final r in [...SampleRecipes.all, ...MealDbService.instance.cached])
+        if (state.favorites.contains(r.id)) r,
+    ];
+    return saved.isEmpty
+        ? EmptyState(
+            icon: Icons.bookmark_border_rounded,
+            title: 'No saved recipes',
+            message: 'Tap the bookmark on a recipe to keep it here.',
+            actionLabel: 'Find a recipe',
+            onAction: () => setState(() => _pane = _Pane.discover),
+          )
+        : _grid(saved);
   }
 
-  Widget _searchBar(BBColors c) {
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: c.divider),
-      ),
-      child: Row(children: [
-        Icon(Icons.search_rounded, size: 20, color: c.muted),
-        const SizedBox(width: 8),
-        Expanded(
-          child: TextField(
-            onChanged: _onQueryChanged,
-            decoration: InputDecoration(
-              hintText: 'Try "quick breakfast before class"',
-              hintStyle: BBText.body.copyWith(color: c.muted),
-              border: InputBorder.none,
-              isCollapsed: true,
-            ),
-            style: BBText.body.copyWith(color: c.ink),
-          ),
-        ),
-      ]),
-    );
-  }
+  Widget _externalSection(BBColors c) => FutureBuilder<List<Recipe>>(
+        future: _external,
+        builder: (context, snapshot) {
+          final recipes = [
+            for (final r in snapshot.data ?? const <Recipe>[])
+              if (_query.allows(r, context.read<BBAppState>().rules)) r,
+          ];
+          final loading = snapshot.connectionState == ConnectionState.waiting;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionHeader(
+                title: 'More from TheMealDB',
+                subtitle: 'Shown as published. Costs, times and nutrition are '
+                    'not listed, so filters on them hide these.',
+              ),
+              if (loading)
+                const ResponsiveGrid(
+                    gap: 16, children: [RecipeSkeleton(), RecipeSkeleton()])
+              else if (snapshot.hasError)
+                ErrorBanner(
+                  message: 'TheMealDB did not respond. The recipes above are '
+                      'built in and still work.',
+                  onRetry: () => setState(
+                      () => _external = MealDbService.instance.fetchCurated()),
+                )
+              else if (recipes.isEmpty)
+                Text('No TheMealDB recipe matches these filters.',
+                    style: BBText.body.copyWith(color: c.muted))
+              else
+                _grid(recipes.take(6)),
+            ],
+          );
+        },
+      );
 
-  Widget _filterChip(BBColors c, String label) {
-    final active = _filter == label;
-    return GestureDetector(
-      onTap: () => setState(() => _filter = label),
-      child: AnimatedContainer(
-        duration: BBTokens.fast,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: active ? c.brand : c.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: active ? c.brand : c.divider),
-        ),
-        child: Text(
-          label,
-          style: BBText.caption.copyWith(
-            color: active ? Colors.white : c.ink,
-            fontWeight: FontWeight.w800,
+  Widget _grid(Iterable<Recipe> recipes) => ResponsiveGrid(gap: 16, children: [
+        for (final r in recipes)
+          RecipeCard(
+            key: ValueKey(r.id),
+            recipe: r,
+            onTap: () => RecipeSheet.show(context, r),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _smartSortToggle(BBColors c) {
-    final on = _smartSort;
-    return GestureDetector(
-      onTap: () {
-        setState(() => _smartSort = !_smartSort);
-        _scheduleRanking();
-      },
-      child: AnimatedContainer(
-        duration: BBTokens.fast,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-          color:
-              on ? const Color(0xFF1B6FFF).withValues(alpha: 0.12) : c.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: on ? const Color(0xFF1B6FFF) : c.divider,
-          ),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.auto_awesome_rounded,
-              size: 12, color: on ? const Color(0xFF1B6FFF) : c.muted),
-          const SizedBox(width: 5),
-          Text('Smart search',
-              style: BBText.caption.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: on ? const Color(0xFF1B6FFF) : c.muted)),
-        ]),
-      ),
-    );
-  }
+      ]);
 }

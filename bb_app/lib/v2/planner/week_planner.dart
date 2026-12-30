@@ -1,31 +1,35 @@
 import '../data/csun_data.dart';
 import '../data/models.dart';
 import '../data/recipes.dart';
+import '../data/student_data.dart';
 
 /// One planned meal: either cooked in the dorm or bought on campus.
 sealed class MealSlot {
   const MealSlot({
-    required this.hour,
+    required this.minute,
     required this.mealName,
     this.nextClass,
   });
 
-  final int hour;
+  /// Minutes after midnight.
+  final int minute;
   final String mealName;
   final ClassBlock? nextClass;
 
   String get title;
   double get cost;
 
+  int get hour => minute ~/ 60;
+
   int? get minutesToNextClass {
     final next = nextClass;
-    return next == null ? null : (next.startHour - hour) * 60;
+    return next == null ? null : next.start - minute;
   }
 }
 
 class DormMeal extends MealSlot {
   const DormMeal({
-    required super.hour,
+    required super.minute,
     required super.mealName,
     super.nextClass,
     required this.recipe,
@@ -37,12 +41,12 @@ class DormMeal extends MealSlot {
   String get title => recipe.name;
 
   @override
-  double get cost => recipe.estimatedCost;
+  double get cost => recipe.estimatedCost ?? 0;
 }
 
 class CampusMeal extends MealSlot {
   const CampusMeal({
-    required super.hour,
+    required super.minute,
     required super.mealName,
     super.nextClass,
     required this.venue,
@@ -85,7 +89,9 @@ class WeekPlan {
     for (var offset = 0; offset <= 7; offset++) {
       final day = (today + offset) % 7;
       for (final meal in days[day]) {
-        if (offset > 0 || meal.hour > now.hour) return (day: day, meal: meal);
+        if (offset > 0 || meal.minute > now.hour * 60 + now.minute) {
+          return (day: day, meal: meal);
+        }
       }
     }
     return null;
@@ -114,7 +120,7 @@ class WeekPlan {
         for (var d = 0; d < days.length; d++) ...[
           dayNames[d],
           for (final meal in days[d])
-            '  ${meal.hour}:00 ${meal.mealName}: ${switch (meal) {
+            '  ${formatMinute(meal.minute)} ${meal.mealName}: ${switch (meal) {
               DormMeal() => 'cook ${meal.title} in the dorm',
               CampusMeal() => 'eat at ${meal.title}',
             }}',
@@ -127,38 +133,50 @@ class WeekPlan {
 /// Pure logic with no Flutter dependencies beyond the data models, so the
 /// rules can be tested without building a screen.
 class WeekPlanner {
-  const WeekPlanner({
+  WeekPlanner({
     required this.classes,
     required this.goal,
     required this.preferDorm,
+    this.rules = const FoodRules(),
   });
 
-  static const _dayStart = 7;
-  static const _dayEnd = 22;
+  static const _dayStart = 7 * 60;
+  static const _dayEnd = 22 * 60;
+
+  /// The break between back-to-back classes is not a meal.
+  static const _shortestMeal = 20;
 
   /// Gaps this long get a second meal.
-  static const _longGapHours = 5;
-  static const _secondMealDelayHours = 3;
+  static const _longGap = 5 * 60;
+  static const _secondMealDelay = 3 * 60;
 
-  /// Cooking needs this much time next to a class, or a gap of
-  /// [_relaxedGapHours].
-  static const _minutesToCook = 75;
-  static const _relaxedGapHours = 4;
+  /// Time to walk home, eat and clean up around cooking next to a class.
+  static const _aroundCooking = 60;
+  static const _relaxedGap = 4 * 60;
   static const _minutesToEat = 10;
 
   final List<ClassBlock> classes;
   final MealGoal goal;
   final bool preferDorm;
 
-  WeekPlan plan() => WeekPlan(List.generate(7, _planDay));
+  /// Limits on equipment, diet and allergens. A meal never breaks them.
+  final FoodRules rules;
+
+  final _timesCooked = <String, int>{};
+
+  WeekPlan plan() {
+    _timesCooked.clear();
+    return WeekPlan(List.generate(7, _planDay));
+  }
 
   List<MealSlot> _planDay(int day) {
     final meals = <MealSlot>[];
     for (final gap in _gapsOn(day)) {
-      final middle = gap.start + gap.hours ~/ 2;
+      // Meals start on the hour when the gap does.
+      final middle = gap.start + gap.minutes ~/ 120 * 60;
       meals.add(_mealAt(middle, gap));
-      final second = middle + _secondMealDelayHours;
-      if (gap.hours >= _longGapHours && second < gap.end) {
+      final second = middle + _secondMealDelay;
+      if (gap.minutes >= _longGap && second < gap.end) {
         meals.add(_mealAt(second, gap));
       }
     }
@@ -167,45 +185,51 @@ class WeekPlanner {
 
   Iterable<_Gap> _gapsOn(int day) sync* {
     final today = classes.where((c) => c.day == day).toList()
-      ..sort((a, b) => a.startHour.compareTo(b.startHour));
+      ..sort((a, b) => a.start.compareTo(b.start));
     var cursor = _dayStart;
     ClassBlock? previous;
     for (final next in today) {
-      if (next.startHour > cursor) {
-        yield _Gap(cursor, next.startHour, before: previous, after: next);
+      if (next.start - cursor >= _shortestMeal) {
+        yield _Gap(cursor, next.start, before: previous, after: next);
       }
-      if (next.endHour > cursor) {
-        cursor = next.endHour;
+      if (next.end > cursor) {
+        cursor = next.end;
         previous = next;
       }
     }
-    if (_dayEnd > cursor) yield _Gap(cursor, _dayEnd, before: previous);
+    if (_dayEnd - cursor >= _shortestMeal) {
+      yield _Gap(cursor, _dayEnd, before: previous);
+    }
   }
 
-  MealSlot _mealAt(int hour, _Gap gap) {
-    final mealName = _mealNameAt(hour);
-    final minutesFree = gap.minutesFreeAround(hour);
+  MealSlot _mealAt(int minute, _Gap gap) {
+    final mealName = _mealNameAt(minute ~/ 60);
+    final minutesFree = gap.minutesFreeAround(minute);
 
-    final hasTimeToCook = gap.hours >= _relaxedGapHours ||
-        minutesFree == null ||
-        minutesFree >= _minutesToCook;
-    if (preferDorm && hasTimeToCook) {
-      return DormMeal(
-        hour: hour,
-        mealName: mealName,
-        nextClass: gap.after,
-        recipe: _pickRecipe(mealName),
-      );
+    if (preferDorm) {
+      final timeToCook = gap.minutes >= _relaxedGap || minutesFree == null
+          ? null
+          : minutesFree - _aroundCooking;
+      final recipe = _pickRecipe(mealName, timeToCook);
+      if (recipe != null) {
+        return DormMeal(
+          minute: minute,
+          mealName: mealName,
+          nextClass: gap.after,
+          recipe: recipe,
+        );
+      }
     }
 
-    final near = (gap.after ?? gap.before)?.location;
-    final venue = _pickVenue(hour, near, mealName, minutesFree);
+    final beside = gap.after ?? gap.before;
+    final near = beside == null || beside.online ? null : beside.location;
+    final venue = _pickVenue(minute ~/ 60, near, mealName, minutesFree);
     return CampusMeal(
-      hour: hour,
+      minute: minute,
       mealName: mealName,
       nextClass: gap.after,
       venue: venue,
-      walkMinutes: near == null ? 0 : walkMinutes(venue.location, near),
+      walkMinutes: near == null ? 0 : venue.walkFrom(near),
     );
   }
 
@@ -216,20 +240,39 @@ class WeekPlanner {
         _ => 'Dinner',
       };
 
-  /// Best recipe for the goal, from those tagged for this meal if any are.
-  Recipe _pickRecipe(String mealName) {
-    final dorm = SampleRecipes.all.where((r) => r.dormFriendly).toList();
-    final tagged =
-        dorm.where((r) => r.tags.contains(mealName.toLowerCase())).toList();
-    final options = tagged.isEmpty ? dorm : tagged;
-    return options.reduce((best, r) => _compareRecipes(r, best) < 0 ? r : best);
+  /// The best recipe for the goal that has been planned the fewest times, or
+  /// null when none fits the student's rules and the time available.
+  Recipe? _pickRecipe(String mealName, int? minutesAvailable) {
+    final options = SampleRecipes.all.where((r) =>
+        r.meals.contains(mealName.toLowerCase()) &&
+        rules.allows(r) &&
+        (minutesAvailable == null || _minutesNeeded(r) <= minutesAvailable));
+    if (options.isEmpty) return null;
+    final best = options.reduce((best, r) => _compare(r, best) < 0 ? r : best);
+    _timesCooked.update(best.id, (n) => n + 1, ifAbsent: () => 1);
+    return best;
   }
 
-  int _compareRecipes(Recipe a, Recipe b) => switch (goal) {
-        MealGoal.cheapest => a.estimatedCost.compareTo(b.estimatedCost),
-        MealGoal.highProtein => b.proteinGrams.compareTo(a.proteinGrams),
-        MealGoal.balanced => a.minutes.compareTo(b.minutes),
-      };
+  /// Food that chills for hours is made the night before.
+  static int _minutesNeeded(Recipe r) =>
+      (r.minutes ?? 0) +
+      ((r.passiveMinutes ?? 0) >= 240 ? 0 : r.passiveMinutes ?? 0);
+
+  int _compare(Recipe a, Recipe b) {
+    final repeats = (_timesCooked[a.id] ?? 0) - (_timesCooked[b.id] ?? 0);
+    return repeats != 0 ? repeats : _score(b).compareTo(_score(a));
+  }
+
+  double _score(Recipe r) {
+    final cost = r.estimatedCost ?? 0;
+    final protein = r.proteinGrams ?? 0;
+    return switch (goal) {
+      MealGoal.cheapest => -cost,
+      MealGoal.highProtein => protein.toDouble(),
+      // One dollar weighs the same as 5 minutes or 10 grams of protein.
+      MealGoal.balanced => protein / 10 - cost - _minutesNeeded(r) / 5,
+    };
+  }
 
   CsunVenue _pickVenue(
     int hour,
@@ -237,16 +280,20 @@ class WeekPlanner {
     String mealName,
     int? minutesFree,
   ) {
-    int score(CsunVenue v) {
-      var score = 0;
-      if (near != null) score -= walkMinutes(v.location, near) * 3;
+    double score(CsunVenue v) {
+      var score = 0.0;
+      if (near != null) score -= v.walkFrom(near) * 3;
       if (minutesFree != null &&
           minutesFree < v.minutesToServe + _minutesToEat) {
         score -= 30;
       }
-      if (mealName == 'Breakfast' && v.tags.contains('coffee')) score += 10;
-      if (mealName == 'Dinner' && v.tags.contains('protein')) score += 8;
-      if (mealName == 'Snack' && v.minutesToServe <= 10) score += 12;
+      if (goal == MealGoal.cheapest) score -= v.avgPrice;
+      final wanted = switch (mealName) {
+        'Breakfast' => 'coffee',
+        'Snack' => 'snack',
+        _ => 'protein',
+      };
+      if (v.tags.contains(wanted)) score += 10;
       return score;
     }
 
@@ -265,13 +312,13 @@ class _Gap {
   final ClassBlock? before;
   final ClassBlock? after;
 
-  int get hours => end - start;
+  int get minutes => end - start;
 
-  /// Minutes from [hour] to the nearer class, or null with no class that day.
-  int? minutesFreeAround(int hour) {
-    final sinceLast = before == null ? null : (hour - before!.endHour) * 60;
-    final untilNext = after == null ? null : (after!.startHour - hour) * 60;
-    if (sinceLast == null) return untilNext;
+  /// Time to the nearer class, or null with no class that day.
+  int? minutesFreeAround(int minute) {
+    final sinceLast = before == null ? null : minute - before!.end;
+    final untilNext = after == null ? null : after!.start - minute;
+    if (sinceLast == null || sinceLast == 0) return untilNext ?? sinceLast;
     if (untilNext == null) return sinceLast;
     return sinceLast < untilNext ? sinceLast : untilNext;
   }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../widgets/bb_widgets.dart';
 import 'csun_data.dart';
 
+export 'recipe.dart';
+
 enum DealBadge { bestValue, highProtein, cheapestNearby, bulkDeal }
 
 extension DealBadgeUI on DealBadge {
@@ -23,17 +25,19 @@ extension DealBadgeUI on DealBadge {
 class Store {
   const Store({
     required this.id,
+    required this.venueId,
     required this.name,
     required this.emoji,
-    required this.distanceMiles,
     required this.brandColor,
     required this.lat,
     required this.lng,
   });
   final String id;
+
+  /// The matching [CsunVenue].
+  final String venueId;
   final String name;
   final String emoji;
-  final double distanceMiles;
   final Color brandColor;
   final double lat;
   final double lng;
@@ -53,8 +57,7 @@ class Deal {
     this.imageUrl,
     this.regularPrice,
     this.bulkSavings,
-    this.aiReasoning =
-        'Selected because the price-per-protein is well below the campus median, and the store is a short walk from the USU.',
+    required this.aiReasoning,
     this.alternatives = const [],
     this.storeBrandSwap,
   });
@@ -83,52 +86,6 @@ class Deal {
       : ((regularPrice! - price) / regularPrice!) * 100;
 }
 
-class Meal {
-  const Meal({
-    required this.name,
-    required this.emoji,
-    required this.deals,
-    required this.prepMinutes,
-  });
-  final String name;
-  final String emoji;
-  final List<Deal> deals;
-  final int prepMinutes;
-
-  double get cost => deals.fold(0, (s, d) => s + d.pricePerServing);
-  int get protein =>
-      deals.fold(0, (s, d) => s + (d.proteinGrams ~/ d.servings));
-  int get calories => deals.fold(0, (s, d) => s + (d.calories ~/ d.servings));
-}
-
-enum BudgetTier { lean, balanced, comfort }
-
-extension BudgetTierExt on BudgetTier {
-  double get amount {
-    switch (this) {
-      case BudgetTier.lean:
-        return 20;
-      case BudgetTier.balanced:
-        return 40;
-      case BudgetTier.comfort:
-        return 60;
-    }
-  }
-
-  String get label => '\$${amount.toStringAsFixed(0)}';
-
-  String get subtitle {
-    switch (this) {
-      case BudgetTier.lean:
-        return 'Bare-bones — staples only';
-      case BudgetTier.balanced:
-        return 'Most CSUN students pick this';
-      case BudgetTier.comfort:
-        return 'Variety + treats';
-    }
-  }
-}
-
 enum MealGoal { highProtein, cheapest, balanced }
 
 extension MealGoalExt on MealGoal {
@@ -155,139 +112,77 @@ extension MealGoalExt on MealGoal {
   }
 }
 
-enum Transport { walk, bus, car }
-
-extension TransportExt on Transport {
-  String get label {
-    switch (this) {
-      case Transport.walk:
-        return 'Walk';
-      case Transport.bus:
-        return 'Bus';
-      case Transport.car:
-        return 'Car';
-    }
-  }
-
-  IconData get icon {
-    switch (this) {
-      case Transport.walk:
-        return Icons.directions_walk_rounded;
-      case Transport.bus:
-        return Icons.directions_bus_rounded;
-      case Transport.car:
-        return Icons.directions_car_rounded;
-    }
-  }
-
-  double maxRadiusMiles() {
-    switch (this) {
-      case Transport.walk:
-        return 1.2;
-      case Transport.bus:
-        return 4;
-      case Transport.car:
-        return 8;
-    }
-  }
-}
-
-class WeeklyPlan {
-  const WeeklyPlan({
-    required this.budget,
-    required this.meals,
-  });
-  final double budget;
-  final List<Meal> meals;
-
-  double get totalCost => meals.fold(0, (s, m) => s + m.cost);
-  double get savingsVsBudget => budget - totalCost;
-  int get totalProtein => meals.fold(0, (s, m) => s + m.protein);
-  int get totalCalories => meals.fold(0, (s, m) => s + m.calories);
-}
-
-class Recipe {
-  const Recipe({
-    required this.id,
-    required this.name,
-    required this.imageUrl,
-    required this.minutes,
-    required this.estimatedCost,
-    required this.calories,
-    required this.proteinGrams,
-    required this.tags,
-    required this.ingredients,
-    required this.steps,
-    required this.gear,
-    required this.dormFriendly,
-    this.tip,
-    this.dealId,
-    this.videoUrl,
-    this.videoCreator,
-  });
-
-  final String id;
-  final String name;
-  final String imageUrl;
-  final int minutes;
-  final double estimatedCost;
-  final int calories;
-  final int proteinGrams;
-  final List<String> tags;
-  final List<String> ingredients;
-  final List<String> steps;
-  final List<String> gear; // e.g. ['microwave', 'bowl', 'fork']
-  final bool dormFriendly; // true = no stove / oven required
-  final String? tip;
-  final String? dealId;
-  final String? videoUrl; // YouTube watch URL
-  final String? videoCreator; // channel name shown under play button
-
-  /// TheMealDB has no cost, time or nutrition data, so those are estimated.
-  bool get isEstimated => id.startsWith('mdb_');
-
-  String? get videoThumbnailUrl {
-    final url = videoUrl;
-    if (url == null) return null;
-    final id = _youtubeId(url);
-    if (id == null) return null;
-    return 'https://img.youtube.com/vi/$id/hqdefault.jpg';
-  }
-
-  static String? _youtubeId(String url) {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return null;
-    if (uri.host.contains('youtu.be')) {
-      return uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
-    }
-    if (uri.queryParameters['v'] != null) return uri.queryParameters['v'];
-    final shortsIdx = uri.pathSegments.indexOf('shorts');
-    if (shortsIdx != -1 && shortsIdx + 1 < uri.pathSegments.length) {
-      return uri.pathSegments[shortsIdx + 1];
-    }
-    return null;
-  }
-}
-
 // ---------- CSUN class schedule ----------
 
-/// One class block on the user's weekly schedule.
+/// One meeting of a class. A class that meets three days a week is three blocks
+/// with the same [courseId].
 class ClassBlock {
   const ClassBlock({
     required this.id,
     required this.label,
-    required this.day, // 0 = Mon, 6 = Sun
-    required this.startHour, // 24h, e.g. 9
-    required this.endHour,
+    required this.day,
+    int startHour = 0,
+    int endHour = 0,
+    int? start,
+    int? end,
     required this.location,
-  });
+    String? courseId,
+    this.title = '',
+    this.room = '',
+    this.online = false,
+    this.firstDay,
+    this.lastDay,
+    this.reminderMinutes,
+  })  : start = start ?? startHour * 60,
+        end = end ?? endHour * 60,
+        courseId = courseId ?? id;
 
   final String id;
-  final String label;
-  final int day;
-  final int startHour;
-  final int endHour;
-  final CampusBuilding location;
+  final String courseId;
 
-  int get durationHours => endHour - startHour;
+  /// Course number, such as "COMP 110".
+  final String label;
+
+  /// Course name, such as "Introduction to Algorithms". Empty when not given.
+  final String title;
+
+  /// 0 = Monday, 6 = Sunday.
+  final int day;
+
+  /// Minutes after midnight.
+  final int start;
+  final int end;
+
+  final CampusBuilding location;
+  final String room;
+  final bool online;
+
+  /// First and last day of the semester. Null means every week.
+  final DateTime? firstDay;
+  final DateTime? lastDay;
+
+  /// How long before class to remind the student. Null means no reminder.
+  final int? reminderMinutes;
+
+  /// Whole hours that cover the class.
+  int get startHour => start ~/ 60;
+  int get endHour => (end + 59) ~/ 60;
+
+  String get timeLabel => '${formatMinute(start)} to ${formatMinute(end)}';
+
+  String get placeLabel => online
+      ? 'Online'
+      : room.isEmpty
+          ? location.label
+          : '${location.label}, room $room';
+
+  bool overlaps(int day, int start, int end) =>
+      this.day == day && start < this.end && end > this.start;
+
+  /// Whether the class meets in the seven days that start on [monday].
+  bool meetsInWeekOf(DateTime monday) {
+    final date = DateTime(monday.year, monday.month, monday.day + day);
+    return (firstDay == null || !date.isBefore(firstDay!)) &&
+        (lastDay == null || !date.isAfter(lastDay!));
+  }
 }

@@ -22,4 +22,6 @@ class LocalStore {
 
   Future<void> save(Map<String, dynamic> data) =>
       _prefs.setString(_key, jsonEncode(data));
+
+  Future<void> clear() => _prefs.remove(_key);
 }

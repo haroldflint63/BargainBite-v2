@@ -1,5 +1,5 @@
 name: bb_app
-description: BargainBite - Find the best food deals around you and save on your grocery bills. A mobile app for discovering local food prices and comparing deals across stores.
+description: BargainByte helps CSUN students eat well for less, on campus and at home.
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
@@ -38,3 +38,4 @@ flutter:
   # Add CSUN logo and assets
   assets:
     - assets/images/
+    - assets/campus/

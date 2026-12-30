@@ -67,7 +67,7 @@ void main() {
     final cheap = _plan([], goal: MealGoal.cheapest);
     final protein = _plan([], goal: MealGoal.highProtein);
     int grams(WeekPlan p) =>
-        p.dormMeals.fold(0, (sum, m) => sum + m.recipe.proteinGrams);
+        p.dormMeals.fold(0, (sum, m) => sum + m.recipe.proteinGrams!);
     expect(cheap.totalCost, lessThan(protein.totalCost));
     expect(grams(protein), greaterThan(grams(cheap)));
   });

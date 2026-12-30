@@ -175,11 +175,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       elevated: true,
       onTap: best == null ? null : () => AIReasoningSheet.show(context, best),
       padding: const EdgeInsets.all(20),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [BBTokens.csunRed, BBTokens.csunRedDeep],
-      ),
+      color: BBTokens.csunRedDeep,
       borderColor: Colors.transparent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

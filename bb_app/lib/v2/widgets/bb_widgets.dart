@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import '../theme/bb_theme.dart';
 import 'motion.dart';
 
-/// Clean flat card — solid surface, hairline border, soft shadow.
-/// No blur (faster + steadier on web).
+/// A flat card with a hairline border. With [onTap] it becomes a button that
+/// works with a mouse, a finger, a keyboard and a screen reader.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(BBTokens.s16),
-    this.radius = BBTokens.r20,
+    this.radius = BBTokens.r16,
     this.onTap,
-    this.gradient,
+    this.color,
     this.borderColor,
     this.elevated = false,
   });
@@ -21,155 +21,265 @@ class GlassCard extends StatelessWidget {
   final EdgeInsets padding;
   final double radius;
   final VoidCallback? onTap;
-  final Gradient? gradient;
+  final Color? color;
   final Color? borderColor;
   final bool elevated;
 
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fill = gradient == null ? c.surface : null;
-    final border = borderColor ?? c.divider;
-
-    Widget content = AnimatedContainer(
-      duration: BBTokens.fast,
-      padding: padding,
+    final shape = BorderRadius.circular(radius);
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: fill,
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: border, width: 1),
-        boxShadow: elevated
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ]
-            : null,
+        borderRadius: shape,
+        boxShadow: [
+          if (elevated)
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+        ],
       ),
-      child: child,
+      child: Material(
+        color: color ?? c.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: shape,
+          side: BorderSide(color: borderColor ?? c.divider),
+        ),
+        child: onTap == null
+            ? Padding(padding: padding, child: child)
+            : Semantics(
+                button: true,
+                child: InkWell(
+                  onTap: onTap,
+                  child: Padding(padding: padding, child: child),
+                ),
+              ),
+      ),
     );
-
-    if (onTap != null) {
-      content = _Tappable(onTap: onTap!, radius: radius, child: content);
-    }
-    return content;
   }
 }
 
-class _Tappable extends StatefulWidget {
-  const _Tappable(
-      {required this.child, required this.onTap, required this.radius});
-  final Widget child;
-  final VoidCallback onTap;
-  final double radius;
-  @override
-  State<_Tappable> createState() => _TappableState();
-}
+/// A small flat label, such as "High protein".
+class AIBadge extends StatelessWidget {
+  const AIBadge({
+    super.key,
+    required this.label,
+    required this.icon,
+    this.tone = BadgeTone.neutral,
+  });
 
-class _TappableState extends State<_Tappable> {
-  bool _down = false;
-  bool _hover = false;
+  final String label;
+  final IconData icon;
+  final BadgeTone tone;
+
+  factory AIBadge.bestValue() => const AIBadge(
+        label: 'Best value',
+        icon: Icons.savings_outlined,
+        tone: BadgeTone.good,
+      );
+
+  factory AIBadge.highProtein() => const AIBadge(
+        label: 'High protein',
+        icon: Icons.fitness_center_rounded,
+      );
+
+  factory AIBadge.cheapestNearby() => const AIBadge(
+        label: 'Low price',
+        icon: Icons.sell_outlined,
+        tone: BadgeTone.good,
+      );
+
+  factory AIBadge.bulkDeal() => const AIBadge(
+        label: 'Combo',
+        icon: Icons.inventory_2_outlined,
+      );
+
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => setState(() => _down = true),
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: (_) => setState(() => _down = false),
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: _down ? 0.98 : (_hover ? 1.012 : 1),
-          duration: BBTokens.fast,
-          curve: Curves.easeOut,
-          child: widget.child,
+    final color = tone.of(BBColors.of(context));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(BBTokens.r8),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: BBText.overline.copyWith(color: color)),
+        ),
+      ]),
+    );
+  }
+}
+
+enum BadgeTone {
+  neutral,
+  good,
+  warn,
+  ai,
+  satellite;
+
+  Color of(BBColors c) => switch (this) {
+        BadgeTone.neutral => c.muted,
+        BadgeTone.good => c.good,
+        BadgeTone.warn => c.warn,
+        BadgeTone.ai => c.ai,
+        BadgeTone.satellite => c.satellite,
+      };
+}
+
+/// Where a number came from. Shown beside it, so nobody mistakes an estimate
+/// for a measurement.
+enum DataKind {
+  observed('Recent observation', Icons.sensors_rounded, BadgeTone.good),
+  forecast('Forecast', Icons.schedule_rounded, BadgeTone.neutral),
+  historical('Historical', Icons.history_rounded, BadgeTone.neutral),
+  estimated('Estimated', Icons.calculate_outlined, BadgeTone.warn),
+  cached('Cached', Icons.save_outlined, BadgeTone.neutral),
+  unavailable('Unavailable', Icons.cloud_off_rounded, BadgeTone.warn),
+  demo('Example data', Icons.science_outlined, BadgeTone.warn);
+
+  const DataKind(this.label, this.icon, this.tone);
+  final String label;
+  final IconData icon;
+  final BadgeTone tone;
+}
+
+class DataTag extends StatelessWidget {
+  const DataTag(this.kind, {super.key, this.label});
+
+  final DataKind kind;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) =>
+      AIBadge(label: label ?? kind.label, icon: kind.icon, tone: kind.tone);
+}
+
+/// The search box used on every screen that has one.
+class SearchField extends StatelessWidget {
+  const SearchField({
+    super.key,
+    required this.hint,
+    required this.controller,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  final String hint;
+  final TextEditingController controller;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BBColors.of(context);
+    return ValueListenableBuilder(
+      valueListenable: controller,
+      builder: (context, value, _) => TextField(
+        controller: controller,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        textInputAction: TextInputAction.search,
+        style: BBText.body.copyWith(color: c.ink),
+        decoration: InputDecoration(
+          hintText: hint,
+          prefixIcon: Icon(Icons.search_rounded, color: c.muted),
+          suffixIcon: value.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Clear search',
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged?.call('');
+                  },
+                ),
         ),
       ),
     );
   }
 }
 
-/// AI-flavoured pill badge — used for "Best Value", "High Protein", etc.
-class AIBadge extends StatelessWidget {
-  const AIBadge({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.colors,
-    this.dense = false,
-  });
+/// A row of filters that wraps on narrow screens.
+class FilterRow extends StatelessWidget {
+  const FilterRow({super.key, required this.children});
 
-  final String label;
-  final IconData icon;
-  final List<Color> colors;
-  final bool dense;
+  final List<Widget> children;
 
-  factory AIBadge.bestValue() => const AIBadge(
-        label: 'Best Value',
-        icon: Icons.workspace_premium_rounded,
-        colors: [BBTokens.aiPurple, BBTokens.aiCyan],
-      );
+  @override
+  Widget build(BuildContext context) =>
+      Wrap(spacing: 8, runSpacing: 8, children: children);
+}
 
-  factory AIBadge.highProtein() => const AIBadge(
-        label: 'High Protein',
-        icon: Icons.fitness_center_rounded,
-        colors: [Color(0xFF22C55E), Color(0xFF15803D)],
-      );
+/// The page title, with one line that says what the page is for.
+class PageHeader extends StatelessWidget {
+  const PageHeader(this.title, this.subtitle, {super.key, this.trailing});
 
-  factory AIBadge.cheapestNearby() => const AIBadge(
-        label: 'Cheapest Nearby',
-        icon: Icons.bolt_rounded,
-        colors: [BBTokens.csunRed, Color(0xFFFB923C)],
-      );
-
-  factory AIBadge.bulkDeal() => const AIBadge(
-        label: 'Bulk Deal',
-        icon: Icons.inventory_2_rounded,
-        colors: [Color(0xFF0EA5E9), Color(0xFF1D4ED8)],
-      );
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-          horizontal: dense ? 8 : 10, vertical: dense ? 4 : 5),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: colors),
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: colors.first.withValues(alpha: 0.35),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+    final c = BBColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: BBTokens.s20),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(title, style: BBText.h1.copyWith(color: c.ink)),
+              ),
+              const SizedBox(height: 4),
+              Text(subtitle, style: BBText.body.copyWith(color: c.muted)),
+            ],
           ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: dense ? 11 : 13, color: Colors.white),
-          SizedBox(width: dense ? 4 : 6),
-          Flexible(
-              child: Text(label,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: dense ? 10.5 : 11.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.2,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis)),
-        ],
+        ),
+        if (trailing case final widget?) widget,
+      ]),
+    );
+  }
+}
+
+/// A sheet on phones, a dialog on wide screens.
+Future<T?> showPanel<T>(BuildContext context, WidgetBuilder builder,
+    {double width = 560}) {
+  if (MediaQuery.sizeOf(context).width >= BBBreakpoints.wide) {
+    return showDialog<T>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: BBColors.of(context).bg,
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width),
+          child: builder(context),
+        ),
       ),
     );
   }
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    backgroundColor: BBColors.of(context).bg,
+    builder: (context) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: builder(context),
+    ),
+  );
 }
 
 /// Stat tile: small label + large numeric value + optional delta.
@@ -206,7 +316,7 @@ class StatTile extends StatelessWidget {
             ],
             Expanded(
               child: Text(
-                label.toUpperCase(),
+                label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: BBText.overline.copyWith(color: c.muted),
@@ -228,14 +338,13 @@ class StatTile extends StatelessWidget {
                     ? Icons.arrow_upward_rounded
                     : Icons.arrow_downward_rounded,
                 size: 12,
-                color: deltaPositive ? BBTokens.successGreen : BBTokens.csunRed,
+                color: deltaPositive ? c.good : c.link,
               ),
               const SizedBox(width: 2),
               Text(
                 delta!,
                 style: BBText.caption.copyWith(
-                  color:
-                      deltaPositive ? BBTokens.successGreen : BBTokens.csunRed,
+                  color: deltaPositive ? c.good : c.link,
                 ),
               ),
             ]),
@@ -457,72 +566,37 @@ class ErrorBanner extends StatelessWidget {
   }
 }
 
-/// Big CTA button with gradient.
+/// The main action on a screen.
 class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.icon,
-    this.colors = const [BBTokens.csunRed, BBTokens.csunRedDeep],
     this.fullWidth = true,
   });
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final List<Color> colors;
   final bool fullWidth;
 
   @override
   Widget build(BuildContext context) {
-    final disabled = onPressed == null;
-    final btn = AnimatedOpacity(
-      opacity: disabled ? 0.5 : 1,
-      duration: BBTokens.fast,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onPressed,
-          child: Container(
-            height: 54,
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: colors),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, color: Colors.white, size: 20),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                    child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                    letterSpacing: 0.2,
-                  ),
-                )),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    return fullWidth ? SizedBox(width: double.infinity, child: btn) : btn;
+    final button = icon == null
+        ? FilledButton(onPressed: onPressed, child: Text(label))
+        : FilledButton.icon(
+            onPressed: onPressed,
+            icon: Icon(icon, size: 20),
+            label: Text(label),
+          );
+    return fullWidth
+        ? SizedBox(width: double.infinity, height: 52, child: button)
+        : button;
   }
 }
 
-/// Segmented selector (e.g. budget tiers).
-class SegmentedSelector<T> extends StatelessWidget {
+/// A row of choices where one is always selected.
+class SegmentedSelector<T extends Object> extends StatelessWidget {
   const SegmentedSelector({
     super.key,
     required this.options,
@@ -538,47 +612,29 @@ class SegmentedSelector<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: c.surfaceElevated,
-        borderRadius: BorderRadius.circular(BBTokens.r16),
-        border: Border.all(color: c.divider),
-      ),
-      child: Row(
-        children: options.map((o) {
-          final active = o == selected;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(o),
-              child: AnimatedContainer(
-                duration: BBTokens.fast,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: active ? c.brand : Colors.transparent,
-                  borderRadius: BorderRadius.circular(BBTokens.r12),
-                  boxShadow: active
-                      ? [
-                          BoxShadow(
-                            color: c.brand.withValues(alpha: 0.35),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Center(
-                  child: Text(
-                    labelBuilder(o),
-                    style: BBText.bodyStrong.copyWith(
-                      color: active ? Colors.white : c.ink,
-                    ),
-                  ),
-                ),
-              ),
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<T>(
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(
+          backgroundColor: c.surface,
+          foregroundColor: c.ink,
+          selectedBackgroundColor: c.brand,
+          selectedForegroundColor: Colors.white,
+          side: BorderSide(color: c.divider),
+          minimumSize: const Size(44, 48),
+          textStyle: BBText.bodyStrong,
+        ),
+        segments: [
+          for (final option in options)
+            ButtonSegment(
+              value: option,
+              label: Text(labelBuilder(option),
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
-          );
-        }).toList(),
+        ],
+        selected: {selected},
+        onSelectionChanged: (chosen) => onChanged(chosen.single),
       ),
     );
   }

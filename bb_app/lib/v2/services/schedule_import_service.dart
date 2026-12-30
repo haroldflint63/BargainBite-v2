@@ -33,6 +33,22 @@ class ScheduleImportService {
     'MZ': CampusBuilding.manzanitaHall,
     'LO': CampusBuilding.liveOakHall,
     'RE': CampusBuilding.redwoodHall,
+    'EH': CampusBuilding.eucalyptusHall,
+    'MG': CampusBuilding.magnoliaHall,
+    'CR': CampusBuilding.chaparralHall,
+    'CS': CampusBuilding.citrusHall,
+    'SC': CampusBuilding.sierraCenter,
+    'AC': CampusBuilding.artDesign,
+    'SH': CampusBuilding.sierraHall,
+    'ST': CampusBuilding.sierraTower,
+    'JR': CampusBuilding.richfieldHall,
+    'SN': CampusBuilding.santaSusanaHall,
+    'NH': CampusBuilding.nordhoffHall,
+    'CY': CampusBuilding.cypressHall,
+    'ED': CampusBuilding.educationBuilding,
+    'BH': CampusBuilding.bayramianHall,
+    'SG': CampusBuilding.sagebrushHall,
+    'MH': CampusBuilding.monterey,
   };
 
   /// Returns null when the photo could not be read, and an empty list when it
@@ -67,43 +83,51 @@ class ScheduleImportService {
             'start': final String startText,
             'end': final String endText,
           }) {
-        final start = _hour(startText, roundUp: false);
-        final end = _hour(endText, roundUp: true);
+        final start = _minute(startText);
+        final end = _minute(endText);
         final name = label.trim();
         if (start == null || end == null || end <= start || name.isEmpty) {
           continue;
         }
         final building = _building(item['building']);
+        final course = 'photo-${DateTime.now().microsecondsSinceEpoch}-$i';
+        final online = '${item['building']}'.toLowerCase().contains('online');
         for (final day in {for (final d in days) _days.indexOf('$d')}) {
           if (day < 0) continue;
           found.add(ImportedClass(
             ClassBlock(
-              id: 'photo-${DateTime.now().microsecondsSinceEpoch}-$i-$day',
+              id: '$course-$day',
+              courseId: course,
               label: name.length > 40 ? name.substring(0, 40) : name,
               day: day,
-              startHour: start,
-              endHour: end,
+              start: start,
+              end: end,
               location: building ?? CampusBuilding.oviatt,
+              room: _room(item['building']),
+              online: online,
             ),
-            buildingKnown: building != null,
+            buildingKnown: building != null || online,
           ));
         }
       }
     }
     return found
-      ..sort((a, b) => (a.block.day * 24 + a.block.startHour)
-          .compareTo(b.block.day * 24 + b.block.startHour));
+      ..sort((a, b) => (a.block.day * 1440 + a.block.start)
+          .compareTo(b.block.day * 1440 + b.block.start));
   }
 
-  /// The planner works in whole hours, so a class covers every hour it touches.
-  static int? _hour(String time, {required bool roundUp}) {
+  static int? _minute(String time) {
     final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(time.trim());
     if (match == null) return null;
     final hour = int.parse(match[1]!);
     final minute = int.parse(match[2]!);
-    if (hour > 23 || minute > 59) return null;
-    return roundUp && minute > 0 ? hour + 1 : hour;
+    return hour > 23 || minute > 59 ? null : hour * 60 + minute;
   }
+
+  /// The number after a building code: "JD 1600A" is room 1600A.
+  static String _room(Object? value) => value is String
+      ? RegExp(r'(\d{2,4}[A-Z]?)\b').firstMatch(value)?.group(1) ?? ''
+      : '';
 
   static CampusBuilding? _building(Object? value) {
     if (value is! String) return null;

@@ -1,4 +1,4 @@
--- BargainBite schema. Run once in the Supabase SQL editor.
+-- BargainByte schema. Run once in the Supabase SQL editor.
 -- Every table has row-level security: deals are read-only to clients, and
 -- users can only touch their own schedule and meal logs.
 
