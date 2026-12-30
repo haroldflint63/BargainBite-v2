@@ -3,27 +3,31 @@
 // the documents and in the app.
 //
 //   node scripts/check_docs.mjs [--online]
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
 
-const inFolder = (folder) =>
-  readdirSync(join(root, folder), { recursive: true })
-    .filter((name) => name.endsWith('.md'))
-    .map((name) => join(folder, name));
-const files = [
-  'README.md',
-  ...inFolder('docs'),
-  ...inFolder('tools').filter((name) => !name.includes('node_modules')),
-];
+// Git is asked, and not the disk, so that every computer gives the same answer.
+const listed = git('ls-files', '-z', '--cached', '--others', '--exclude-standard').stdout;
+/** Every file and folder of the project, also new ones. */
+const project = new Set(['']);
+for (let path of listed.split('\0').filter(Boolean)) {
+  for (; path !== '.'; path = dirname(path)) project.add(path);
+}
+/** Whether a build or a test makes this path. It is in .gitignore then. */
+const isMade = (path) => git('check-ignore', '--quiet', `${path}/`).status === 0;
+
+const files = [...project].filter((path) => /^(README|(docs|tools)\/.+)\.md$/.test(path));
 
 /** Folders that a path in `code` marks may start from. */
 const bases = ['.', 'bb_app', 'bb_app/lib', 'bb_app/lib/v2'];
 const looksLikePath = /^[\w.[\]-]+(\/[\w.[\]*-]+)+\/?$/;
 const topFolders = new Set(
-  bases.flatMap((base) => readdirSync(join(root, base))),
+  [...project].filter((path) => bases.includes(dirname(path))).map((path) => basename(path)),
 );
 
 const withoutCode = (text) =>
@@ -47,7 +51,7 @@ function anchors(text) {
   );
 }
 
-const problems = [];
+const problems = files.length ? [] : ['No documents found. This needs a clone made with git.'];
 const web = new Map();
 const linked = new Set();
 
@@ -66,7 +70,7 @@ for (const file of files) {
     if (target.startsWith('mailto:')) continue;
     const [path, anchor] = target.split('#');
     const full = path ? join(root, dirname(file), decodeURI(path)) : join(root, file);
-    if (!existsSync(full)) {
+    if (!project.has(relative(root, full))) {
       problems.push(`${file}: no such file: ${target}`);
     } else {
       linked.add(relative(root, full));
@@ -78,7 +82,8 @@ for (const file of files) {
   for (const [, code] of text.replace(/^```[\s\S]*?^```/gm, '').matchAll(/`([^`\n]+)`/g)) {
     if (!looksLikePath.test(code) || code.includes('*')) continue;
     if (!topFolders.has(code.split('/')[0])) continue;
-    if (!bases.some((base) => existsSync(join(root, base, code)))) {
+    const places = bases.map((base) => relative(root, join(root, base, code)));
+    if (!places.some((path) => project.has(path) || isMade(path))) {
       problems.push(`${file}: no such file in the project: ${code}`);
     }
   }
@@ -93,13 +98,11 @@ for (const file of files) {
 if (process.argv.includes('--online')) {
   // Photos, sources and menus. YouTube has a page for deleted videos too, so
   // tools/recipes/check_videos.py asks about those.
-  for (const folder of ['bb_app/lib/v2/data', 'bb_app/lib/v2/screens']) {
-    for (const name of readdirSync(join(root, folder), { recursive: true })) {
-      if (!name.endsWith('.dart')) continue;
-      const code = readFileSync(join(root, folder, name), 'utf8');
-      for (const [, url] of code.matchAll(/'(https:\/\/[^'$\s{}]+)'/g)) {
-        if (!url.startsWith('https://www.youtube.com/')) web.set(url, join(folder, name));
-      }
+  for (const file of project) {
+    if (!/^bb_app\/lib\/v2\/(data|screens)\/.+\.dart$/.test(file)) continue;
+    const code = readFileSync(join(root, file), 'utf8');
+    for (const [, url] of code.matchAll(/'(https:\/\/[^'$\s{}]+)'/g)) {
+      if (!url.startsWith('https://www.youtube.com/')) web.set(url, file);
     }
   }
   for (const [url, file] of web) {
