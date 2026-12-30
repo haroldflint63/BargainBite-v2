@@ -1,0 +1,337 @@
+{
+ "af_potato_wedges": {
+  "src": "assets/recipes/af_potato_wedges.webp",
+  "credit": "Moheen Reeyad, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Potato_wedges_(164510).jpg"
+ },
+ "af_quesadilla": {
+  "src": "assets/recipes/af_quesadilla.webp",
+  "credit": "Mike Peel (www.mikepeel.net), CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:At_Long_Island_2023_267.jpg"
+ },
+ "af_tofu_bowl": {
+  "src": "assets/recipes/af_tofu_bowl.webp",
+  "credit": "Simmer + Sauce, CC BY 3.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Smokey_Millet_Super_Grain_Bowl_With_Crispy_Tofu.jpg"
+ },
+ "apple_overnight_oats": {
+  "src": "assets/recipes/apple_overnight_oats.webp",
+  "credit": "Shisma, CC BY 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Apple_cinnamon_oatmeal_5.jpg"
+ },
+ "avocado_bean_toast": {
+  "src": "assets/recipes/avocado_bean_toast.webp",
+  "credit": "Jami430, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Avocado_toast_with_sesame_seeds.jpg"
+ },
+ "bagel_cream_cheese_cucumber": {
+  "src": "assets/recipes/bagel_cream_cheese_cucumber.webp",
+  "credit": "Renee Comet, Public domain, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:NCI_cream_cheese_bagel.jpg"
+ },
+ "blender_gazpacho": {
+  "src": "assets/recipes/blender_gazpacho.webp",
+  "credit": "Bocadorada, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Gazpacho_Cazuela_Barro.jpg"
+ },
+ "blender_hummus_plate": {
+  "src": "assets/recipes/blender_hummus_plate.webp",
+  "credit": "Orenrosenfeld, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Hummus_plate.jpg"
+ },
+ "chickpea_salad": {
+  "src": "assets/recipes/chickpea_salad.webp",
+  "credit": "Vegan Feast Catering, CC BY 2.0, cropped",
+  "page": "https://www.flickr.com/photos/25128194@N02/3986173540"
+ },
+ "cottage_peach_bowl": {
+  "src": "assets/recipes/cottage_peach_bowl.webp",
+  "credit": "Bill Branson (Photographer), Public domain, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Healthy_snack.jpg"
+ },
+ "couscous_soak": {
+  "src": "assets/recipes/couscous_soak.webp",
+  "credit": "Karen and Brad Emerson, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Couscous_and_lentil_salad_(3658113458).jpg"
+ },
+ "egg_salad_sandwich": {
+  "src": "assets/recipes/egg_salad_sandwich.webp",
+  "credit": "Quercus acuta, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Japanese_egg_sandwich_in_a_sandwich_case.jpg"
+ },
+ "greek_salad_box": {
+  "src": "assets/recipes/greek_salad_box.webp",
+  "credit": "Armineaghayan, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Greek_Salad_from_Thessaloniki.jpg"
+ },
+ "kettle_bulgur_tabbouleh": {
+  "src": "assets/recipes/kettle_bulgur_tabbouleh.webp",
+  "credit": "cyclonebill, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Tabbouleh.jpg"
+ },
+ "kettle_couscous": {
+  "src": "assets/recipes/kettle_couscous.webp",
+  "credit": "Luca Nebuloni from Milan, Italy, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Couscous_with_vegetables_(6177185023).jpg"
+ },
+ "kettle_curry_lentil_cup": {
+  "src": "assets/recipes/kettle_curry_lentil_cup.webp",
+  "credit": "Andy Li, CC0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Lentil_Soup_-_Schnitzel_%26_Co._2026-05-16.jpg"
+ },
+ "kettle_mash": {
+  "src": "assets/recipes/kettle_mash.webp",
+  "credit": "Famartin, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:2019-11-28_14_29_27_A_bowl_of_mashed_potatoes_laid_out_for_Thanksgiving_Dinner_in_the_Parkway_Village_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg"
+ },
+ "kettle_miso_noodles": {
+  "src": "assets/recipes/kettle_miso_noodles.webp",
+  "credit": "WordRidden, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Miso_soup_in_Brighton,_UK.jpg"
+ },
+ "kettle_oatmeal": {
+  "src": "assets/recipes/kettle_oatmeal.webp",
+  "credit": "Shisma, CC BY 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Banana_oatmeal_2.jpg"
+ },
+ "kettle_tomato_couscous_soup": {
+  "src": "assets/recipes/kettle_tomato_couscous_soup.webp",
+  "credit": "JIP, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Tomato_soup_-_Bon_App%C3%A9tit.jpg"
+ },
+ "mw_baked_potato": {
+  "src": "assets/recipes/mw_baked_potato.webp",
+  "credit": "Renee Comet (photographer), Public domain, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:BakedPotatoWithButter.jpg"
+ },
+ "mw_breakfast_taco": {
+  "src": "assets/recipes/mw_breakfast_taco.webp",
+  "credit": "RightCowLeftCoast, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Breakfast_tacos_2018.jpg"
+ },
+ "mw_chicken_burrito_bowl": {
+  "src": "assets/recipes/mw_chicken_burrito_bowl.webp",
+  "credit": "Sharon Chen from Austin, United States, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Grilled_Chicken_Burrito_Bowl_2_(28365029553).jpg"
+ },
+ "mw_chili": {
+  "src": "assets/recipes/mw_chili.webp",
+  "credit": "cyclonebill from Copenhagen, Denmark, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Chili_con_carne_(4431800858).jpg"
+ },
+ "mw_lentil_dal": {
+  "src": "assets/recipes/mw_lentil_dal.webp",
+  "credit": "AugustineKajur, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Dal_Tadka-Delhi.jpg"
+ },
+ "mw_mac_cheese": {
+  "src": "assets/recipes/mw_mac_cheese.webp",
+  "credit": "Sumeet Jain from San Francisco, USA, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Macaroni_and_cheese_(2)_(cropped).jpg"
+ },
+ "mw_mug_banana_cake": {
+  "src": "assets/recipes/mw_mug_banana_cake.webp",
+  "credit": "Acabashi, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Raspberry_cake_mug_of_tea_at_Hatfield_Heath_Festival_2023_lighter.jpg"
+ },
+ "mw_pesto_pasta_peas": {
+  "src": "assets/recipes/mw_pesto_pasta_peas.webp",
+  "credit": "M&A, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Pasta_al_pesto_con_fagiolini_e_patate.jpg"
+ },
+ "mw_pizza_pita": {
+  "src": "assets/recipes/mw_pizza_pita.webp",
+  "credit": "jeffreyw, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Pita_bread_pizza.jpg"
+ },
+ "mw_quesadilla": {
+  "src": "assets/recipes/mw_quesadilla.webp",
+  "credit": "Cayobo, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Carnitas_and_Black_Bean_Quesadilla,_Key_West_Florida_2022.jpg"
+ },
+ "mw_smores_graham": {
+  "src": "assets/recipes/mw_smores_graham.webp",
+  "credit": "Heather Katsoulis from Western Mass, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegetarian_s%27mores_(3680344160).jpg"
+ },
+ "mw_sweet_potato": {
+  "src": "assets/recipes/mw_sweet_potato.webp",
+  "credit": "FitTasteTic, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Baked_Sweet_Potato_on_Salad.jpg"
+ },
+ "mw_tuna_melt": {
+  "src": "assets/recipes/mw_tuna_melt.webp",
+  "credit": "kweez mcG from London, UK, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Tuna_melt_sandwich_with_fries.jpg"
+ },
+ "ov_baked_ziti": {
+  "src": "assets/recipes/ov_baked_ziti.webp",
+  "credit": "Prayitno, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Baked_Ziti_(13966884849).jpg"
+ },
+ "ov_oat_bars": {
+  "src": "assets/recipes/ov_oat_bars.webp",
+  "credit": "LironOmri12, CC0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Granola_bars.jpg"
+ },
+ "ov_salmon_sweet_potato": {
+  "src": "assets/recipes/ov_salmon_sweet_potato.webp",
+  "credit": "Gerda Arendt, CC0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Steckenroth,_salmon_on_baked_vegetables.jpg"
+ },
+ "ov_sheet_chicken": {
+  "src": "assets/recipes/ov_sheet_chicken.webp",
+  "credit": "Daderot, CC0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_and_vegetables,_roasted_-_Massachusetts.jpg"
+ },
+ "ov_stuffed_peppers": {
+  "src": "assets/recipes/ov_stuffed_peppers.webp",
+  "credit": "Mark Bonica, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Quinoa_stuffed_peppers.jpg"
+ },
+ "pbj_banana_roll": {
+  "src": "assets/recipes/pbj_banana_roll.webp",
+  "credit": "PersonalCreations.com, CC BY 2.0, cropped",
+  "page": "https://www.flickr.com/photos/127294011@N07/15093563857"
+ },
+ "r_mug_eggs": {
+  "src": "assets/recipes/r_mug_eggs.webp",
+  "credit": "Takeaway, CC BY-SA 3.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Scrambed_eggs.jpg"
+ },
+ "r_overnight_oats": {
+  "src": "assets/recipes/r_overnight_oats.webp",
+  "credit": "VirtualSteve, CC BY-SA 2.5, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Muesli.jpg"
+ },
+ "r_protein_burrito": {
+  "src": "assets/recipes/r_protein_burrito.webp",
+  "credit": "jeffreyw, CC BY 2.0, cropped",
+  "page": "https://www.flickr.com/photos/7927684@N03/6247525003"
+ },
+ "r_smoothie": {
+  "src": "assets/recipes/r_smoothie.webp",
+  "credit": "Personal Creations, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Kid_friendly_green_smoothie_in_a_personalized_glass_with_spinach,_Greek_yogurt,_frozen_blueberries,_blackberries_and_strawberries_and_berries,_banana_in_a_glass_bowl_on_a_wood_table_(16225943125).jpg"
+ },
+ "rc_chicken_rice": {
+  "src": "assets/recipes/rc_chicken_rice.webp",
+  "credit": "Alpha from Melbourne, Australia, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:BBQ_Chicken_and_Crispy_Pork_Rice_-_Coconut_House_AUD8.50_(3313929374).jpg"
+ },
+ "rc_lentil_rice": {
+  "src": "assets/recipes/rc_lentil_rice.webp",
+  "credit": "Bazel, CC BY-SA 3.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Mujaddara.jpg"
+ },
+ "rc_oat_apple": {
+  "src": "assets/recipes/rc_oat_apple.webp",
+  "credit": "philip.mallis, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Porridge_with_almonds,_apple_and_salted_caramel.jpg"
+ },
+ "rc_quinoa_veg": {
+  "src": "assets/recipes/rc_quinoa_veg.webp",
+  "credit": "Lablascovegmenu from London, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegan_quinoa_with_vegetables_-_Quinoa_con_pisto_(6891318087).jpg"
+ },
+ "romaine_chicken_caesarish": {
+  "src": "assets/recipes/romaine_chicken_caesarish.webp",
+  "credit": "Brandon Nguyen, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:2014-_Salad_Time!.jpg"
+ },
+ "st_banana_pancakes": {
+  "src": "assets/recipes/st_banana_pancakes.webp",
+  "credit": "Andy Li, CC0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Nutella_Banana_Pancakes_-_Laughing_Dog_2026-08-25.jpg"
+ },
+ "st_bean_soup_kidney": {
+  "src": "assets/recipes/st_bean_soup_kidney.webp",
+  "credit": "Katrin Morenz from Aachen, Deutschland, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Minestrone_soup.jpg"
+ },
+ "st_beef_bean_chili": {
+  "src": "assets/recipes/st_beef_bean_chili.webp",
+  "credit": "cyclonebill from Copenhagen, Denmark, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Chili_con_carne_(4431800858).jpg"
+ },
+ "st_black_bean_burgers": {
+  "src": "assets/recipes/st_black_bean_burgers.webp",
+  "credit": "Ella Olsson from Stockholm, Sweden, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Bunless_Black_Bean_Burger_(45653618851).jpg"
+ },
+ "st_cabbage_egg_noodles": {
+  "src": "assets/recipes/st_cabbage_egg_noodles.webp",
+  "credit": "David, Public domain, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Instant_noodles_with_cabbage_egg_and_carrot.jpg"
+ },
+ "st_chicken_stirfry": {
+  "src": "assets/recipes/st_chicken_stirfry.webp",
+  "credit": "Ginny, CC BY-SA 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Ginger_chicken_(3168342551).jpg"
+ },
+ "st_chickpea_curry": {
+  "src": "assets/recipes/st_chickpea_curry.webp",
+  "credit": "Billjones94, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Simple_chana_masala.jpg"
+ },
+ "st_kimchi_rice": {
+  "src": "assets/recipes/st_kimchi_rice.webp",
+  "credit": "Sharon Ang, CC0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Kimchi_fried_rice.jpg"
+ },
+ "st_pasta_e_ceci": {
+  "src": "assets/recipes/st_pasta_e_ceci.webp",
+  "credit": "Alice Wiegand, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Pasta_e_ceci_(Anelli)_2.jpg"
+ },
+ "st_potato_soup": {
+  "src": "assets/recipes/st_potato_soup.webp",
+  "credit": "Andy Li, CC0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Cauliflower_and_potato_soup_-_T_@_Hove_2023-10-22.jpg"
+ },
+ "st_shakshuka": {
+  "src": "assets/recipes/st_shakshuka.webp",
+  "credit": "Calliopejen1, CC BY-SA 3.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Shakshuka_by_Calliopejen1.jpg"
+ },
+ "st_spaghetti_lentil": {
+  "src": "assets/recipes/st_spaghetti_lentil.webp",
+  "credit": "Superbass, CC BY-SA 3.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_Bolognese_Lokal_K.jpg"
+ },
+ "st_turkey_tacos": {
+  "src": "assets/recipes/st_turkey_tacos.webp",
+  "credit": "Renee Comet (photographer), Public domain, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Taco.jpg"
+ },
+ "st_veg_fried_rice": {
+  "src": "assets/recipes/st_veg_fried_rice.webp",
+  "credit": "Vyacheslav Argenberg, CC BY 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Malapascua,_Vegetable_fried_rice,_Philippines.jpg"
+ },
+ "strawberry_tofu_smoothie": {
+  "src": "assets/recipes/strawberry_tofu_smoothie.webp",
+  "credit": "Vanessa p. from near Savannah, GA, CC BY 2.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Looking_down_at_a_strawberry-lemon_smoothie_(14266944557).jpg"
+ },
+ "trail_mix": {
+  "src": "assets/recipes/trail_mix.webp",
+  "credit": "Famartin, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:2021-01-06_12_15_43_Cranberry_trail_mix_with_cranberries,_peanuts,_raisins,_walnuts,_almonds,_sunflower_seeds,_pepitas_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg"
+ },
+ "tuna_white_bean": {
+  "src": "assets/recipes/tuna_white_bean.webp",
+  "credit": "jules:stonesoup, CC BY 2.0, cropped",
+  "page": "https://www.flickr.com/photos/58367355@N00/10585910504"
+ },
+ "turkey_cheddar_wrap": {
+  "src": "assets/recipes/turkey_cheddar_wrap.webp",
+  "credit": "Famartin, CC BY-SA 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:2019-11-12_02_46_46_A_Wawa_Turkey,_Apple_%26_Cranberry_Wrap_(Turkey_breast_with_cranberry_dill_spread)_divided_into_two_pieces_in_the_Franklin_Farm_section_of_Oak_Hill,_Fairfax_County,_Virginia.jpg"
+ },
+ "yogurt_parfait": {
+  "src": "assets/recipes/yogurt_parfait.webp",
+  "credit": "Missvain, CC BY 4.0, cropped",
+  "page": "https://commons.wikimedia.org/wiki/File:Parfaits_at_Harvest_Table_-_February_2023_-_Sarah_Stierch.jpg"
+ }
+}

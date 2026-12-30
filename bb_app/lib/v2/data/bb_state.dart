@@ -516,6 +516,9 @@ class BBAppState extends ChangeNotifier {
   void removeClass(String id) =>
       _replaceClasses(remove: _classes.where((c) => c.id == id).toList());
 
+  void removeClasses(List<ClassBlock> blocks) =>
+      _replaceClasses(remove: blocks);
+
   void clearClasses() => _replaceClasses(remove: [..._classes]);
 
   /// The schedule before the last change, for Undo.

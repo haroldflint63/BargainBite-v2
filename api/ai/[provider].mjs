@@ -10,9 +10,10 @@ import { embed, nearest, validQuery } from '../_search.mjs';
 import {
   audioExtension,
   MAX_MEDIA_BYTES,
+  pantryPayload,
   schedulePayload,
   transcriptionForm,
-  validSchedule,
+  validImage,
 } from '../_media.mjs';
 
 const MAX_JSON_BYTES = 64 * 1024;
@@ -82,9 +83,17 @@ const jsonProviders = {
     keyName: 'GROQ_API_KEY',
     url: 'https://api.groq.com/openai/v1/chat/completions',
     auth: (key) => ({ Authorization: `Bearer ${key}` }),
-    valid: validSchedule,
+    valid: validImage,
     maxBytes: MAX_MEDIA_BYTES,
     payload: schedulePayload,
+  },
+  pantry: {
+    keyName: 'GROQ_API_KEY',
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    auth: (key) => ({ Authorization: `Bearer ${key}` }),
+    valid: validImage,
+    maxBytes: MAX_MEDIA_BYTES,
+    payload: pantryPayload,
   },
   rerank: {
     keyName: 'PINECONE_API_KEY',

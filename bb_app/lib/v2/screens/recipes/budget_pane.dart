@@ -1,17 +1,17 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../agent/price_check.dart';
 import '../../data/bb_state.dart';
 import '../../planner/budget_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/responsive_grid.dart';
+import 'grocery_list.dart';
 import 'recipe_sheet.dart';
 
-String _dollars(int cents) => '\$${(cents / 100).toStringAsFixed(2)}';
 String _capital(String word) => '${word[0].toUpperCase()}${word.substring(1)}';
 
 /// Plans several days of cooking for the lowest bill at the store.
@@ -203,7 +203,7 @@ class _BudgetPaneState extends State<BudgetPane> {
                 _budget.text = '${(plan.checkoutCents / 100).ceil()}';
                 _result = plan;
               }),
-              child: Text('See the ${_dollars(plan.checkoutCents)} plan'),
+              child: Text('See the ${formatCents(plan.checkoutCents)} plan'),
             ),
           ],
         ],
@@ -212,12 +212,15 @@ class _BudgetPaneState extends State<BudgetPane> {
   Widget _found(BBColors c, BudgetPlan plan) {
     final request = _planned!;
     final tiles = [
-      ('At the store', _dollars(plan.checkoutCents)),
-      ('Per meal', _dollars((plan.checkoutCents / plan.dishes.length).round())),
+      ('At the store', formatCents(plan.checkoutCents)),
+      (
+        'Per meal',
+        formatCents((plan.checkoutCents / plan.dishes.length).round())
+      ),
       ('Protein a day', '${plan.proteinPerDay(request.days).round()} g'),
       (
         'Left in packages',
-        _dollars(max(0, plan.checkoutCents - plan.usedCents))
+        formatCents(max(0, plan.checkoutCents - plan.usedCents))
       ),
     ];
     return Column(
@@ -227,7 +230,7 @@ class _BudgetPaneState extends State<BudgetPane> {
           liveRegion: true,
           child: Text(
               '${plan.dishes.length} meals for '
-              '${_dollars(plan.checkoutCents)}',
+              '${formatCents(plan.checkoutCents)}',
               style: BBText.h2.copyWith(color: c.ink)),
         ),
         const SizedBox(height: 12),
@@ -244,7 +247,7 @@ class _BudgetPaneState extends State<BudgetPane> {
         const SizedBox(height: 24),
         LayoutBuilder(builder: (context, box) {
           final dishes = _dishes(c, plan, request);
-          final groceries = _groceries(c, plan);
+          final groceries = GroceryList(plan);
           return box.maxWidth >= 760
               ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(flex: 3, child: dishes),
@@ -298,44 +301,4 @@ class _BudgetPaneState extends State<BudgetPane> {
           ],
         ],
       );
-
-  Widget _groceries(BBColors c, BudgetPlan plan) {
-    Widget row(String label, int cents, TextStyle style) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(children: [
-            Expanded(child: Text(label, style: style.copyWith(color: c.ink))),
-            Text(_dollars(cents), style: style.copyWith(color: c.ink)),
-          ]),
-        );
-    return GlassCard(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Expanded(
-                child: Text('Grocery list',
-                    style: BBText.h2.copyWith(color: c.ink))),
-            IconButton(
-              tooltip: 'Copy the list',
-              icon: const Icon(Icons.copy_rounded, size: 20),
-              onPressed: () => _copy(plan),
-            ),
-          ]),
-          for (final line in plan.groceries)
-            row(line.label, line.cents, BBText.body),
-          Divider(color: c.divider),
-          row('Total', plan.checkoutCents, BBText.bodyStrong),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _copy(BudgetPlan plan) async {
-    final messenger = ScaffoldMessenger.of(context);
-    await Clipboard.setData(ClipboardData(
-        text: [for (final line in plan.groceries) line.label].join('\n')));
-    messenger
-        .showSnackBar(const SnackBar(content: Text('Grocery list copied.')));
-  }
 }

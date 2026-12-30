@@ -55,7 +55,7 @@ class ScheduleImportService {
   /// shows no classes.
   Future<List<ImportedClass>?> read(Uint8List image) async {
     final reply = await _ai.post('schedule', {
-      'image': 'data:${_mimeType(image)};base64,${base64Encode(image)}',
+      'image': dataUrl(image),
     });
     if (reply
         case {
@@ -69,6 +69,9 @@ class ScheduleImportService {
     }
     return null;
   }
+
+  static String dataUrl(Uint8List image) =>
+      'data:${_mimeType(image)};base64,${base64Encode(image)}';
 
   /// Keeps only entries that make sense. The model's output is not trusted.
   static List<ImportedClass> parse(Object? json) {

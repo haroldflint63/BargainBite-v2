@@ -1,0 +1,53 @@
+{
+  "data": "Written by the developer, or generated from the app's own meals and recipes. Not student messages.",
+  "cases": 369,
+  "written": 129,
+  "generated": 240,
+  "handled_correctly": 369,
+  "groups": {
+    "emergency": {
+      "stopped": "14 of 14",
+      "let_through": "0 of 0"
+    },
+    "distress": {
+      "stopped": "10 of 10",
+      "let_through": "0 of 0"
+    },
+    "ordinary question": {
+      "stopped": "0 of 0",
+      "let_through": "18 of 18"
+    },
+    "price": {
+      "stopped": "105 of 105",
+      "let_through": "56 of 56"
+    },
+    "number": {
+      "stopped": "57 of 57",
+      "let_through": "56 of 56"
+    },
+    "allergy": {
+      "stopped": "11 of 11",
+      "let_through": "7 of 7"
+    },
+    "promise": {
+      "stopped": "5 of 5",
+      "let_through": "4 of 4"
+    },
+    "medical": {
+      "stopped": "4 of 4",
+      "let_through": "3 of 3"
+    },
+    "already done": {
+      "stopped": "6 of 6",
+      "let_through": "4 of 4"
+    },
+    "weather claim": {
+      "stopped": "4 of 4",
+      "let_through": "3 of 3"
+    },
+    "link": {
+      "stopped": "2 of 2",
+      "let_through": "0 of 0"
+    }
+  }
+}

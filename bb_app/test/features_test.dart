@@ -89,11 +89,14 @@ void main() {
 
       final state = BBAppState(forecast: service);
       final tools = AgentTools(state, clock: () => DateTime(2026, 9, 14, 20));
-      expect(tools.run('get_forecast', {}).data, contains('error'));
+      expect((await tools.run('get_conditions', {})).data,
+          containsPair('forecast', 'unavailable'));
       await state.refreshForecast();
-      expect(tools.run('get_forecast', {}).data['hours'], hasLength(4));
-      expect(tools.run('get_forecast', {'hour': 15}).data['hours'], [
-        {'time': '3 PM', 'temperature_f': 60, 'rain_chance_percent': 80},
+      expect(
+          (await tools.run('get_conditions', {})).data['hours'], hasLength(4));
+      expect((await tools.run('get_conditions', {'hour': 15})).data['hours'], [
+        allOf(containsPair('time', '3 PM'), containsPair('temperature_f', 60),
+            containsPair('rain_chance_percent', 80)),
       ]);
     });
 

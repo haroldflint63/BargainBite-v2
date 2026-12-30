@@ -97,8 +97,8 @@ void main() {
     await tester.tap(find.text(AskScreen.suggestions.first.$2));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    expect(
-        find.text('From the app, not AI · sample campus data'), findsOneWidget);
+    expect(find.textContaining('From the app, not AI.'), findsOneWidget);
+    expect(find.textContaining('sample data'), findsOneWidget);
     expect(find.byType(DealCard), findsWidgets);
     await _close(tester);
   });

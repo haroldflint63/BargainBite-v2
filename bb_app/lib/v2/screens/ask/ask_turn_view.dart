@@ -8,6 +8,10 @@ import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/deal_card.dart';
 import '../../widgets/motion.dart';
+import '../../widgets/responsive_grid.dart';
+import '../recipes/grocery_list.dart';
+import '../recipes/recipe_card.dart';
+import '../recipes/recipe_sheet.dart';
 
 /// One question, the lookups it needed, and its answer.
 class AskTurnView extends StatelessWidget {
@@ -82,11 +86,23 @@ class AskTurnView extends StatelessWidget {
             style: BBText.body
                 .copyWith(color: c.ink, fontSize: 15.5, height: 1.5)),
       ).animate().fadeIn(duration: BBTokens.med),
+      if (answer.note case final note?) ...[
+        const SizedBox(height: 12),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.info_outline_rounded, size: 18, color: c.warn),
+          const SizedBox(width: 8),
+          Expanded(
+              child: Text(note, style: BBText.body.copyWith(color: c.ink))),
+        ]),
+      ],
       const SizedBox(height: 8),
       Text(
-        answer.source == AnswerSource.model
-            ? 'AI answer · sample campus data'
-            : 'From the app, not AI · sample campus data',
+        switch (answer.source) {
+              AnswerSource.model => 'AI answer. Prices and numbers checked.',
+              AnswerSource.fallback => 'From the app, not AI.',
+              AnswerSource.safety => 'Fixed reply, not AI.',
+            } +
+            (answer.meals.isEmpty ? '' : ' Campus meals are sample data.'),
         style: BBText.caption.copyWith(color: c.muted),
       ),
       for (final (i, meal) in answer.meals.indexed)
@@ -100,6 +116,23 @@ class AskTurnView extends StatelessWidget {
             .animate(delay: (100 + 70 * i).ms)
             .fadeIn(duration: BBTokens.med)
             .slideY(begin: 0.1, end: 0, curve: Curves.easeOutCubic),
+      if (answer.recipes.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: ResponsiveGrid(minColumnWidth: 260, children: [
+            for (final recipe in answer.recipes.take(3))
+              RecipeCard(
+                key: ValueKey(recipe.id),
+                recipe: recipe,
+                onTap: () => RecipeSheet.show(context, recipe),
+              ),
+          ]),
+        ),
+      if (answer.groceries case final plan?)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: GroceryList(plan),
+        ),
       for (final action in answer.actions) _proposal(c, action),
     ];
   }

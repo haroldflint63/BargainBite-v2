@@ -117,7 +117,7 @@ class RecipeSheet extends StatelessWidget {
         ]),
         if (recipe.photoCredit case final credit?) ...[
           const SizedBox(height: 12),
-          _Link('Photo: $credit', recipe.photoPage),
+          _Link('Photo of a similar dish: $credit', recipe.photoPage),
         ],
       ],
     );

@@ -111,6 +111,16 @@ class PantryMatch {
   int get needed => recipe.items.where(_counts).length;
   int get have => needed - missing.length;
 
+  /// Recipes that use something from [pantry], fewest missing first.
+  static List<PantryMatch> best(
+          Iterable<Recipe> recipes, Iterable<PantryItem> pantry) =>
+      [
+        for (final r in recipes) PantryMatch(r, pantry),
+      ].where((m) => m.have > 0).toList()
+        ..sort((a, b) => a.missing.length != b.missing.length
+            ? a.missing.length - b.missing.length
+            : b.have - a.have);
+
   static bool _counts(RecipeIngredient i) =>
       !i.optional && !_staples.contains(i.foodId);
 

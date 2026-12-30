@@ -1,0 +1,18 @@
+{
+  "data": "Questions written by the developer, one run each",
+  "date": "2026-12-29",
+  "questions": 25,
+  "passed": 17,
+  "median_ms": 1152,
+  "slowest_ms": 2092,
+  "failed": {
+    "What can I eat for under $5?": "expected search_meals{max_price_usd: 5}, got recommend_meals{}",
+    "Which campus meal has the most protein?": "expected search_meals{sort_by: protein}, got recommend_meals{}",
+    "What is open near the library at 7 PM?": "fell back to app data",
+    "Will my dining dollars last this week?": "answer was: Your dining dollars will cover this week’s planned $24.00 spending, leaving $51.00 unused.",
+    "What am I eating on Wednesday?": "fell back to app data",
+    "Add COMP 380 on Tuesday from 2 to 4 PM in Jacaranda Hall.": "expected propose_add_class{day: 1, start_hour: 14, end_hour: 16, building: jacarandaHall}, got propose_add_class{building: Jacaranda Hall, day: 1, end_hour: 16, label: COMP 380, start_hour: 14}",
+    "How do I make Overnight Protein Oats?": "expected get_recipe{}, got search_recipes{max_cost_usd: 5, max_minutes: 10, query: Overnight Protein Oats}",
+    "Does Overnight Protein Oats have milk in it?": "expected get_recipe{}, got search_recipes{query: Overnight Protein Oats}"
+  }
+}

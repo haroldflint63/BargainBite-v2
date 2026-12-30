@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../screens/receipt_scan_page.dart';
 import '../../data/bb_state.dart';
+import '../../data/food_names.dart';
 import '../../data/models.dart';
 import '../../data/recipe_catalog.g.dart';
 import '../../data/recipe_search.dart';
@@ -11,6 +12,7 @@ import '../../data/student_data.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/responsive_grid.dart';
+import 'add_food_panel.dart';
 import 'recipe_card.dart';
 import 'recipe_sheet.dart';
 
@@ -25,24 +27,26 @@ class PantryPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<BBAppState>();
     final c = BBColors.of(context);
-    final matches = [
-      for (final r in SampleRecipes.all)
-        if (state.rules.allows(r)) PantryMatch(r, state.pantry),
-    ].where((m) => m.have > 0).toList()
-      ..sort((a, b) => a.missing.length != b.missing.length
-          ? a.missing.length - b.missing.length
-          : b.have - a.have);
+    final matches = PantryMatch.best(
+        SampleRecipes.all.where(state.rules.allows), state.pantry);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _AddItem(onAdd: (item) => state.addPantryItems([item])),
         const SizedBox(height: 8),
-        TextButton.icon(
-          onPressed: () => _scanReceipt(context),
-          icon: const Icon(Icons.receipt_long_outlined, size: 18),
-          label: const Text('Read a grocery receipt'),
-        ),
+        Wrap(spacing: 8, children: [
+          TextButton.icon(
+            onPressed: () => AddFoodPanel.show(context),
+            icon: const Icon(Icons.photo_camera_outlined, size: 18),
+            label: const Text('Add from a photo or barcode'),
+          ),
+          TextButton.icon(
+            onPressed: () => _scanReceipt(context),
+            icon: const Icon(Icons.receipt_long_outlined, size: 18),
+            label: const Text('Review receipt spending'),
+          ),
+        ]),
         const SizedBox(height: 12),
         if (state.pantry.isEmpty)
           const EmptyState(
@@ -115,10 +119,7 @@ class _AddItem extends StatelessWidget {
         onSubmitted: (text) {
           final name = text.trim();
           if (name.isEmpty) return;
-          final food = catalogFoods.values
-              .where((f) => f.label == name.toLowerCase())
-              .firstOrNull;
-          onAdd(PantryItem(name: name, foodId: food?.id));
+          onAdd(PantryItem(name: name, foodId: foodNamed(name)?.id));
           controller.clear();
           focus.requestFocus();
         },

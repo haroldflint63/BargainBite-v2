@@ -144,18 +144,18 @@ test('agent tries each model once when rate limited', async () => {
   assert.equal(models.length, 3);
 });
 
-test('schedule accepts only a base64 image and fixes the model', async () => {
+for (const name of ['schedule', 'pantry']) test(`${name} accepts only a base64 image and fixes the model`, async () => {
   const image = 'data:image/png;base64,iVBORw0KGgo=';
-  assert.equal((await call('schedule', { image, model: 'x' })).status, 200);
+  assert.equal((await call(name, { image, model: 'x' })).status, 200);
   const sent = JSON.parse(calls[0].init.body);
   assert.equal(sent.model, 'qwen/qwen3.8-27b');
   assert.equal(sent.messages[0].content[1].image_url.url, image);
 
   for (const bad of ['https://evil.test/a.png', 'data:text/html;base64,AAAA', 7]) {
-    assert.equal((await call('schedule', { image: bad })).status, 400);
+    assert.equal((await call(name, { image: bad })).status, 400);
   }
   const big = `data:image/png;base64,${'A'.repeat(5 * 1024 * 1024)}`;
-  assert.equal((await call('schedule', { image: big })).status, 413);
+  assert.equal((await call(name, { image: big })).status, 413);
   assert.equal(calls.length, 1);
 });
 
