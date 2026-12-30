@@ -1,0 +1,5 @@
+# For tools/ml/train.py. On a Mac, LightGBM also needs: brew install libomp
+-r requirements.txt
+scikit-learn==1.10.0
+lightgbm==4.7.0
+shap==0.54.1
