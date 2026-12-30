@@ -44,7 +44,10 @@ class MealPlanScreen extends StatefulWidget {
 
 class _MealPlanScreenState extends State<MealPlanScreen> {
   var _pane = _Pane.schedule;
-  late int _expandedDay = context.read<BBAppState>().now().weekday - 1;
+
+  /// The days that show their meals. Opening one closes no other, because
+  /// everything below that one would jump up.
+  late final _openDays = {context.read<BBAppState>().now().weekday - 1};
 
   String? _coachText;
   String? _coachFacts;
@@ -318,9 +321,10 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
             padding: const EdgeInsets.only(bottom: 10),
             child: DayCard(
               day: day,
-              expanded: _expandedDay == day,
-              onTap: () =>
-                  setState(() => _expandedDay = _expandedDay == day ? -1 : day),
+              expanded: _openDays.contains(day),
+              onTap: () => setState(() {
+                if (!_openDays.remove(day)) _openDays.add(day);
+              }),
               classes: state.classes.where((b) => b.day == day).toList(),
               slots: plan.days[day],
               onEditClass: (b) => CourseForm.show(context, edit: b),

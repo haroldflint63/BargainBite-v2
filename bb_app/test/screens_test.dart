@@ -126,6 +126,22 @@ void main() {
     await _close(tester);
   });
 
+  testWidgets('a day opens and closes without moving its title',
+      (tester) async {
+    await _pump(tester, const MealPlanScreen());
+    final friday = find.text('Friday');
+    final place = tester.getTopLeft(friday);
+    final closed = find.byTooltip('Remove ENGL 115').evaluate().length;
+
+    for (final more in [1, 0]) {
+      await tester.tap(friday);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Remove ENGL 115'), findsNWidgets(closed + more));
+      expect(tester.getTopLeft(friday), place);
+    }
+    await _close(tester);
+  });
+
   testWidgets('advice made without AI is not labelled as AI', (tester) async {
     await _pump(tester, const MealPlanScreen());
     await tester.tap(find.text('Coach'));
