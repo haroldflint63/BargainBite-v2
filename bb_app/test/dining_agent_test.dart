@@ -235,9 +235,10 @@ void main() {
         ('search_meals', {'max_price_usd': 'cheap'}),
         ('find_open_venues', {'hour': 99}),
         ('find_open_venues', {'near': 'the moon'}),
-        ('get_week_plan', {'day': 7}),
+        ('get_week_plan', {'day': 2}),
+        ('get_week_plan', {'day': 'Someday'}),
         ('propose_goal', {'goal': 'keto'}),
-        ('propose_add_class', {'label': 'X', 'day': 1}),
+        ('propose_add_class', {'label': 'X', 'day': 'Tuesday'}),
       ]) {
         final outcome = await tools.run(name, args);
         expect(outcome.data, contains('error'), reason: '$name $args');
@@ -248,7 +249,7 @@ void main() {
     test('refuses a class that overlaps another', () async {
       final outcome = await tools.run('propose_add_class', {
         'label': 'COMP 380',
-        'day': 0,
+        'day': 'Monday',
         'start_hour': 10,
         'end_hour': 12,
         'building': 'jacarandaHall',
@@ -322,7 +323,7 @@ void main() {
         () async {
       final state = BBAppState()..clearClasses();
       final tools = AgentTools(state);
-      const oats = {'recipe': 'Overnight Protein Oats', 'day': 1};
+      const oats = {'recipe': 'Overnight Protein Oats', 'day': 'Tuesday'};
       final plan =
           await tools.run('propose_plan_meal', {...oats, 'meal': 'breakfast'});
       expect(plan.action!.description,
@@ -339,7 +340,7 @@ void main() {
 
       state.setRules(diet: Diet.vegan);
       final eggs = await tools.run('propose_plan_meal',
-          {'recipe': 'Microwave Mug Eggs', 'day': 1, 'meal': 'breakfast'});
+          {'recipe': 'Microwave Mug Eggs', 'day': 'Tue', 'meal': 'breakfast'});
       expect(eggs.data['error'], contains('does not fit the profile'));
     });
 

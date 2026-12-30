@@ -32,6 +32,8 @@ Questions about an emergency or self-harm get a fixed reply and never reach the 
 
 - **Fixed instructions.** The prompt and the tools live on the server. A request that contains a `system` message is refused.
 - **Tools instead of memory.** The model has 16 tools. Each is an ordinary function with checked arguments. There is no tool that runs code, builds a database query or opens a web address.
+- **Tools that take the next step.** When no campus meal matches, the search looks for recipes with the same limits. A hint to the model was not enough: asked for "something warm without a stove, under $2", it found nothing on campus and gave up.
+- **Words it may use.** When a request rules out an allergen, the tool says how to put it: "These recipes do not list milk." Before that, "milk-free" was stopped twice, and the student got the plain answer.
 - **No silent changes.** Tools whose names start with `propose_` only prepare a change. The student sees it and confirms it.
 - **Limits.** A question ends after 6 turns. A request holds at most 30 messages of 8,000 characters each.
 
@@ -54,6 +56,8 @@ Every draft is compared with the facts that the tools returned and the student t
 | No links | |
 
 A draft that fails goes back to the model once, together with the reasons. If the second draft fails too, the app answers from the data the tools found and says that it did.
+
+Marks for bold type, headings and empty list items are removed before the checks, because the screen shows plain text.
 
 When a question is about allergies, the app adds a reminder to read the label. The app writes it, so the model cannot forget it.
 

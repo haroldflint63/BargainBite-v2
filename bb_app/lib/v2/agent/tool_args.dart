@@ -32,11 +32,16 @@ extension type ToolArgs(Map<String, dynamic> _args) {
 
   int? hour(String field) => whole(field, min: 0, max: 24);
 
-  /// 0 is Monday. Also takes the name of the day.
+  /// 0 is Monday. Only names are accepted: models disagree about whether
+  /// Tuesday is 1 or 2.
   int? get day {
-    final value = '${_args['day']}'.toLowerCase();
-    final named = WeekPlan.dayNames.indexWhere((d) => d.toLowerCase() == value);
-    return named >= 0 ? named : whole('day', min: 0, max: 6);
+    final name = textOrNull('day')?.toLowerCase();
+    if (name == null) return null;
+    final day = WeekPlan.dayNames
+        .indexWhere((short) => name.startsWith(short.toLowerCase()));
+    return day >= 0
+        ? day
+        : throw const FormatException('day must be a name, such as Tuesday');
   }
 
   String text(String field, {int max = 60}) {

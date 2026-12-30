@@ -8,11 +8,10 @@ const building = (description) => ({
   description: `${description}, such as Jacaranda Hall or library`,
 });
 
-const dayNumber = {
-  type: 'integer',
-  minimum: 0,
-  maximum: 6,
-  description: '0 = Monday, 6 = Sunday',
+// Names, because models disagree about the number of a day.
+const day = {
+  type: 'string',
+  enum: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
 };
 const hour = (description) => ({
   type: 'integer',
@@ -55,7 +54,7 @@ export const agentTools = [
   tool(
     'get_week_plan',
     "The student's classes, next class, free time, planned meals, costs and dining-dollar balance. Also gives today's day and time.",
-    { day: { ...dayNumber, description: 'One day only. 0 = Monday, 6 = Sunday' } },
+    { day: { ...day, description: 'One day only' } },
   ),
   tool(
     'get_conditions',
@@ -115,7 +114,7 @@ export const agentTools = [
     'Offer to add a class to the schedule. The student must confirm it.',
     {
       label: { type: 'string', description: 'For example COMP 380' },
-      day: dayNumber,
+      day,
       start_hour: hour('Start'),
       end_hour: hour('End'),
       building: building('Where it meets'),
@@ -127,7 +126,7 @@ export const agentTools = [
     'Offer to remove a class from the schedule. The student must confirm it.',
     {
       label: { type: 'string' },
-      day: { ...dayNumber, description: 'Only this day. 0 = Monday, 6 = Sunday' },
+      day: { ...day, description: 'Only this day' },
     },
     ['label'],
   ),
@@ -147,7 +146,7 @@ export const agentTools = [
     'Offer to put a recipe in the weekly meal plan. The student must confirm it.',
     {
       recipe: { type: 'string', description: 'Its name' },
-      day: dayNumber,
+      day,
       meal: { type: 'string', enum: ['breakfast', 'lunch', 'snack', 'dinner'] },
     },
     ['recipe', 'day', 'meal'],
