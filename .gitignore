@@ -38,6 +38,10 @@ bb_app/.dart_tool/
 # Node packages
 node_modules/
 
+# Browser tests
+test-results/
+playwright-report/
+
 # Python
 __pycache__/
 

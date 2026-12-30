@@ -7,7 +7,8 @@
   },
   "scripts": {
     "start": "node scripts/dev_server.mjs",
-    "test": "node --test api_test/*.mjs db_test/*.mjs"
+    "test": "node --test api_test/*.mjs db_test/*.mjs",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
