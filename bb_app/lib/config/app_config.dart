@@ -5,7 +5,7 @@
 /// the server: see `api/ai/[provider].mjs`.
 ///
 /// Example:
-///   flutter run --dart-define=AI_PROXY_URL=https://example.com/api/ai
+///   flutter run --dart-define=AI_PROXY_URL=http://localhost:8080/api/ai
 library;
 
 import 'package:flutter/foundation.dart';

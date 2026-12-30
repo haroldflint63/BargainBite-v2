@@ -49,18 +49,40 @@ function brotli(file, tag) {
   return compressed.get(file).body;
 }
 
+/**
+ * The page that calls, if it is the app from "flutter run", which has a port of
+ * its own. Only this server lets another address in: Vercel's never does.
+ */
+function appOnAnotherPort({ origin, host }) {
+  const page = URL.canParse(origin) ? new URL(origin) : null;
+  return page?.hostname === 'localhost' && page.host !== host ? page : null;
+}
+
 async function api(request, response) {
+  const other = appOnAnotherPort(request.headers);
+  const allow = other && {
+    'access-control-allow-origin': other.origin,
+    'access-control-allow-headers': 'content-type',
+  };
+  if (other && request.method === 'OPTIONS') {
+    response.writeHead(204, allow).end();
+    return;
+  }
   const chunks = [];
   for await (const chunk of request) chunks.push(chunk);
   const hasBody = !['GET', 'HEAD'].includes(request.method);
   const result = await route(
     new Request(`http://${request.headers.host}${request.url}`, {
       method: request.method,
-      headers: { ...request.headers, 'x-real-ip': request.socket.remoteAddress },
+      headers: {
+        ...request.headers,
+        'x-real-ip': request.socket.remoteAddress,
+        ...(other && { 'x-forwarded-host': other.host }),
+      },
       body: hasBody ? Buffer.concat(chunks) : undefined,
     }),
   );
-  response.writeHead(result.status, Object.fromEntries(result.headers));
+  response.writeHead(result.status, { ...Object.fromEntries(result.headers), ...allow });
   response.end(await result.text());
 }
 

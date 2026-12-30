@@ -60,6 +60,23 @@ test('a file the browser has is not sent again until it changes', async () => {
   assert.equal((await again()).status, 200);
 });
 
+test('the app from "flutter run" may use the API, and other sites may not', async () => {
+  const ask = (origin, method = 'POST') =>
+    fetch(`${address}/api/ai/other`, { method, headers: { origin } });
+  const allowed = ({ headers }) => headers.get('access-control-allow-origin');
+
+  const local = 'http://localhost:5555';
+  const before = await ask(local, 'OPTIONS');
+  assert.deepEqual([before.status, allowed(before)], [204, local]);
+  const answer = await ask(local);
+  assert.deepEqual([answer.status, allowed(answer)], [404, local]);
+
+  for (const origin of ['https://other.test', 'http://localhost.other.test', 'null']) {
+    const refused = await ask(origin);
+    assert.deepEqual([refused.status, allowed(refused)], [403, null], origin);
+  }
+});
+
 test('nothing outside the site can be read', async () => {
   // fetch would tidy these paths up.
   const status = (path) =>
