@@ -130,6 +130,21 @@ const tables = {
       ]),
     ),
 
+  coach: () => {
+    const r = read('coach');
+    const answers = r.weeks - r.no_answer;
+    const models = Object.keys(r.answered_by).map((name) => name.split('/').pop());
+    return table(
+      ['Measure', 'Result'],
+      [
+        ['Weeks', r.weeks],
+        ['Got an answer', `${answers}, from ${models.join(' and ')}`],
+        ['The answer passed every check', `${r.shown} of ${answers}`],
+        ['Time for an answer, median', seconds(r.median_ms)],
+      ],
+    );
+  },
+
   page_load: () =>
     table(
       ['Device', 'First visit', 'Downloaded', 'Later visits', 'Downloaded again'],

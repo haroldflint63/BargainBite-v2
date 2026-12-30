@@ -148,7 +148,8 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
             '\$${meal.cost.toStringAsFixed(2)}.',
       if (dearest.firstOrNull case final meal?)
         '• The most expensive is ${meal.title}, at about '
-            '\$${meal.cost.toStringAsFixed(2)}. Cook that meal to save the most.',
+            '\$${meal.cost.toStringAsFixed(2)}. Bring food from home that day to '
+            'save the most.',
     ].join('\n');
   }
 

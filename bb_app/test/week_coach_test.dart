@@ -101,6 +101,8 @@ void main() {
         ).advise(_plan, _facts);
     expect(await advise('• Your week is planned.'), '• Your week is planned.');
     expect(await advise('• Lunch is at 3:47 AM.'), isNull);
+    expect(await advise('• Your week is planned.\n• (No recipe tips to list.)'),
+        '• Your week is planned.');
   });
 
   test('finds the foods in a sentence', () {

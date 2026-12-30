@@ -69,11 +69,12 @@ void main() {
             goal: s.goal.label);
         await Future<void>.delayed(_pause);
         final watch = Stopwatch()..start();
-        final advice = await ai.coach(facts);
-        if (advice == null) {
+        final answer = await ai.coach(facts);
+        if (answer == null) {
           noAnswer++;
         } else {
           times.add(watch.elapsedMilliseconds);
+          final advice = tidyAdvice(answer);
           final problems = problemsInAdvice(advice, plan, facts);
           if (problems.isNotEmpty) {
             refused['$name, ${s.goal.label}, ${s.dorm ? 'cooking' : 'campus'}'] =

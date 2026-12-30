@@ -70,6 +70,21 @@ flutter test evals/coach_eval_test.dart
 
 It counts how many answers pass the checks, and prints every answer so that you can read it. An answer can pass the checks and still be clumsy. Only reading shows that.
 
+<!-- results: coach -->
+
+| Measure | Result |
+| --- | --- |
+| Weeks | 16 |
+| Got an answer | 14, from gpt-oss-20b |
+| The answer passed every check | 14 of 14 |
+| Time for an answer, median | 1.0 s |
+
+<!-- end results -->
+
+Two requests came after the free plan's daily limit. The app then shows its own tips.
+
+Reading the answers of this run showed two weak points. One said "(No recipe tips to list.)" instead of leaving the line out, and the app now removes such lines. Most of them name the most expensive meal but do not say what to do about it. A better prompt for that is the next thing to try.
+
 ## Recipe search
 
 ```bash

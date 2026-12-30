@@ -18,7 +18,7 @@ class WeekCoachService {
 
   /// Null when the model does not answer or its advice does not fit [plan].
   Future<String?> advise(WeekPlan plan, String facts) async {
-    final advice = plainText(await _ai.coach(facts) ?? '');
+    final advice = tidyAdvice(await _ai.coach(facts) ?? '');
     return advice.isEmpty || problemsInAdvice(advice, plan, facts).isNotEmpty
         ? null
         : advice;
@@ -26,6 +26,16 @@ class WeekCoachService {
 
   void dispose() => _ai.dispose();
 }
+
+final _noTips = RegExp(r'\bno (recipe )?tips?\b', caseSensitive: false);
+
+/// [text] as the page shows it. Small models write "(No recipe tips to list.)"
+/// where they were asked to leave the line out.
+String tidyAdvice(String text) => plainText(text)
+    .split('\n')
+    .where((line) => !_noTips.hasMatch(line))
+    .join('\n')
+    .trim();
 
 /// What the model is told about [plan]. Classes and names are left out,
 /// because the advice does not need them.
