@@ -187,6 +187,15 @@ class Vegetation {
 
   static const picture = AssetImage('assets/campus/ndvi.png');
 
+  /// The picture's colors, from bare ground to dense plants.
+  static const scale = [
+    Color(0xFFDECBA4),
+    Color(0xFFD9D982),
+    Color(0xFF8CBE5A),
+    Color(0xFF288C3C),
+    Color(0xFF005A2D)
+  ];
+
   static Future<Vegetation>? _loading;
   static Future<Vegetation> load() => _loading ??= rootBundle
       .loadString('assets/campus/ndvi.json')

@@ -37,6 +37,7 @@ class BBAppState extends ChangeNotifier {
 
   /// Null in tests, which must not use the network.
   final ConditionsService? _conditionsService;
+  bool get usesNetwork => _conditionsService != null;
 
   /// Null in tests and when the device has no storage.
   final LocalStore? _store;
