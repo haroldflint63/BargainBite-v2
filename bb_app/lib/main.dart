@@ -20,10 +20,12 @@ import 'v2/services/app_binding.dart';
 import 'v2/services/open_data.dart';
 import 'v2/services/supabase_service.dart';
 import 'v2/shell.dart';
+import 'v2/widgets/broken_part.dart';
 
 void main() async {
   AppBinding.ensureInitialized();
   usePathUrlStrategy(); // Addresses such as /recipes, without a #.
+  if (kReleaseMode) ErrorWidget.builder = BrokenPart.instead;
   // Flutter web draws to a canvas. This adds a DOM that screen readers and
   // search engines can read.
   if (kIsWeb) WidgetsBinding.instance.ensureSemantics();
