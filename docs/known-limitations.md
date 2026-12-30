@@ -20,6 +20,7 @@ The limits that matter most, in one place. Each line links to the page with the 
 ## Technical limits
 
 - **The first visit is slow on a slow connection**, about 18 seconds on an imitated phone, because Flutter downloads 3.4 MB before it can draw. [Benchmarks](benchmarks.md#opening-the-app)
+- **The assistant runs out after 100 to 150 questions a day**, for all students together. The free plan allows 100 requests for each of three models, and a question takes two or three. After that the app answers from its own data, and the line below the answer says "From the app, not AI." [Deployment](deployment.md#growing)
 - **An answer can be wrong without a number in it.** The checks find wrong prices, times and promises, not every wrong statement. [AI guardrails](ai-guardrails.md#what-the-checks-miss)
 - **Data stays in one browser.** Only classes have a copy on the server, and even they cannot move to a second device, because there is no login. [Privacy](privacy.md)
 - **Search by meaning covers our 100 recipes only.** Recipes from TheMealDB are found by name. [Recipe search](rag-pipeline.md#limits)
