@@ -50,7 +50,7 @@ class _DealsScreenState extends State<DealsScreen> {
         child: PageList(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
           children: [
-            const PageHeader('Deals', 'Low-cost meals at CSUN dining venues.'),
+            const PageHeader('Deals', 'Low-cost meals on campus.'),
             GlassCard(
               borderColor: c.warn,
               child: Wrap(
@@ -68,7 +68,7 @@ class _DealsScreenState extends State<DealsScreen> {
             ),
             const SizedBox(height: 16),
             SearchField(
-              hint: 'Search by meal or venue',
+              hint: 'Search by meal or place',
               controller: _search,
               onChanged: state.setQuery,
             ),

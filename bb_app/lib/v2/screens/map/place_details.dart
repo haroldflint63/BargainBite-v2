@@ -189,7 +189,7 @@ class PlaceDetails extends StatelessWidget {
     final sunlight = WalkPlanner.sunlightAt(state, leave);
     final light = sunlight?.light;
     final notes = [
-      if (same) 'This is the same way as the fastest route.',
+      if (same) 'This is also the fastest route.',
       if (choice == RouteChoice.stepFree)
         'Uses no mapped steps. OpenStreetMap marks '
             '${(route.checked * 100).round()}% of it as wheelchair accessible '
@@ -211,7 +211,7 @@ class PlaceDetails extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${route.wholeMinutes} min, ${(route.meters / 10).round() * 10} m',
+          '${route.wholeMinutes} min, ${formatDistance(route.meters)}',
           style: BBText.h2.copyWith(color: c.ink),
         ),
         const SizedBox(height: 2),

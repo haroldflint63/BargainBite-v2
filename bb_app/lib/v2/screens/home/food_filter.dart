@@ -14,7 +14,7 @@ enum FoodFilter {
   shortWalk('5 min walk or less'),
   indoorSeating('Indoor seating'),
   microwaveOnly('Microwave only'),
-  under15('Under 15 minutes');
+  quick('15 minutes or less');
 
   const FoodFilter(this.label);
   final String label;
@@ -32,6 +32,6 @@ enum FoodFilter {
         microwaveOnly => o.recipe
                 ?.canMakeWith(const {Equipment.microwave, Equipment.fridge}) ??
             false,
-        under15 => (o.minutes ?? 99) < 15,
+        quick => (o.minutes ?? 99) <= 15,
       };
 }

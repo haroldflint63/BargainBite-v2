@@ -24,7 +24,7 @@ enum PlaceFilter {
       };
 }
 
-/// Open or closed, and whether CSUN says so or it is our planned hours.
+/// Open or closed, and whether CSUN says so or it follows our estimate.
 class OpenLabel extends StatelessWidget {
   const OpenLabel(this.venue, {super.key});
 
@@ -35,7 +35,7 @@ class OpenLabel extends StatelessWidget {
     final c = BBColors.of(context);
     final now = context.watch<BBAppState>().openNow(venue);
     return Text(
-      '${now.open ? 'Open' : 'Closed'}${now.confirmed ? '' : ' (planned hours)'}',
+      '${now.open ? 'Open' : 'Closed'}${now.confirmed ? '' : ' (estimated hours)'}',
       style: BBText.caption.copyWith(color: now.open ? c.good : c.muted),
     );
   }

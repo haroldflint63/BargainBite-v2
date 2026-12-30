@@ -1,66 +1,44 @@
-import 'dart:ui' show Color;
-
 import 'csun_data.dart';
 
 export 'recipe.dart';
-
-enum DealBadge { bestValue, highProtein, cheapestNearby, bulkDeal }
 
 class Store {
   const Store({
     required this.id,
     required this.venueId,
     required this.name,
-    required this.emoji,
-    required this.brandColor,
-    required this.lat,
-    required this.lng,
   });
   final String id;
 
   /// The matching [CsunVenue].
   final String venueId;
   final String name;
-  final String emoji;
-  final Color brandColor;
-  final double lat;
-  final double lng;
 }
 
 class Deal {
   const Deal({
     required this.id,
     required this.name,
-    required this.emoji,
     required this.store,
     required this.price,
-    required this.servings,
     required this.calories,
     required this.proteinGrams,
-    required this.badges,
     this.imageUrl,
     this.regularPrice,
-    this.bulkSavings,
-    required this.aiReasoning,
-    this.alternatives = const [],
-    this.storeBrandSwap,
+    required this.note,
   });
 
   final String id;
   final String name;
-  final String emoji;
   final String? imageUrl;
   final Store store;
   final double price;
   final double? regularPrice;
-  final int servings;
   final int calories;
   final int proteinGrams;
-  final List<DealBadge> badges;
-  final double? bulkSavings;
-  final String aiReasoning;
-  final List<String> alternatives;
-  final String? storeBrandSwap;
+
+  /// Why it is a good deal, in one sentence.
+  final String note;
 
   double get caloriesPerDollar => calories / price;
   double get proteinPerDollar => proteinGrams / price;

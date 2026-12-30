@@ -41,6 +41,7 @@ class WeatherAlert {
     required this.headline,
     required this.description,
     required this.instruction,
+    required this.starts,
     required this.ends,
     required this.sender,
   });
@@ -52,12 +53,25 @@ class WeatherAlert {
   final String headline;
   final String description;
   final String instruction;
+
+  /// Campus time, or null when the source does not say. An alert is often sent
+  /// a day before it starts.
+  final DateTime? starts;
   final DateTime? ends;
   final String sender;
 
   /// The forecast office's page for campus, which shows the full alert.
   static const officialPage =
       'https://forecast.weather.gov/MapClick.php?lat=34.24&lon=-118.53';
+
+  /// Whether it applies at some time in the hour that begins at [hour]. An
+  /// unknown start or end counts as if it did.
+  bool covers(DateTime hour) {
+    final next = hour.add(const Duration(hours: 1));
+    return (starts?.isBefore(next) ?? true) && !isOver(hour);
+  }
+
+  bool isOver(DateTime now) => !(ends?.isAfter(now) ?? true);
 
   /// A watch means it could happen, so only warnings and the like count.
   bool get serious =>

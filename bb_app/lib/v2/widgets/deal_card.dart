@@ -102,7 +102,7 @@ class DealSheet extends StatelessWidget {
         (
           'Now',
           '${now.open ? 'Open' : 'Closed'}'
-              '${now.confirmed ? ', from the CSUN app' : ', by our estimated hours'}'
+              '${now.confirmed ? ', from the CSUN app' : ', by estimated hours'}'
         ),
       ])
         Padding(
@@ -110,7 +110,7 @@ class DealSheet extends StatelessWidget {
           child: _Fact(label, value),
         ),
       const SizedBox(height: 12),
-      Text(deal.aiReasoning, style: BBText.body.copyWith(color: c.ink)),
+      Text(deal.note, style: BBText.body.copyWith(color: c.ink)),
       const SizedBox(height: 16),
       const DataTag(DataKind.demo),
       const SizedBox(height: 6),

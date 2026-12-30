@@ -41,7 +41,7 @@ class _SavedPaneState extends State<SavedPane> {
       return EmptyState(
         icon: Icons.bookmark_border_rounded,
         title: 'No saved recipes',
-        message: 'Tap the bookmark on a recipe to keep it here.',
+        message: 'Select the bookmark on a recipe to keep it here.',
         actionLabel: 'Find a recipe',
         onAction: () => context.read<AppNav>().open(AppPage.recipes),
       );

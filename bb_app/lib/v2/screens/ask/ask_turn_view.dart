@@ -108,7 +108,7 @@ class AskTurnView extends StatelessWidget {
               AnswerSource.fallback => 'From the app, not AI.',
               AnswerSource.safety => 'Fixed reply, not AI.',
             } +
-            (answer.meals.isEmpty ? '' : ' Campus meals are sample data.'),
+            (answer.meals.isEmpty ? '' : ' Campus prices are examples.'),
         style: BBText.caption.copyWith(color: c.muted),
       ),
       for (final (i, meal) in answer.meals.indexed)

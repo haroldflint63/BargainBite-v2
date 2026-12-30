@@ -17,8 +17,9 @@ enum OutdoorLevel {
 class OutdoorAdvice {
   const OutdoorAdvice(this.level, this.reasons);
 
+  /// [hour] is the beginning of an hour in campus time.
   factory OutdoorAdvice.at(
-      int hour, Forecast? forecast, CampusConditions conditions) {
+      DateTime hour, Forecast? forecast, CampusConditions conditions) {
     var level = OutdoorLevel.good;
     final reasons = <String>[];
     void add(OutdoorLevel at, String reason) {
@@ -27,10 +28,11 @@ class OutdoorAdvice {
     }
 
     for (final alert in conditions.alerts?.value ?? const <WeatherAlert>[]) {
+      if (!alert.covers(hour)) continue;
       add(alert.serious ? OutdoorLevel.avoid : OutdoorLevel.care,
-          '${alert.event} from the National Weather Service');
+          '${alert.event} in effect');
     }
-    final h = forecast?.at(hour);
+    final h = forecast?.at(hour.hour);
     if (h != null) {
       final feels = h.feelsLike ?? h.temperature;
       if (feels >= 103) {

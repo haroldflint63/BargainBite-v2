@@ -65,16 +65,26 @@ final _conditions = CampusConditions(
       source: 'Test satellite',
       fetchedAt: _noon,
       validAt: DateTime(2026, 9, 14, 11)),
-  alerts: Reading(const [
+  alerts: Reading([
     WeatherAlert(
         event: 'Heat Advisory',
         severity: 'Moderate',
         headline: 'Heat Advisory until 8 PM',
         description: 'WHAT: hot conditions with temperatures up to 98.',
         instruction: 'Drink plenty of fluids.',
-        ends: null,
+        starts: DateTime(2026, 9, 14, 15),
+        ends: DateTime(2026, 9, 14, 20),
         sender: 'NWS Los Angeles'),
-  ], kind: DataKind.observed, source: 'NWS', fetchedAt: _noon),
+    WeatherAlert(
+        event: 'Dense Fog Advisory',
+        severity: 'Moderate',
+        headline: 'Dense Fog Advisory until 9 AM',
+        description: '',
+        instruction: '',
+        starts: null,
+        ends: DateTime(2026, 9, 14, 9),
+        sender: 'NWS Los Angeles'),
+  ], kind: DataKind.cached, source: 'NWS', fetchedAt: _noon),
 );
 
 Future<void> _pump(WidgetTester tester, Forecast? forecast,
@@ -104,6 +114,9 @@ void main() {
       await _pump(tester, _forecast, _conditions, size);
       expect(find.text('95°F'), findsOneWidget);
       expect(find.text('Heat Advisory'), findsOneWidget);
+      expect(find.text('Mon 9/14, 3 PM to Mon 9/14, 8 PM'), findsOneWidget);
+      expect(find.text('Dense Fog Advisory'), findsNothing,
+          reason: 'it is over, even if the saved copy still has it');
       expect(find.text('Cached'), findsWidgets);
       expect(find.byType(LineChart), findsOneWidget);
 

@@ -2696,7 +2696,8 @@ const catalogRecipes = <Recipe>[
     ],
     tip:
         'Canned baked beans are already cooked, so they are fine at room temperature straight from a new can.',
-    swap: 'Leave out the cheddar for a vegan bowl.',
+    swap:
+        'Leave out the cheddar for a vegan bowl. Some brands of potato flakes contain milk, so read the label.',
     photoCredit: 'Famartin, CC BY-SA 4.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:2019-11-28_14_29_27_A_bowl_of_mashed_potatoes_laid_out_for_Thanksgiving_Dinner_in_the_Parkway_Village_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg',

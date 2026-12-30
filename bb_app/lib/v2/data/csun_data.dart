@@ -26,6 +26,21 @@ String formatMinute(int minute) {
       '${hour < 12 ? 'AM' : 'PM'}';
 }
 
+/// A day and a time: "Thu 12/31, 9 PM".
+String formatMoment(DateTime t) {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  return '${days[t.weekday - 1]} ${t.month}/${t.day}, '
+      '${formatMinute(t.hour * 60 + t.minute)}';
+}
+
+/// A walk in feet up to a tenth of a mile, and in miles from there.
+String formatDistance(double meters) {
+  final miles = meters / 1609.344;
+  return miles < 0.1
+      ? '${(meters / 0.3048 / 50).round() * 50} ft'
+      : '${miles.toStringAsFixed(1)} mi';
+}
+
 /// Minutes on foot between two buildings, along mapped paths.
 int walkMinutes(CampusBuilding a, CampusBuilding b) =>
     walkMinutesBetween(a.name, b.name);
@@ -198,7 +213,7 @@ class CsunDining {
     ),
     CsunVenue(
       id: 'freudian-usu',
-      name: 'Freudian Sip at Univ. Student Union',
+      name: 'Freudian Sip at University Student Union',
       kind: 'Coffee',
       location: CampusBuilding.solCenter,
       openHour: 7,
@@ -288,7 +303,7 @@ class CsunDining {
     ),
     CsunVenue(
       id: 'mercado-usu',
-      name: 'Matador Mercado at Univ Student Union',
+      name: 'Matador Mercado at University Student Union',
       kind: 'Market',
       location: CampusBuilding.solCenter,
       openHour: 8,

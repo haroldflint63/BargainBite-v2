@@ -142,7 +142,7 @@ class _AskScreenState extends State<AskScreen> {
         const SizedBox(height: 20),
         Text(
           'It can be wrong about what is in food. For an allergy, read the '
-          'label and ask the venue. It never changes your schedule or log '
+          'label and ask the staff. It never changes your schedule or log '
           'until you confirm. Your question, and what the app looks up for '
           'it, are sent to Groq, an AI service. Your name is not.',
           style: BBText.caption.copyWith(color: c.muted),

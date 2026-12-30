@@ -344,11 +344,21 @@ class BBAppState extends ChangeNotifier {
   CampusConditions _conditions = const CampusConditions();
   CampusConditions get conditions => _conditions;
 
-  /// Whether a walk at [hour] today is comfortable.
-  OutdoorAdvice outdoorAt(int hour) =>
-      OutdoorAdvice.at(hour, forecast, _conditions);
+  /// Official alerts that are not over. Some have not started yet. Null when
+  /// they could not be read.
+  List<WeatherAlert>? get alerts {
+    final time = now();
+    return _conditions.alerts?.value.where((a) => !a.isOver(time)).toList();
+  }
 
-  /// Whether [venue] is open now. CSUN's own status wins over planned hours,
+  /// Whether a walk at [hour] today is comfortable.
+  OutdoorAdvice outdoorAt(int hour) {
+    final today = now();
+    return OutdoorAdvice.at(DateTime(today.year, today.month, today.day, hour),
+        forecast, _conditions);
+  }
+
+  /// Whether [venue] is open now. CSUN's own status wins over our estimates,
   /// and [confirmed] says which one this is.
   ({bool open, bool confirmed}) openNow(CsunVenue venue) {
     final status = _conditions.dining?.value[venue.name]?.open;
@@ -631,15 +641,6 @@ class BBAppState extends ChangeNotifier {
         list.sort((a, b) => b.caloriesPerDollar.compareTo(a.caloriesPerDollar));
     }
     return list;
-  }
-
-  Deal? get bestDealToday {
-    final list = _rankedDeals;
-    if (list.isEmpty) return null;
-    return list.firstWhere(
-      (d) => d.badges.contains(DealBadge.bestValue),
-      orElse: () => list.first,
-    );
   }
 
   // ---- Class schedule ----

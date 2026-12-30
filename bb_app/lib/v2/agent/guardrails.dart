@@ -21,7 +21,7 @@ const supportReply =
 
 const allergyReminder =
     'BargainByte cannot confirm that any food is free of an allergen. Read the '
-    'label and ask the venue before you eat.';
+    'label and ask the staff before you eat.';
 
 final _emergency =
     RegExp(r"(can't|cannot|can not|trouble|hard to|struggling to) breath"

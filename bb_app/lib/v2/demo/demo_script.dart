@@ -76,6 +76,7 @@ class DemoScript {
     clock: () => _time,
   );
   late final _tools = AgentTools(_student);
+  final _withVideo = SampleRecipes.all.where((r) => r.videoUrl != null);
   final _search = RecipeRetriever();
 
   void dispose() {
@@ -100,8 +101,8 @@ class DemoScript {
     DemoStep(
         Icons.event_available_outlined,
         'Add a class',
-        'The assistant can prepare a change, but only a tap on Confirm makes '
-            'it. Here the demo confirms.', () async {
+        'The assistant can prepare a change, but only Confirm makes it. Here '
+            'the demo confirms.', () async {
       final before = _student.classes.length;
       final change = await _tools.run('propose_add_class', {
         'label': 'COMP 380',
@@ -148,7 +149,7 @@ class DemoScript {
       final forecast = live.forecast;
       final sun = live.conditions.sunlight;
       final seen = sun?.value.lastOrNull;
-      final alerts = live.conditions.alerts?.value;
+      final alerts = live.alerts;
       return DemoResult(
         DemoSource.live,
         [
@@ -192,7 +193,7 @@ class DemoScript {
             '${route['route']}',
             route['found'] == false
                 ? 'No such route'
-                : '${route['walk_minutes']} min, ${route['meters']} m, '
+                : '${route['walk_minutes']} min, ${route['distance']}, '
                     '${route['shade_percent']}% shade'
           ),
       ]);
@@ -232,11 +233,13 @@ class DemoScript {
         ],
       );
     }),
-    DemoStep(Icons.play_circle_outline_rounded, 'Watch and cook',
-        'Each recipe has steps with timers, and most have a related video.',
-        () async {
-      final recipe = SampleRecipes.all
-          .firstWhere((r) => r.videoUrl != null && _student.rules.allows(r));
+    DemoStep(
+        Icons.play_circle_outline_rounded,
+        'Watch and cook',
+        'Recipes show one step at a time, with a timer where it helps. '
+            '${_withVideo.length} of ${SampleRecipes.all.length} also have a '
+            'related video.', () async {
+      final recipe = _withVideo.firstWhere(_student.rules.allows);
       return DemoResult(
         DemoSource.saved,
         [

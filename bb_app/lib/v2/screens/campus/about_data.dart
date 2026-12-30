@@ -132,7 +132,7 @@ class AboutData extends StatelessWidget {
       (
         'Open or closed',
         status(now.dining),
-        "CSUN's own app page. When it cannot be read, the app uses planned "
+        "CSUN's own app page. When it cannot be read, the app uses estimated "
             'hours and says so.',
         CsunDining.officialPage,
       ),

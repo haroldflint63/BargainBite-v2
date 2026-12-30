@@ -120,6 +120,14 @@ void main() {
         const FoodRules(equipment: all, diet: Diet.vegetarian)
             .conflict(_recipe(vegetarian: null)),
         'Not vegetarian');
+    // Protein, cost and time are missing here.
+    for (final query in const [
+      RecipeQuery(highProtein: true),
+      RecipeQuery(maxCost: 100),
+      RecipeQuery(maxMinutes: 600),
+    ]) {
+      expect(query.allows(_recipe(), const FoodRules()), isFalse);
+    }
   });
 
   test('overnight food is not offered as quick', () {

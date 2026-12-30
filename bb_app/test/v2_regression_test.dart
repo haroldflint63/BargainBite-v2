@@ -9,12 +9,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
-  test('searching deals does not change what Home features', () {
+  test('searching deals does not change what Home shows', () {
     final state = BBAppState();
-    final best = state.bestDealToday;
+    final before = state.deals;
     state.setQuery('no such deal');
     expect(state.visibleDeals, isEmpty);
-    expect(state.bestDealToday, best);
+    expect(state.deals, before);
+    expect(before, isNotEmpty);
   });
 
   test('no two recipes share a video, and each video has a thumbnail', () {

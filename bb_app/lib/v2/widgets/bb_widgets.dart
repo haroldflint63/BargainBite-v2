@@ -698,20 +698,25 @@ class ErrorBanner extends StatelessWidget {
     return GlassCard(
       padding: const EdgeInsets.all(BBTokens.s16),
       borderColor: BBTokens.csunRed.withValues(alpha: 0.4),
-      child: Row(children: [
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Icon(Icons.error_outline_rounded, color: BBTokens.csunRed),
         const SizedBox(width: 12),
         Expanded(
-          child: Semantics(
-            liveRegion: true,
-            child: Text(message, style: BBText.body),
-          ),
+          // The button is below the text, which leaves room for large letters.
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Semantics(
+              liveRegion: true,
+              child: Text(message, style: BBText.body),
+            ),
+            if (onRetry != null)
+              TextButton(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: onRetry,
+                child: const Text('Try again'),
+              ),
+          ]),
         ),
-        if (onRetry != null)
-          TextButton(
-            onPressed: onRetry,
-            child: const Text('Retry'),
-          ),
       ]),
     );
   }

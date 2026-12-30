@@ -6,12 +6,14 @@ import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/screens/ask_screen.dart';
 import 'package:bb_app/v2/screens/deals_screen.dart';
+import 'package:bb_app/v2/screens/home_screen.dart';
 import 'package:bb_app/v2/screens/meal_plan/course_form.dart';
 import 'package:bb_app/v2/screens/meal_plan_screen.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
 import 'package:bb_app/v2/shell.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:bb_app/v2/widgets/deal_card.dart';
+import 'package:bb_app/v2/widgets/food_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +53,18 @@ Future<void> _close(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the rows on Home start with different food', (tester) async {
+    await _pump(tester, const HomeScreen(), size: const Size(1280, 6000));
+    final firsts = [
+      for (final row in tester.widgetList<FoodRow>(find.byType(FoodRow)))
+        if (row.tiles.isNotEmpty) row.tiles.first.option.id,
+    ];
+    expect(firsts.length, greaterThan(5));
+    // A short row may have nothing that the others did not show.
+    expect(firsts.toSet().length, greaterThanOrEqualTo(firsts.length - 1));
+    await _close(tester);
+  });
+
   testWidgets('Deals search filters, and clearing it restores the list',
       (tester) async {
     await _pump(tester, const DealsScreen());
@@ -105,7 +119,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('From the app, not AI.'), findsOneWidget);
-    expect(find.textContaining('sample data'), findsOneWidget);
+    expect(find.textContaining('Campus prices are examples.'), findsOneWidget);
     expect(find.byType(DealCard), findsWidgets);
     await _close(tester);
   });

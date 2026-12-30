@@ -179,7 +179,7 @@ class AgentTools {
             },
         ],
       },
-      summary: 'Checked venues at ${formatHour(hour)}: ${open.length} open',
+      summary: 'Checked places at ${formatHour(hour)}: ${open.length} open',
     );
   }
 
@@ -312,11 +312,15 @@ class AgentTools {
           'walking_advice': advice.level.label,
           'advice_reasons': advice.reasons,
         },
-        'alerts': switch (conditions.alerts) {
+        'alerts': switch (_state.alerts) {
           null => 'unavailable',
-          final reading => [
-              for (final a in reading.value.take(5))
-                _short(a.headline, a.event),
+          final alerts => [
+              for (final a in alerts.take(5))
+                {
+                  'alert': _short(a.headline, a.event),
+                  if (a.starts case final time?) 'starts': formatMoment(time),
+                  if (a.ends case final time?) 'ends': formatMoment(time),
+                },
             ],
         },
         'air_quality': switch (conditions.air?.value) {
@@ -366,7 +370,7 @@ class AgentTools {
               {
                 'route': choice.label,
                 'walk_minutes': route.wholeMinutes,
-                'meters': route.meters.round(),
+                'distance': formatDistance(route.meters),
                 if (route.shade case final shade?)
                   'shade_percent': (shade * 100).round(),
                 'stairways': route.steps,

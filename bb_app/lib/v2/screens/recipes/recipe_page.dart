@@ -325,8 +325,8 @@ class _RecipePageState extends State<RecipePage> {
               c,
               'Estimates for $_servings '
               '${_servings == 1 ? 'serving' : 'servings'}, not store prices. '
-              '${_priceSource()} Buying full packages costs more on the first '
-              'shop.'),
+              '${_priceSource()} Buying full packages costs more the first '
+              'time.'),
         ]),
       _Section(title: 'Storage and food safety', children: [
         if (recipe.needsColdStorage ?? false)

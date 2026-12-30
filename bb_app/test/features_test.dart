@@ -69,7 +69,7 @@ void main() {
 
     test('built-in deals show before the network answers', () {
       final state = BBAppState()..primeLoad();
-      expect(state.bestDealToday, isNotNull);
+      expect(state.visibleDeals, isNotEmpty);
     });
 
     test('damaged data falls back to defaults', () async {

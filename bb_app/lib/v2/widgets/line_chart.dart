@@ -86,7 +86,7 @@ class _LineChartState extends State<LineChart> {
         const SizedBox(height: 6),
         Text(
           hour == null
-              ? 'Point at the chart to read an hour.'
+              ? 'Point at or tap the chart to read an hour.'
               : '${widget.formatHour(hour)}: '
                   '${read.isEmpty ? 'no value' : read.join(', ')}',
           style: BBText.caption.copyWith(color: c.muted),

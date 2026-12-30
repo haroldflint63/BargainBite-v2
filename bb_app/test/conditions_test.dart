@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:bb_app/v2/data/conditions.dart';
+import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/planner/outdoor_advice.dart';
 import 'package:bb_app/v2/services/conditions_service.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
@@ -28,6 +29,9 @@ const _alerts = {
         'headline': 'Wind Advisory until 6 PM',
         'description': 'North winds 20 to 30 mph.',
         'instruction': null,
+        'effective': '2026-12-29T23:48:00-08:00',
+        'onset': '2026-12-30T09:00:00-08:00',
+        'expires': '2026-12-30T12:00:00-08:00',
         'ends': '2026-12-30T18:00:00-08:00',
         'senderName': 'NWS Los Angeles/Oxnard CA',
       },
@@ -40,6 +44,8 @@ const _air = {
 const _dining = {
   'venues': [
     {'name': 'Pueblo', 'open': false, 'menu_url': null},
+    {'name': 'Matador Mercado at Univ Student Union', 'open': true},
+    {'name': 'Freudian Sip at Univ. Student Union', 'open': true},
   ],
 };
 
@@ -66,8 +72,14 @@ void main() {
     expect(now.sunlight!.validAt, DateTime(2026, 12, 29, 12));
     expect(now.alerts!.value.single.event, 'Wind Advisory');
     expect(now.alerts!.value.single.serious, isFalse);
+    // The weather, not the message about it.
+    expect(now.alerts!.value.single.starts, DateTime(2026, 12, 30, 9));
+    expect(now.alerts!.value.single.ends, DateTime(2026, 12, 30, 18));
     expect(now.air!.value.label, 'Moderate');
     expect(now.dining!.value['Pueblo']!.open, isFalse);
+    // Names have to match, or the app falls back to estimated hours.
+    final names = CsunDining.venues.map((v) => v.name);
+    expect(names, containsAll(now.dining!.value.keys));
   });
 
   test('one broken or changed source does not hide the others', () async {
@@ -115,6 +127,7 @@ void main() {
   });
 
   group('outdoor advice', () {
+    final noon = DateTime(2026, 9, 15, 12);
     Forecast day({int degrees = 70, int rain = 0, double uv = 2}) => Forecast(
           temperature: degrees,
           code: 0,
@@ -126,7 +139,7 @@ void main() {
         );
     OutdoorLevel level(Forecast? f,
             [CampusConditions c = const CampusConditions()]) =>
-        OutdoorAdvice.at(12, f, c).level;
+        OutdoorAdvice.at(noon, f, c).level;
 
     test('follows the published limits', () {
       expect(level(day()), OutdoorLevel.good);
@@ -138,8 +151,46 @@ void main() {
     });
 
     test('a missing forecast adds no reason', () {
-      expect(OutdoorAdvice.at(12, null, const CampusConditions()).reasons,
+      expect(OutdoorAdvice.at(noon, null, const CampusConditions()).reasons,
           isEmpty);
+    });
+
+    test('an alert counts from its start to its end', () {
+      CampusConditions alert(DateTime? starts, DateTime? ends) =>
+          CampusConditions(
+            alerts: Reading([
+              WeatherAlert(
+                  event: 'High Wind Warning',
+                  severity: 'Severe',
+                  headline: '',
+                  description: '',
+                  instruction: '',
+                  starts: starts,
+                  ends: ends,
+                  sender: 'NWS'),
+            ],
+                kind: DataKind.observed,
+                source: 'NWS',
+                fetchedAt: DateTime(2026, 9, 15, 8)),
+          );
+      final storm =
+          alert(DateTime(2026, 9, 15, 13, 30), DateTime(2026, 9, 15, 15));
+      expect({
+        for (var h = 12; h <= 16; h++)
+          h: OutdoorAdvice.at(DateTime(2026, 9, 15, h), null, storm).level,
+      }, {
+        12: OutdoorLevel.good,
+        13: OutdoorLevel.avoid,
+        14: OutdoorLevel.avoid,
+        15: OutdoorLevel.good,
+        16: OutdoorLevel.good,
+      });
+      // The same hour on another day.
+      expect(
+          OutdoorAdvice.at(DateTime(2026, 9, 16, 14), null, storm).level, //
+          OutdoorLevel.good);
+      // Unknown times never hide an alert.
+      expect(level(null, alert(null, null)), OutdoorLevel.avoid);
     });
 
     test('bad air keeps students inside', () {

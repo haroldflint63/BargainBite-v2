@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/bb_state.dart';
+import '../../data/campus_time.dart';
+import '../../data/conditions.dart';
 import '../../data/csun_data.dart';
 import '../../planner/week_planner.dart';
 import '../../nav.dart';
@@ -97,14 +99,21 @@ class TodayCards extends StatelessWidget {
         onTap: () => onOpen(AppPage.campus),
       );
     }
-    final hour = state.now().hour;
-    final advice = state.outdoorAt(hour);
+    final now = state.now();
+    final advice = state.outdoorAt(now.hour);
+    final coming = state.alerts?.where((a) {
+      final wait = a.starts?.difference(now) ?? Duration.zero;
+      return wait > Duration.zero && wait < const Duration(hours: 24);
+    }).firstOrNull;
     final sun = state.conditions.sunlight?.value.lastOrNull;
     return _Card(
       label: 'Weather on campus',
       value: '${forecast.temperature}°F, ${forecast.condition.toLowerCase()}',
       detail: [
         advice.reasons.firstOrNull ?? advice.level.label,
+        if (coming case WeatherAlert(:final event, :final starts?))
+          '$event starts ${sameDay(starts, now) ? 'today' : 'tomorrow'} at '
+              '${formatMinute(starts.hour * 60 + starts.minute)}',
         if (sun != null && sun.total > 20)
           'Satellite: ${sun.total.round()} W/m² of sunlight at '
               '${formatHour(sun.time.hour)}',

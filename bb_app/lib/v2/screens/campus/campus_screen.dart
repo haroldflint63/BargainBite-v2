@@ -109,7 +109,7 @@ class _CampusScreenState extends State<CampusScreen> {
   // ---- Alerts ----
 
   List<Widget> _alerts(BBAppState state, BBColors c) {
-    final alerts = state.conditions.alerts;
+    final alerts = state.alerts;
     if (alerts == null) {
       return [
         if (!_loading)
@@ -123,15 +123,15 @@ class _CampusScreenState extends State<CampusScreen> {
       ];
     }
     return [
-      if (alerts.value.isEmpty)
+      if (alerts.isEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: Text(
               'No National Weather Service alerts for campus, checked at '
-              '${_clock(alerts.fetchedAt)}.',
+              '${_clock(state.conditions.alerts!.fetchedAt)}.',
               style: BBText.body.copyWith(color: c.muted)),
         ),
-      for (final alert in alerts.value)
+      for (final alert in alerts)
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: _AlertCard(alert),
@@ -371,6 +371,16 @@ class _AlertCard extends StatefulWidget {
 class _AlertCardState extends State<_AlertCard> {
   bool _open = false;
 
+  /// The official headline does not say when the weather starts.
+  static String? _period(WeatherAlert alert) =>
+      switch ((alert.starts, alert.ends)) {
+        (final from?, final to?) =>
+          '${formatMoment(from)} to ${formatMoment(to)}',
+        (final from?, null) => 'From ${formatMoment(from)}',
+        (null, final to?) => 'Until ${formatMoment(to)}',
+        (null, null) => null,
+      };
+
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
@@ -387,6 +397,8 @@ class _AlertCardState extends State<_AlertCard> {
             children: [
               Heading(alert.event, style: BBText.h3),
               const SizedBox(height: 4),
+              if (_period(alert) case final period?)
+                Text(period, style: BBText.bodyStrong.copyWith(color: c.ink)),
               Text(alert.headline, style: BBText.body.copyWith(color: c.ink)),
               if (_open) ...[
                 const SizedBox(height: 12),

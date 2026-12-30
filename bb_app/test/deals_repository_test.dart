@@ -23,14 +23,12 @@ void main() {
     'store_id': 'arbor_grill',
     'price': 3,
     'regular_price': '4.00',
-    'badges': ['bestValue', 'unknown'],
   };
 
-  test('maps a database row, including badges and regular price', () {
+  test('maps a database row, including the regular price', () {
     final deal = DealsRepository.dealFromRow(row)!;
     expect(deal.store.id, 'arbor_grill');
     expect(deal.savingsPct, closeTo(25, 0.001));
-    expect(deal.badges, [DealBadge.bestValue]);
   });
 
   test('rejects rows with an unknown store or invalid price', () {
@@ -44,7 +42,6 @@ void main() {
     final state = BBAppState(deals: _FakeRepository([remote]));
     await state.primeLoad();
     expect(state.visibleDeals, [remote]);
-    expect(state.bestDealToday, remote);
     state.setQuery('pizza');
     expect(state.visibleDeals, isEmpty);
   });

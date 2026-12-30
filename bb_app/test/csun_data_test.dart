@@ -42,4 +42,15 @@ void main() {
       expect(m, greaterThan(0));
     });
   });
+
+  test('distances are in feet and miles', () {
+    expect([
+      for (final m in [90.0, 160.0, 450.0, 1609.344]) formatDistance(m)
+    ], [
+      '300 ft',
+      '500 ft',
+      '0.3 mi',
+      '1.0 mi'
+    ]);
+  });
 }

@@ -113,13 +113,17 @@ class ConditionsService {
               headline: p['headline'] as String? ?? '',
               description: p['description'] as String? ?? '',
               instruction: p['instruction'] as String? ?? '',
-              ends: switch (DateTime.tryParse('${p['ends'] ?? p['expires']}')) {
-                final DateTime t => utcToCampus(t),
-                _ => null,
-              },
+              starts: _campusTime(p['onset'] ?? p['effective']),
+              ends: _campusTime(p['ends'] ?? p['expires']),
               sender: p['senderName'] as String? ?? 'National Weather Service',
             ),
       ];
+
+  static DateTime? _campusTime(Object? text) =>
+      switch (DateTime.tryParse('$text')) {
+        final time? => utcToCampus(time),
+        null => null,
+      };
 
   static AirQuality? airFrom(Object json) {
     final current = (json as Map)['current'] as Map;
@@ -133,9 +137,11 @@ class ConditionsService {
           );
   }
 
+  /// By name. CSUN writes "Univ" and "Univ." where the app has the whole word.
   static Map<String, VenueStatus> diningFrom(Object json) => {
         for (final v in (json as Map)['venues'] as List)
-          (v as Map)['name'] as String: VenueStatus(
+          ((v as Map)['name'] as String)
+              .replaceFirst(RegExp(r'\bUniv\b\.?'), 'University'): VenueStatus(
             open: v['open'] as bool?,
             menuUrl: v['menu_url'] as String?,
           ),

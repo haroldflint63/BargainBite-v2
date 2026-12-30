@@ -7,7 +7,7 @@ import '../data/models.dart';
 import '../data/recipes.dart';
 import '../data/student_data.dart';
 
-/// One planned meal: either cooked in the dorm or bought on campus.
+/// One planned meal: either cooked at home or bought on campus.
 sealed class MealSlot {
   const MealSlot({
     required this.minute,
@@ -141,7 +141,7 @@ class WeekPlan {
           dayNames[d],
           for (final meal in days[d])
             '  ${formatMinute(meal.minute)} ${meal.mealName}: ${switch (meal) {
-              DormMeal() => 'cook ${meal.title} in the dorm',
+              DormMeal() => 'cook ${meal.title} at home',
               CampusMeal() => 'eat at ${meal.title}',
             }}',
         ],

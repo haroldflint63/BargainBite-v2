@@ -211,13 +211,24 @@ class _HomeScreenState extends State<HomeScreen> {
     if (tooTight) best = recommender.recommend(ignoreTime: true);
     final all = tooTight ? best : recommender.recommend(ignoreTime: true);
 
+    // Each row starts with food that the rows above did not start with, so that
+    // they do not all look alike.
+    const inView = 5;
+    final seen = {for (final r in best.items.take(inView)) r.option.id};
     List<FoodTile> pick(bool Function(FoodOption o) test,
-            [Recommendations? from]) =>
-        [
-          for (final r
-              in (from ?? all).items.where((r) => test(r.option)).take(10))
-            FoodTile(key: ValueKey(r.option.id), r.option),
-        ];
+        [Recommendations? from]) {
+      final fits = [
+        for (final r in (from ?? all).items)
+          if (test(r.option)) r.option,
+      ];
+      final row = [
+        ...fits.where((o) => !seen.contains(o.id)),
+        ...fits.where((o) => seen.contains(o.id)),
+      ].take(10);
+      seen.addAll(row.take(inView).map((o) => o.id));
+      return [for (final o in row) FoodTile(key: ValueKey(o.id), o)];
+    }
+
     List<FoodTile> byId(Iterable<String> ids) => [
           for (final id in ids)
             if (SampleRecipes.byId(id) case final recipe?)

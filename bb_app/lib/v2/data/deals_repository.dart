@@ -52,25 +52,18 @@ class DealsRepository {
 
     final price = toDouble(row['price']);
     if (price == null || price <= 0) return null;
-    final badgeNames = (row['badges'] as List?) ?? const [];
 
     return Deal(
       id: id,
       name: name,
-      emoji: row['emoji'] as String? ?? '🍽️',
       store: store,
       price: price,
       regularPrice: toDouble(row['regular_price']),
-      servings: 1,
       calories: toInt(row['calories'], 400),
       proteinGrams: toInt(row['protein'], 12),
-      badges: [
-        for (final b in DealBadge.values)
-          if (badgeNames.contains(b.name)) b,
-      ],
       imageUrl: row['image_url'] as String?,
-      aiReasoning:
-          row['ai_reasoning'] as String? ?? 'Pulled from the live deals feed.',
+      note: row['ai_reasoning'] as String? ??
+          'From the list of deals on the server.',
     );
   }
 }

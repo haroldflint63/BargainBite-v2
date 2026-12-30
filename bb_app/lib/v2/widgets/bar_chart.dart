@@ -46,7 +46,7 @@ class BarChart extends StatelessWidget {
         Text(
           [
             'Highest ${format(bars.map((b) => b.value).fold(0, max))}',
-            if (limit != null) '$limitLabel: ${format(limit!)}',
+            if (limit != null) '$limitLabel ${format(limit!)}',
           ].join(' · '),
           style: BBText.caption.copyWith(color: c.muted),
         ),

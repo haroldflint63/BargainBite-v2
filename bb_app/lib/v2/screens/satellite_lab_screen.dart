@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 
 import '../data/campus_time.dart';
 import '../data/csun_data.dart';
-import '../planner/week_planner.dart';
 import '../satellite/imaging_passes.dart';
 import '../satellite/orbit.dart';
 import '../services/open_data.dart';
@@ -186,7 +185,7 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(_when(pass.time),
+                            Text(formatMoment(utcToCampus(pass.time)),
                                 style:
                                     BBText.bodyStrong.copyWith(color: c.ink)),
                             Text(pass.satellite.label,
@@ -203,12 +202,6 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
           ),
         ],
       );
-
-  static String _when(DateTime utc) {
-    final t = utcToCampus(utc);
-    return '${WeekPlan.dayNames[t.weekday - 1].substring(0, 3)} '
-        '${t.month}/${t.day}, ${formatMinute(t.hour * 60 + t.minute)}';
-  }
 
   /// The least time for a signal to go up to a satellite, down to the ground,
   /// and back the same way. Real networks add more.

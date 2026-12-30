@@ -74,7 +74,8 @@ class PlanSummaryCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             '${plan.meals.length} meals, ${plan.dormMeals.length} cooked at '
-            'home',
+            'home.${plan.campusMeals.isEmpty ? '' : ' Campus meals use '
+                'estimated opening hours. During breaks, check the map first.'}',
             style: BBText.caption.copyWith(color: c.muted),
           ),
         ],
