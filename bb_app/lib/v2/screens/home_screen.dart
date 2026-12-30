@@ -9,12 +9,12 @@ import '../recommend/food_option.dart';
 import '../recommend/recommender.dart';
 import '../recommend/today_rule.dart';
 import '../nav.dart';
-import '../shell.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/choice_field.dart';
 import '../widgets/food_tile.dart';
 import '../widgets/responsive_grid.dart';
+import '../widgets/wordmark.dart';
 import 'home/food_filter.dart';
 import 'home/today_cards.dart';
 

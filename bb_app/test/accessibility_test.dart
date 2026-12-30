@@ -3,7 +3,7 @@ import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/data/recipes.dart';
 import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/recommend/recommender.dart';
-import 'package:bb_app/v2/recommend/why_panel.dart';
+import 'package:bb_app/v2/widgets/why_panel.dart';
 import 'package:bb_app/v2/screens/ask/ask_recipe_panel.dart';
 import 'package:bb_app/v2/screens/home_screen.dart';
 import 'package:bb_app/v2/screens/map/map_layers.dart';

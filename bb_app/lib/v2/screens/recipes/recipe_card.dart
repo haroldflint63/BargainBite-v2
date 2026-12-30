@@ -9,7 +9,7 @@ import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/read_together.dart';
 import '../../widgets/responsive_grid.dart';
-import 'recipe_image.dart';
+import '../../widgets/recipe_image.dart';
 
 class RecipeSkeleton extends StatelessWidget {
   const RecipeSkeleton({super.key});

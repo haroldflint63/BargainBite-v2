@@ -9,7 +9,7 @@ import 'package:bb_app/v2/services/forecast_service.dart';
 import 'package:bb_app/v2/services/open_data.dart';
 import 'package:bb_app/v2/services/satellite_images.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
-import 'package:bb_app/v2/widgets/data_kind.dart';
+import 'package:bb_app/v2/data/data_kind.dart';
 import 'package:bb_app/v2/widgets/line_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

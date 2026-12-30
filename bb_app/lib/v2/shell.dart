@@ -24,6 +24,7 @@ import 'services/browser_stub.dart'
 import 'theme/bb_theme.dart';
 import 'widgets/bb_widgets.dart';
 import 'widgets/page_region.dart';
+import 'widgets/wordmark.dart';
 
 /// The app's frame: a bottom bar on phones, a side bar on wider screens.
 /// Ctrl+K or Cmd+K goes to the assistant's question field.
@@ -208,32 +209,6 @@ class _Navigation extends StatelessWidget {
         explicitChildNodes: true,
         child: FocusTraversalGroup(child: child),
       );
-}
-
-class Wordmark extends StatelessWidget {
-  const Wordmark({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = BBColors.of(context);
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      ExcludeSemantics(
-        child: Container(
-          width: 32,
-          height: 32,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: BBTokens.csunRed,
-            borderRadius: BorderRadius.circular(9),
-          ),
-          child: Text('B', style: BBText.h3.copyWith(color: Colors.white)),
-        ),
-      ),
-      const SizedBox(width: 10),
-      Flexible(
-          child: Text('BargainByte', style: BBText.h3.copyWith(color: c.ink))),
-    ]);
-  }
 }
 
 class _SideBar extends StatelessWidget {

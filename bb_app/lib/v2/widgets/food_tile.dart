@@ -6,8 +6,8 @@ import '../data/bb_state.dart';
 import '../data/csun_data.dart';
 import '../recommend/food_option.dart';
 import '../recommend/recommender.dart';
-import '../recommend/why_panel.dart';
-import '../screens/recipes/recipe_image.dart';
+import 'why_panel.dart';
+import 'recipe_image.dart';
 import '../theme/bb_theme.dart';
 import 'bb_widgets.dart';
 import 'deal_card.dart';
@@ -19,7 +19,7 @@ class FoodTile extends StatelessWidget {
 
   final FoodOption option;
 
-  /// Adds "Why this?" when the card is a suggestion.
+  /// Adds "Why recommended?" when the card is a suggestion.
   final Recommendation? recommendation;
 
   static const width = 248.0;

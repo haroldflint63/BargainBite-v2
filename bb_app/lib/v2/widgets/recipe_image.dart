@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../data/recipe.dart';
-import '../../widgets/web_photo.dart';
+import '../data/recipe.dart';
+import 'web_photo.dart';
 
 /// The recipe's photo, or a plain tile when there is none or it cannot load.
 class RecipeImage extends StatelessWidget {

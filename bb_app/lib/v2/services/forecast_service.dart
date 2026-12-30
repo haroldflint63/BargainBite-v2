@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 /// Today's weather on campus, by hour.
@@ -91,16 +91,6 @@ class Forecast {
         >= 71 && <= 77 || 85 || 86 => 'Snow',
         >= 95 => 'Thunderstorms',
         _ => 'Rain',
-      };
-
-  IconData get icon => switch (condition) {
-        'Sunny' => Icons.wb_sunny_rounded,
-        'Clear' => Icons.nightlight_round,
-        'Partly cloudy' || 'Cloudy' => Icons.cloud_rounded,
-        'Foggy' => Icons.foggy,
-        'Snow' => Icons.ac_unit_rounded,
-        'Thunderstorms' => Icons.thunderstorm_rounded,
-        _ => Icons.water_drop_rounded,
       };
 
   HourForecast? at(int hour) => hours.where((h) => h.hour == hour).firstOrNull;

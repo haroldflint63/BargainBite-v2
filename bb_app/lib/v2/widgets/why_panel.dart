@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../data/bb_state.dart';
 import '../theme/bb_theme.dart';
-import '../widgets/bb_widgets.dart';
-import 'recommender.dart';
+import 'bb_widgets.dart';
+import '../recommend/recommender.dart';
 
 /// Answers "Why is this recommended?" with the model's own numbers.
 class WhyPanel extends StatelessWidget {

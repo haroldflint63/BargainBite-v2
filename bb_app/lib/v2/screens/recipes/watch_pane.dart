@@ -10,7 +10,7 @@ import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/responsive_grid.dart';
 import 'recipe_card.dart';
-import 'recipe_image.dart';
+import '../../widgets/recipe_image.dart';
 import 'recipe_video.dart';
 
 /// Recipes with a cooking video. Choosing one opens the video with its steps.

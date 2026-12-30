@@ -1,7 +1,7 @@
 import '../../config/app_config.dart';
 import '../data/campus_time.dart';
 import '../data/conditions.dart';
-import '../widgets/data_kind.dart';
+import '../data/data_kind.dart';
 import 'open_data.dart';
 
 /// Reads campus conditions from public sources, none of which needs a key.

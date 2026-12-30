@@ -18,7 +18,7 @@ import '../recommend/recommender.dart';
 import '../search/recipe_retriever.dart';
 import '../services/forecast_service.dart';
 import '../services/supabase_service.dart';
-import '../widgets/data_kind.dart';
+import '../data/data_kind.dart';
 
 /// Where what a step shows comes from.
 enum DemoSource {

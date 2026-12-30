@@ -2,7 +2,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../data/bb_state.dart';
 import '../data/campus_time.dart';
-import '../widgets/data_kind.dart';
+import '../data/data_kind.dart';
 import 'campus_map.dart';
 import 'route_finder.dart';
 import 'shade.dart';

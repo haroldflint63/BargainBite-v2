@@ -1,26 +1,10 @@
-import 'package:flutter/material.dart';
+import 'dart:ui' show Color;
 
-import '../widgets/bb_widgets.dart';
 import 'csun_data.dart';
 
 export 'recipe.dart';
 
 enum DealBadge { bestValue, highProtein, cheapestNearby, bulkDeal }
-
-extension DealBadgeUI on DealBadge {
-  AIBadge build() {
-    switch (this) {
-      case DealBadge.bestValue:
-        return AIBadge.bestValue();
-      case DealBadge.highProtein:
-        return AIBadge.highProtein();
-      case DealBadge.cheapestNearby:
-        return AIBadge.cheapestNearby();
-      case DealBadge.bulkDeal:
-        return AIBadge.bulkDeal();
-    }
-  }
-}
 
 class Store {
   const Store({
@@ -85,30 +69,13 @@ class Deal {
       : ((regularPrice! - price) / regularPrice!) * 100;
 }
 
-enum MealGoal { highProtein, cheapest, balanced }
+enum MealGoal {
+  highProtein('High protein'),
+  cheapest('Cheapest'),
+  balanced('Balanced');
 
-extension MealGoalExt on MealGoal {
-  String get label {
-    switch (this) {
-      case MealGoal.highProtein:
-        return 'High protein';
-      case MealGoal.cheapest:
-        return 'Cheapest';
-      case MealGoal.balanced:
-        return 'Balanced';
-    }
-  }
-
-  IconData get icon {
-    switch (this) {
-      case MealGoal.highProtein:
-        return Icons.fitness_center_rounded;
-      case MealGoal.cheapest:
-        return Icons.savings_rounded;
-      case MealGoal.balanced:
-        return Icons.balance_rounded;
-    }
-  }
+  const MealGoal(this.label);
+  final String label;
 }
 
 // ---------- CSUN class schedule ----------

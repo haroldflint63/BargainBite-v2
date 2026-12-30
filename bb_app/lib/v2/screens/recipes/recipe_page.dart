@@ -17,7 +17,7 @@ import '../ask/ask_recipe_panel.dart';
 import 'add_to_plan_panel.dart';
 import 'log_meal_panel.dart';
 import 'recipe_card.dart';
-import 'recipe_image.dart';
+import '../../widgets/recipe_image.dart';
 import 'recipe_video.dart';
 import 'shopping_list.dart';
 

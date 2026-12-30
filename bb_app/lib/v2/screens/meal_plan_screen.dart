@@ -11,7 +11,6 @@ import '../data/bb_state.dart';
 import '../data/recipes.dart';
 import '../data/student_data.dart';
 import '../data/csun_data.dart';
-import '../data/models.dart';
 import '../planner/calendar_export.dart';
 import '../planner/week_planner.dart';
 import '../services/week_coach_service.dart';

@@ -8,7 +8,7 @@ import '../../data/models.dart';
 import '../../planner/week_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
-import '../recipes/recipe_image.dart';
+import '../../widgets/recipe_image.dart';
 
 /// One day of the week: its classes and the meals planned around them.
 class DayCard extends StatelessWidget {

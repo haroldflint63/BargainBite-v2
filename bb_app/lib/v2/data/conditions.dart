@@ -1,4 +1,4 @@
-import '../widgets/data_kind.dart';
+import 'data_kind.dart';
 
 /// A value with where it came from and how old it is.
 class Reading<T> {

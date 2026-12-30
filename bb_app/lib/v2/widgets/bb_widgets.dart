@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/bb_theme.dart';
-import 'data_kind.dart';
+import '../data/data_kind.dart';
 
-export 'data_kind.dart';
+export '../data/data_kind.dart';
 import 'motion.dart';
 
 /// A heading, as its own part of the page for screen readers. A page has one of
@@ -227,26 +227,9 @@ class AIBadge extends StatelessWidget {
   final IconData icon;
   final BadgeTone tone;
 
-  factory AIBadge.bestValue() => const AIBadge(
-        label: 'Best value',
-        icon: Icons.savings_outlined,
-        tone: BadgeTone.good,
-      );
-
   factory AIBadge.highProtein() => const AIBadge(
         label: 'High protein',
         icon: Icons.fitness_center_rounded,
-      );
-
-  factory AIBadge.cheapestNearby() => const AIBadge(
-        label: 'Low price',
-        icon: Icons.sell_outlined,
-        tone: BadgeTone.good,
-      );
-
-  factory AIBadge.bulkDeal() => const AIBadge(
-        label: 'Combo',
-        icon: Icons.inventory_2_outlined,
       );
 
   @override
