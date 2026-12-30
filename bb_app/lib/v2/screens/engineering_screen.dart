@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../router.dart';
+import '../nav.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/responsive_grid.dart';
@@ -95,7 +95,7 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
       _section(
         c,
         'Assistant',
-        'A model picks from 14 tools. Code then checks its answer for prices, '
+        'A model picks from 16 tools. Code then checks its answer for prices, '
             'numbers and claims that no tool gave. A failed answer goes back '
             'once, and after that the app answers without the model.',
         [

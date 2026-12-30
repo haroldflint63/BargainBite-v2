@@ -2,15 +2,26 @@
 /// Bowls, forks, mugs and other basic utensils are assumed.
 enum Equipment {
   fridge('Mini fridge'),
-  microwave('Microwave'),
-  kettle('Electric kettle'),
+  microwave('Microwave', heats: true),
+  kettle('Electric kettle', heats: true),
   blender('Blender'),
-  riceCooker('Rice cooker'),
-  airFryer('Air fryer'),
-  stovetop('Stovetop'),
-  oven('Oven');
+  riceCooker('Rice cooker', heats: true),
+  airFryer('Air fryer', heats: true),
+  stovetop('Stovetop', heats: true),
+  oven('Oven', heats: true);
 
-  const Equipment(this.label);
+  const Equipment(this.label, {this.heats = false});
+  final String label;
+  final bool heats;
+}
+
+/// How much skill a recipe takes. [Recipe.difficulty] has the rule.
+enum Difficulty {
+  easy('Easy'),
+  medium('Medium'),
+  hard('Takes practice');
+
+  const Difficulty(this.label);
   final String label;
 }
 
@@ -144,6 +155,7 @@ class Recipe {
     this.swap,
     this.dealId,
     this.videoUrl,
+    this.videoTitle,
     this.videoCreator,
     this.photoCredit,
     this.photoPage,
@@ -196,6 +208,7 @@ class Recipe {
   final String? swap;
   final String? dealId;
   final String? videoUrl;
+  final String? videoTitle;
   final String? videoCreator;
   final String? photoCredit;
   final String? photoPage;
@@ -213,6 +226,23 @@ class Recipe {
       : minutes! + passiveMinutes!;
 
   bool get dormFriendly => category.dorm;
+
+  /// Whether the food is heated. Null when the equipment is not known.
+  bool? get heated => category == EquipmentCategory.unknown
+      ? null
+      : requiredEquipment.any((group) => group.any((e) => e.heats));
+
+  bool needs(Equipment tool) => requiredEquipment.any((g) => g.contains(tool));
+
+  /// Without a stovetop or oven nothing has to be watched, so it is easy. With
+  /// one, the number of steps decides. Null when the equipment is not known.
+  Difficulty? get difficulty => category == EquipmentCategory.unknown
+      ? null
+      : !needs(Equipment.stovetop) && !needs(Equipment.oven)
+          ? Difficulty.easy
+          : method.length <= 5
+              ? Difficulty.medium
+              : Difficulty.hard;
 
   List<String> get tags => [
         ...meals,

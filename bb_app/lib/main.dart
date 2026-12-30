@@ -4,20 +4,24 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'v2/agent/agent_tools.dart';
+import 'v2/agent/ask_controller.dart';
+import 'v2/agent/dining_agent.dart';
 import 'v2/data/bb_state.dart';
 import 'v2/data/campus_time.dart';
 import 'v2/data/deals_repository.dart';
 import 'v2/data/local_store.dart';
+import 'v2/nav.dart';
 import 'v2/router.dart';
 import 'v2/services/conditions_service.dart';
-import 'v2/services/motion_preference.dart';
+import 'v2/services/app_binding.dart';
 import 'v2/services/open_data.dart';
 import 'v2/services/supabase_service.dart';
 import 'v2/shell.dart';
 import 'v2/theme/bb_theme.dart';
 
 void main() async {
-  MotionAwareBinding.ensureInitialized();
+  AppBinding.ensureInitialized();
   usePathUrlStrategy(); // Addresses such as /recipes, without a #.
   // Flutter web draws to a canvas. This adds a DOM that screen readers and
   // search engines can read.
@@ -50,8 +54,8 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  final _nav = AppNav(AppPage.at(Uri.base));
-  late final _router = AppRouterDelegate(_nav, BBV2Shell(nav: _nav));
+  final _nav = AppNav(Uri.base);
+  late final _router = AppRouterDelegate(_nav, shell: const BBV2Shell());
 
   @override
   void dispose() {
@@ -76,6 +80,11 @@ class _MyAppState extends State<MyApp> {
             },
           ),
         ),
+        ChangeNotifierProvider(
+          create: (c) => AskController(
+              DiningAgent(tools: AgentTools(c.read<BBAppState>()))),
+        ),
+        ChangeNotifierProvider.value(value: _nav),
       ],
       child: Builder(builder: (context) {
         final dark = context.select<BBAppState, bool>((s) => s.darkMode);

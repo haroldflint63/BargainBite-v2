@@ -15,15 +15,6 @@ class FoodOption {
   final Deal? deal;
   final CsunVenue? venue;
 
-  static const _heats = {
-    Equipment.microwave,
-    Equipment.kettle,
-    Equipment.riceCooker,
-    Equipment.airFryer,
-    Equipment.stovetop,
-    Equipment.oven,
-  };
-
   String get id => recipe?.id ?? deal!.id;
   String get name => recipe?.name ?? deal!.name;
   bool get cooked => recipe != null;
@@ -46,8 +37,7 @@ class FoodOption {
                   : 0);
 
   /// Whether it is heated. Null for menu items, which do not say.
-  bool? get warm =>
-      recipe?.requiredEquipment.any((g) => g.any(_heats.contains));
+  bool? get warm => recipe?.heated;
 
   /// Minutes on foot from [building]. Cooking needs no walk to a venue.
   int walkFrom(CampusBuilding building) => venue?.walkFrom(building) ?? 0;

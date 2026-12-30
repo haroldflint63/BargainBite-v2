@@ -1,13 +1,17 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/recipe.dart';
 import 'agent_tools.dart';
 import 'dining_agent.dart';
 
 /// One question and everything the agent did to answer it.
 class AskTurn {
-  AskTurn(this.question);
+  AskTurn(this.question, {this.recipeId});
 
   final String question;
+
+  /// The recipe it was asked about, if any.
+  final String? recipeId;
   final List<ToolUsed> steps = [];
   AgentAnswer? answer;
 
@@ -26,14 +30,21 @@ class AskController extends ChangeNotifier {
   List<AskTurn> get turns => List.unmodifiable(_turns);
   bool get busy => _turns.isNotEmpty && _turns.last.answer == null;
 
-  Future<void> ask(String question) async {
+  /// The agent is told which [recipe] and [step] the student is looking at.
+  /// The first step is 0.
+  Future<void> ask(String question, {Recipe? recipe, int? step}) async {
     final text = question.trim();
     if (text.isEmpty || busy) return;
-    final turn = AskTurn(text);
+    final turn = AskTurn(text, recipeId: recipe?.id);
     _turns.add(turn);
     notifyListeners();
 
-    await for (final event in _agent.ask(text)) {
+    final about = recipe == null
+        ? null
+        : 'I am looking at the recipe "${recipe.name}" (id ${recipe.id})'
+            '${step == null ? '.' : ', step ${step + 1}: '
+                '${recipe.steps[step]}'}';
+    await for (final event in _agent.ask(text, about: about)) {
       if (_disposed) return;
       switch (event) {
         case ToolUsed():

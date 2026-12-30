@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../nav.dart';
 import '../../data/bb_state.dart';
 import '../../data/money.dart';
 import '../../planner/budget_planner.dart';
@@ -10,7 +11,6 @@ import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/responsive_grid.dart';
 import 'grocery_list.dart';
-import 'recipe_sheet.dart';
 
 String _capital(String word) => '${word[0].toUpperCase()}${word.substring(1)}';
 
@@ -35,8 +35,11 @@ class _BudgetPaneState extends State<BudgetPane> {
   String? _error;
   bool _working = false;
   int _variant = 1;
-  BudgetRequest? _planned;
   BudgetResult? _result;
+
+  /// What the result was planned for.
+  int _plannedDays = 0;
+  int _plannedCents = 0;
 
   @override
   void dispose() {
@@ -71,7 +74,8 @@ class _BudgetPaneState extends State<BudgetPane> {
     if (!mounted) return;
     setState(() {
       _working = false;
-      _planned = request;
+      _plannedDays = request.days;
+      _plannedCents = request.budgetCents;
       _result = result;
     });
   }
@@ -200,7 +204,9 @@ class _BudgetPaneState extends State<BudgetPane> {
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () => setState(() {
-                _budget.text = '${(plan.checkoutCents / 100).ceil()}';
+                final dollars = (plan.checkoutCents / 100).ceil();
+                _budget.text = '$dollars';
+                _plannedCents = dollars * 100;
                 _result = plan;
               }),
               child: Text('See the ${formatCents(plan.checkoutCents)} plan'),
@@ -210,14 +216,13 @@ class _BudgetPaneState extends State<BudgetPane> {
       );
 
   Widget _found(BBColors c, BudgetPlan plan) {
-    final request = _planned!;
     final tiles = [
-      ('At the store', formatCents(plan.checkoutCents)),
+      ('Under budget', formatCents(_plannedCents - plan.checkoutCents)),
       (
         'Per meal',
         formatCents((plan.checkoutCents / plan.dishes.length).round())
       ),
-      ('Protein a day', '${plan.proteinPerDay(request.days).round()} g'),
+      ('Protein a day', '${plan.proteinPerDay(_plannedDays).round()} g'),
       (
         'Left in packages',
         formatCents(max(0, plan.checkoutCents - plan.usedCents))
@@ -246,7 +251,7 @@ class _BudgetPaneState extends State<BudgetPane> {
         ),
         const SizedBox(height: 24),
         LayoutBuilder(builder: (context, box) {
-          final dishes = _dishes(c, plan, request);
+          final dishes = _dishes(c, plan);
           final groceries = GroceryList(plan);
           return box.maxWidth >= 760
               ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -263,7 +268,7 @@ class _BudgetPaneState extends State<BudgetPane> {
     );
   }
 
-  Widget _dishes(BBColors c, BudgetPlan plan, BudgetRequest request) => Column(
+  Widget _dishes(BBColors c, BudgetPlan plan) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
@@ -274,13 +279,13 @@ class _BudgetPaneState extends State<BudgetPane> {
               child: const Text('Try another plan'),
             ),
           ]),
-          for (var day = 0; day < request.days; day++) ...[
+          for (var day = 0; day < _plannedDays; day++) ...[
             const SizedBox(height: 12),
             Text('Day ${day + 1}',
                 style: BBText.bodyStrong.copyWith(color: c.ink)),
             for (final dish in plan.dishes.where((d) => d.day == day))
               InkWell(
-                onTap: () => RecipeSheet.show(context, dish.recipe),
+                onTap: () => context.read<AppNav>().openRecipe(dish.recipe.id),
                 borderRadius: BorderRadius.circular(BBTokens.r8),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 44),

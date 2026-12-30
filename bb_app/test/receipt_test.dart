@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:bb_app/v2/data/bb_state.dart';
+import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/screens/savings/receipt_screen.dart';
 import 'package:bb_app/v2/services/receipt_service.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
@@ -148,28 +149,35 @@ void main() {
     expect(await _service('', status: 403).read(Uint8List(4)), isNull);
   });
 
+  late AppNav nav;
+
   Future<BBAppState> review(WidgetTester tester, String text) async {
     tester.view
       ..physicalSize = const Size(390, 2400)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final state = BBAppState(clock: () => DateTime(2026, 9, 15, 12));
-    await tester.pumpWidget(ChangeNotifierProvider.value(
-      value: state,
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: state),
+        ChangeNotifierProvider(create: (_) => nav = AppNav()),
+      ],
       child: MaterialApp(
         theme: BBTheme.light(),
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => ReceiptScreen(
-                  service: _service(text),
-                  pickImage: (_) async => XFile.fromData(Uint8List(4)),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => ReceiptScreen(
+                    service: _service(text),
+                    pickImage: (_) async => XFile.fromData(Uint8List(4)),
+                  ),
                 ),
               ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
       ),
@@ -199,6 +207,9 @@ void main() {
     expect(state.receipts.single.cents, 1917);
     expect([for (final item in state.pantry) item.foodId], ['black_beans']);
     expect(state.mealLogs, isEmpty);
+
+    await tester.tap(find.text('See recipes'));
+    expect((nav.page, nav.section), (AppPage.recipes, RecipeSection.pantry));
   });
 
   testWidgets('a restaurant receipt becomes a meal', (tester) async {
@@ -209,6 +220,8 @@ void main() {
     expect(
         (meal.name, meal.place, meal.cents), ('Taco plate', 'El Nopal', 931));
     expect(state.receipts, isEmpty);
+    expect(find.text('Meal saved.'), findsOneWidget);
+    expect(find.text('See recipes'), findsNothing);
   });
 
   testWidgets('says so when no prices were read', (tester) async {

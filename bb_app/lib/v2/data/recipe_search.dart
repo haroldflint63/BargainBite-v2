@@ -1,4 +1,5 @@
 import 'recipe.dart';
+import 'recipes.dart';
 import 'student_data.dart';
 
 /// Which kitchens to show recipes for.
@@ -21,6 +22,9 @@ class RecipeQuery {
     this.maxMinutes,
     this.highProtein = false,
     this.diet = Diet.any,
+    this.noCooking = false,
+    this.microwave = false,
+    this.canUse,
     this.fitsMe = false,
   });
 
@@ -32,8 +36,31 @@ class RecipeQuery {
   final bool highProtein;
   final Diet diet;
 
+  /// Only recipes that need no heat.
+  final bool noCooking;
+
+  /// Only recipes made in a microwave.
+  final bool microwave;
+
+  /// Hides recipes that need anything else. Null means no limit.
+  final Set<Equipment>? canUse;
+
   /// Only recipes that fit the student's own equipment, diet and allergens.
   final bool fitsMe;
+
+  /// Whether nothing is searched for or filtered.
+  bool get isEmpty =>
+      text.trim().isEmpty &&
+      kitchen == KitchenFilter.all &&
+      meal == null &&
+      maxCost == null &&
+      maxMinutes == null &&
+      !highProtein &&
+      diet == Diet.any &&
+      !noCooking &&
+      !microwave &&
+      canUse == null &&
+      !fitsMe;
 
   RecipeQuery copyWith({
     String? text,
@@ -43,6 +70,9 @@ class RecipeQuery {
     int? Function()? maxMinutes,
     bool? highProtein,
     Diet? diet,
+    bool? noCooking,
+    bool? microwave,
+    Set<Equipment>? Function()? canUse,
     bool? fitsMe,
   }) =>
       RecipeQuery(
@@ -53,10 +83,14 @@ class RecipeQuery {
         maxMinutes: maxMinutes == null ? this.maxMinutes : maxMinutes(),
         highProtein: highProtein ?? this.highProtein,
         diet: diet ?? this.diet,
+        noCooking: noCooking ?? this.noCooking,
+        microwave: microwave ?? this.microwave,
+        canUse: canUse == null ? this.canUse : canUse(),
         fitsMe: fitsMe ?? this.fitsMe,
       );
 
-  /// A recipe whose cost or time is unknown never passes a limit on it.
+  /// A recipe whose cost, time or equipment is unknown never passes a limit on
+  /// it.
   bool allows(Recipe r, FoodRules rules) =>
       allowsFacts(r, rules) && matchesText(r);
 
@@ -77,6 +111,9 @@ class RecipeQuery {
         Diet.vegetarian => r.vegetarian ?? false,
         Diet.vegan => r.vegan ?? false,
       } &&
+      (!noCooking || r.heated == false) &&
+      (!microwave || r.needs(Equipment.microwave)) &&
+      (canUse == null || r.canMakeWith(canUse!) == true) &&
       (!fitsMe || rules.allows(r));
 
   /// True when every word appears in the name, tags or ingredients.
@@ -94,6 +131,33 @@ class RecipeQuery {
   }
 }
 
+/// Water, salt and pepper are assumed.
+const _staples = {'water', 'salt', 'pepper'};
+
+/// Recipes most like [recipe] that fit [rules]: the more ingredients they
+/// share, the closer. Those for another meal count for less.
+List<Recipe> relatedRecipes(Recipe recipe, FoodRules rules, {int limit = 4}) {
+  Set<String> foods(Recipe r) =>
+      {for (final i in r.items) i.foodId ?? ''}.difference({..._staples, ''});
+  final own = foods(recipe);
+  double closeness(Recipe r) {
+    final other = foods(r);
+    final shared = own.intersection(other).length;
+    if (shared == 0) return 0;
+    final sameMeal = r.meals.any(recipe.meals.contains);
+    return shared / own.union(other).length * (sameMeal ? 1 : 0.5);
+  }
+
+  final scored = [
+    for (final r in SampleRecipes.all)
+      if (r.id != recipe.id && rules.allows(r)) (r, closeness(r)),
+  ]..sort((a, b) => b.$2.compareTo(a.$2));
+  return [
+    for (final (r, score) in scored.take(limit))
+      if (score > 0) r,
+  ];
+}
+
 /// How much of a recipe is already in the pantry.
 class PantryMatch {
   PantryMatch(this.recipe, Iterable<PantryItem> pantry)
@@ -101,9 +165,6 @@ class PantryMatch {
           for (final item in recipe.items)
             if (_counts(item) && !pantry.any((p) => _same(p, item))) item,
         ];
-
-  /// Water, salt and pepper are assumed.
-  static const _staples = {'water', 'salt', 'pepper'};
 
   final Recipe recipe;
   final List<RecipeIngredient> missing;

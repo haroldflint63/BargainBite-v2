@@ -64,7 +64,7 @@ createServer(async (request, response) => {
       return response.end(await result.text());
     }
     // Pages of the app, which web/vercel.json also sends to index.html.
-    const page = /^\/[a-z-]*(\/[a-z-]+)?$/.test(pathname);
+    const page = extname(pathname) === '';
     const path = page ? '/index.html' : decodeURIComponent(pathname);
     const file = join(web, normalize(path));
     if (!file.startsWith(web) || !existsSync(file) || !statSync(file).isFile()) {

@@ -10,6 +10,7 @@ import '../data/recipe_catalog.g.dart';
 import '../data/recipe_search.dart';
 import '../data/recipes.dart';
 import '../data/sample_data.dart';
+import '../data/shopping.dart';
 import '../data/student_data.dart';
 import '../planner/budget_planner.dart';
 import '../planner/week_planner.dart';
@@ -76,6 +77,8 @@ class AgentTools {
     'propose_add_class': (args) async => _proposeAddClass(args),
     'propose_remove_class': (args) async => _proposeRemoveClass(args),
     'propose_log_meal': (args) async => _proposeLogMeal(args),
+    'propose_plan_meal': (args) async => _proposePlanMeal(args),
+    'propose_grocery_items': (args) async => _proposeGroceryItems(args),
     'propose_goal': (args) async => _proposeGoal(args),
   };
 
@@ -421,12 +424,7 @@ class AgentTools {
   }
 
   ToolOutcome _recipe(ToolArgs args) {
-    final name = args.text('name', max: 80);
-    final recipe = _recipeNamed(name) ?? _search.rankByWords(name).firstOrNull;
-    if (recipe == null) {
-      throw const FormatException(
-          'No recipe has that name. Use search_recipes');
-    }
+    final recipe = _closestRecipe(args.text('name', max: 80));
     return ToolOutcome(
       data: {
         'name': recipe.name,
@@ -462,6 +460,12 @@ class AgentTools {
       .where((r) => r.name.toLowerCase() == name.toLowerCase())
       .firstOrNull;
 
+  Recipe _closestRecipe(String name) =>
+      _recipeNamed(name) ??
+      _search.rankByWords(name).firstOrNull ??
+      (throw const FormatException(
+          'No recipe has that name. Use search_recipes'));
+
   ToolOutcome _pantry() {
     final matches = PantryMatch.best(
         SampleRecipes.all.where(_state.rules.allows), _state.pantry);
@@ -469,6 +473,10 @@ class AgentTools {
     return ToolOutcome(
       data: {
         'pantry': [for (final p in _state.pantry) p.name],
+        'grocery_list': [
+          for (final item in _state.shopping)
+            if (!item.bought) item.label,
+        ],
         'recipes': [
           for (final m in top)
             {
@@ -614,6 +622,51 @@ class AgentTools {
         at: _now(),
         recipeId: _recipeNamed(name)?.id,
       )),
+    );
+  }
+
+  ToolOutcome _proposePlanMeal(ToolArgs args) {
+    final recipe = _closestRecipe(args.text('recipe', max: 80));
+    final day = args.day;
+    final meal = args.text('meal').toLowerCase();
+    if (day == null) throw const FormatException('Ask which day');
+    if (_state.rules.conflict(recipe) case final problem?) {
+      throw FormatException('${recipe.name} does not fit the profile: '
+          '$problem');
+    }
+    final slots = _state.slotsFor(recipe);
+    final slot = slots
+        .where((s) => s.day == day && s.meal.toLowerCase() == meal)
+        .firstOrNull;
+    if (slot == null) {
+      throw FormatException(slots.isEmpty
+          ? 'No free time this week is long enough for ${recipe.name}'
+          : '${recipe.name} does not fit ${WeekPlan.dayNames[day]} $meal. It '
+              'fits ${[
+              for (final s in slots.take(_maxResults)) _slotName(s.day, s.meal),
+            ].join(', ')}');
+    }
+    return _proposal(
+      'Plan ${recipe.name} for ${_slotName(day, slot.meal)}, every week',
+      () => _state
+          .pickMeal(MealPick(day: day, meal: slot.meal, recipeId: recipe.id)),
+    );
+  }
+
+  static String _slotName(int day, String meal) =>
+      '${WeekPlan.longDayNames[day]} ${meal.toLowerCase()}';
+
+  ToolOutcome _proposeGroceryItems(ToolArgs args) {
+    final recipe = _closestRecipe(args.text('recipe', max: 80));
+    final items = shoppingFor(PantryMatch(recipe, _state.pantry).missing);
+    if (items.isEmpty) {
+      throw FormatException(
+          'Everything ${recipe.name} needs is in the pantry already');
+    }
+    return _proposal(
+      'Add to your grocery list for ${recipe.name}: '
+      '${items.map((i) => i.label).join(', ')}',
+      () => _state.addToShopping(items),
     );
   }
 

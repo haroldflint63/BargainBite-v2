@@ -221,7 +221,7 @@
 ~ Use bottled water if your room has no sink.
 ^ Use canned peaches in place of pineapple.
 
-@pb_oat_bites|No-Bake Peanut Butter Oat Bites|snack,breakfast|none|4|10|0|0|3|peanut butter oat energy balls
+@pb_oat_bites|No-Bake Peanut Butter Oat Bites|snack,breakfast,dessert|none|4|10|0|0|3|peanut butter oat energy balls
 = Eight small bites of oats, peanut butter and honey.
 + 1 cup rolled oats|oats|80
 + 1/2 cup peanut butter|peanut_butter|128
@@ -245,7 +245,7 @@
 ~ Refrigerate the pesto jar once it is open.
 ^ Use chickpeas in place of chicken.
 
-@graham_yogurtless_parfait|Peach and Graham Cup|snack|none|1|3|0|0|1|peach graham cracker dessert
+@graham_yogurtless_parfait|Peach and Graham Cup|snack,dessert|none|1|3|0|0|1|peach graham cracker dessert
 = Canned peaches over crushed graham crackers.
 + 3/4 cup canned peaches in juice|peaches|186
 + 2 graham cracker sheets, crushed|graham|28
@@ -321,7 +321,7 @@
 ~ Save the peach juice for a smoothie.
 ^ Use pineapple in place of peaches.
 
-@chia_pudding|Cocoa Chia Pudding|breakfast,snack|fridge|1|4|0|240|2|chocolate chia pudding
+@chia_pudding|Cocoa Chia Pudding|breakfast,snack,dessert|fridge|1|4|0|240|2|chocolate chia pudding
 = Chia seeds and cocoa that set into a spoonable pudding.
 + 3 tablespoons chia seeds|chia|36
 + 3/4 cup unsweetened soy milk|soy_milk|182
@@ -767,7 +767,7 @@
 ~ A food thermometer in the eggs should read 160°F.
 ^ Use mashed tofu in place of eggs and heat it until steaming.
 
-@mw_mug_banana_cake|Banana Oat Mug Cake|snack,breakfast|microwave|1|4|2|1|2|banana mug cake
+@mw_mug_banana_cake|Banana Oat Mug Cake|snack,breakfast,dessert|microwave|1|4|2|1|2|banana mug cake
 = A small banana cake made with oats and one egg.
 + 1/2 ripe banana|banana|59
 + 1 large egg|egg|50
@@ -826,7 +826,7 @@
 ~ Mashing some of the beans thickens the soup without cream.
 ^ Use chickpeas in place of white beans.
 
-@mw_cinnamon_apple|Warm Cinnamon Apple Bowl|snack,breakfast|microwave|1|4|3|0|2|baked cinnamon apples
+@mw_cinnamon_apple|Warm Cinnamon Apple Bowl|snack,breakfast,dessert|microwave|1|4|3|0|2|baked cinnamon apples
 = Soft apple slices with cinnamon, yogurt and granola.
 + 1 apple, sliced|apple|182
 + 1/2 teaspoon cinnamon|cinnamon|1.3
@@ -854,7 +854,7 @@
 ~ Cook frozen vegetables until they are hot all the way through.
 ^ Use peanuts in place of almonds.
 
-@mw_smores_graham|Microwave S'mores Dip Cup|snack|microwave|1|1|1|0|1|chocolate dip graham crackers
+@mw_smores_graham|Microwave S'mores Dip Cup|snack,dessert|microwave|1|1|1|0|1|chocolate dip graham crackers
 = Melted chocolate and peanut butter with graham crackers.
 + 2 tablespoons semisweet chocolate chips|chocolate_chips|20
 + 1 tablespoon peanut butter|peanut_butter|16
@@ -917,7 +917,7 @@
 ~ Refrigerate the tomatoes the night before and you can skip the chilling.
 ^ Leave out the bread for a thinner soup without wheat.
 
-@blender_pb_dates|Date and Peanut Butter Shake|snack,breakfast|blender|1|4|0|5|4|date shake
+@blender_pb_dates|Date and Peanut Butter Shake|snack,breakfast,dessert|blender|1|4|0|5|4|date shake
 = Dates sweeten this shake without added sugar.
 + 3 dates, pitted|dates|72
 + 2 tablespoons peanut butter|peanut_butter|32

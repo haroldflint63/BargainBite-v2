@@ -21,7 +21,7 @@ UPDATED = "2026-12-29"
 
 EQUIPMENT = {"fridge", "microwave", "kettle", "blender", "riceCooker", "airFryer",
              "stovetop", "oven"}
-MEALS = {"breakfast", "lunch", "dinner", "snack"}
+MEALS = {"breakfast", "lunch", "dinner", "snack", "dessert"}
 NUTRIENTS = ("kcal", "protein", "carbs", "fat", "fiber", "sodium")
 
 # Safe minimum temperatures from
@@ -235,7 +235,8 @@ def to_dart(recipes, foods, photos, videos):
                 + (", passive: true" if p["passive"] else "") + ")," for p in r["steps"]]
         out += ["    ],", f"    tip: {s(r['tip'])},", f"    swap: {s(r['swap'])},"]
         if video:
-            out += [f"    videoUrl: {s(video['url'])},", f"    videoCreator: {s(video['creator'])},"]
+            out += [f"    videoUrl: {s(video['url'])},", f"    videoTitle: {s(video['title'])},",
+                    f"    videoCreator: {s(video['creator'])},"]
         if photo.get("credit"):
             out += [f"    photoCredit: {s(photo['credit'])},", f"    photoPage: {s(photo['page'])},"]
         if r["id"] in DEALS:

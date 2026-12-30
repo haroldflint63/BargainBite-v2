@@ -2,7 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/:page(deals|ask|map|plan|recipes|savings|campus-intelligence|profile|demo|engineering)",
+      "source": "/:page(deals|ask|map|plan|savings|campus-intelligence|profile|demo|engineering)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/recipes/:open*",
       "destination": "/index.html"
     },
     {

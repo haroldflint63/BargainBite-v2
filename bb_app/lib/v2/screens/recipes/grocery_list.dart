@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
+import '../../data/bb_state.dart';
 import '../../data/money.dart';
+import '../../data/shopping.dart';
 import '../../planner/budget_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import 'shopping_list.dart';
 
 /// What to buy for a plan, with the price of each line and the total.
 class GroceryList extends StatelessWidget {
@@ -49,6 +53,25 @@ class GroceryList extends StatelessWidget {
             row(line.label, line.cents, BBText.body),
           Divider(color: c.divider),
           row('Total', plan.checkoutCents, BBText.bodyStrong),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              context.read<BBAppState>().addToShopping([
+                for (final line in plan.groceries)
+                  ShoppingItem(
+                    name: line.food.label,
+                    foodId: line.food.id,
+                    grams: line.gramsUsed,
+                  ),
+              ]);
+              showAddedToShopping(
+                  context,
+                  '${plan.groceries.length} items added to your grocery '
+                  'list.');
+            },
+            icon: const Icon(Icons.playlist_add_rounded, size: 20),
+            label: const Text('Add to my grocery list'),
+          ),
         ],
       ),
     );

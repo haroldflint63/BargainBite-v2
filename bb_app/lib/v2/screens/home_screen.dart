@@ -7,7 +7,8 @@ import '../data/models.dart';
 import '../data/recipes.dart';
 import '../recommend/food_option.dart';
 import '../recommend/recommender.dart';
-import '../router.dart';
+import '../recommend/today_rule.dart';
+import '../nav.dart';
 import '../shell.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
@@ -219,7 +220,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final tooTight = best.items.isEmpty && best.minutesFree != null;
     if (tooTight) best = recommender.recommend(ignoreTime: true);
     final all = tooTight ? best : recommender.recommend(ignoreTime: true);
-    final feels = recommender.situation.feelsLike;
 
     List<FoodTile> pick(bool Function(FoodOption o) test,
             [Recommendations? from]) =>
@@ -262,19 +262,17 @@ class _HomeScreenState extends State<HomeScreen> {
             onAction: () => nav.open(AppPage.profile),
           ),
         ),
-      if (state.forecast != null && (feels < 60 || feels > 80))
+      if (TodayRule.weather(state) case final rule?)
         FoodRow(
           title: 'For the weather',
-          note: feels < 60
-              ? 'It feels like ${feels.round()}°F, so these are served warm.'
-              : 'It feels like ${feels.round()}°F, so these need no heat.',
-          tiles: pick((o) => o.warm == (feels < 60)),
+          note: rule.note,
+          tiles: pick(rule.suits),
         ),
-      if (!tooTight && best.minutesFree != null)
+      if (TodayRule.beforeClass(state) case final rule? when !tooTight)
         FoodRow(
           title: 'Quick bites before class',
-          note: 'Ready in 10 minutes or less.',
-          tiles: pick((o) => (o.minutes ?? 99) <= 10, best),
+          note: rule.note,
+          tiles: pick(rule.suits, best),
         ),
       FoodRow(
         title: 'Campus deals',

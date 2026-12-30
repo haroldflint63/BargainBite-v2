@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../data/bb_state.dart';
 import '../../data/models.dart';
+import '../../nav.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/responsive_grid.dart';
 import 'recipe_image.dart';
 
 class RecipeSkeleton extends StatelessWidget {
@@ -87,6 +89,28 @@ class RecipeCard extends StatelessWidget {
       Positioned(right: 8, top: 8, child: FavoriteButton(recipe)),
     ]);
   }
+}
+
+/// Recipe cards that open their recipe.
+class RecipeGrid extends StatelessWidget {
+  const RecipeGrid(this.recipes, {super.key, this.minColumnWidth = 340});
+
+  final Iterable<Recipe> recipes;
+  final double minColumnWidth;
+
+  @override
+  Widget build(BuildContext context) => ResponsiveGrid(
+        gap: 16,
+        minColumnWidth: minColumnWidth,
+        children: [
+          for (final r in recipes)
+            RecipeCard(
+              key: ValueKey(r.id),
+              recipe: r,
+              onTap: () => context.read<AppNav>().openRecipe(r.id),
+            ),
+        ],
+      );
 }
 
 /// The simplest kitchen the recipe works in.

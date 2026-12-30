@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import 'agent/agent_tools.dart';
-import 'agent/ask_controller.dart';
-import 'agent/dining_agent.dart';
 import 'data/bb_state.dart';
-import 'router.dart';
+import 'nav.dart';
 import 'screens/ask_screen.dart';
 import 'screens/campus/campus_screen.dart';
 import 'screens/deals_screen.dart';
@@ -25,21 +22,13 @@ import 'widgets/bb_widgets.dart';
 /// The app's frame: a bottom bar on phones, a side bar on wider screens.
 /// Ctrl+K or Cmd+K opens the assistant from anywhere.
 class BBV2Shell extends StatefulWidget {
-  const BBV2Shell({super.key, this.nav});
-
-  final AppNav? nav;
+  const BBV2Shell({super.key});
 
   @override
   State<BBV2Shell> createState() => _BBV2ShellState();
 }
 
 class _BBV2ShellState extends State<BBV2Shell> {
-  late final _nav = widget.nav ?? AppNav();
-
-  late final _ask = AskController(
-    DiningAgent(tools: AgentTools(context.read<BBAppState>())),
-  );
-
   @override
   void initState() {
     super.initState();
@@ -50,20 +39,13 @@ class _BBV2ShellState extends State<BBV2Shell> {
     });
   }
 
-  @override
-  void dispose() {
-    _ask.dispose();
-    if (widget.nav == null) _nav.dispose();
-    super.dispose();
-  }
-
-  Widget _screen(AppPage page) => switch (page) {
+  static Widget _screen(AppPage page) => switch (page) {
         AppPage.home => const HomeScreen(),
         AppPage.deals => const DealsScreen(),
         AppPage.ask => const AskScreen(),
         AppPage.map => const MapScreen(),
         AppPage.plan => const MealPlanScreen(),
-        AppPage.recipes => RecipesScreen(onAsk: () => _nav.open(AppPage.ask)),
+        AppPage.recipes => const RecipesScreen(),
         AppPage.savings => const SavingsScreen(),
         AppPage.campus => const CampusScreen(),
         AppPage.profile => const ProfileScreen(),
@@ -76,48 +58,35 @@ class _BBV2ShellState extends State<BBV2Shell> {
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
     final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
-    void openAsk() => _nav.open(AppPage.ask);
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(value: _ask),
-        ChangeNotifierProvider.value(value: _nav),
-      ],
-      child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.keyK, meta: true): openAsk,
-          const SingleActivator(LogicalKeyboardKey.keyK, control: true):
-              openAsk,
-        },
-        child: Focus(
-          autofocus: true,
-          child: ListenableBuilder(
-            listenable: _nav,
-            builder: (context, _) {
-              final page = _nav.page;
-              final body = AnimatedSwitcher(
-                duration: BBTokens.fast,
-                child: Center(
-                  key: ValueKey(page),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: page.maxWidth),
-                    child: _screen(page),
-                  ),
-                ),
-              );
-              return Scaffold(
-                backgroundColor: c.bg,
-                body: wide
-                    ? Row(children: [
-                        _SideBar(selected: page, onSelect: _nav.open),
-                        Expanded(child: body),
-                      ])
-                    : body,
-                bottomNavigationBar: wide
-                    ? null
-                    : _BottomBar(selected: page, onSelect: _nav.open),
-              );
-            },
-          ),
+    final nav = context.watch<AppNav>();
+    void openAsk() => nav.open(AppPage.ask);
+    final body = AnimatedSwitcher(
+      duration: BBTokens.fast,
+      child: Center(
+        key: ValueKey(nav.page),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: nav.page.maxWidth),
+          child: _screen(nav.page),
+        ),
+      ),
+    );
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): openAsk,
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): openAsk,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: c.bg,
+          body: wide
+              ? Row(children: [
+                  _SideBar(selected: nav.page, onSelect: nav.open),
+                  Expanded(child: body),
+                ])
+              : body,
+          bottomNavigationBar:
+              wide ? null : _BottomBar(selected: nav.page, onSelect: nav.open),
         ),
       ),
     );

@@ -1,5 +1,9 @@
+import 'package:bb_app/v2/agent/agent_tools.dart';
+import 'package:bb_app/v2/agent/ask_controller.dart';
+import 'package:bb_app/v2/agent/dining_agent.dart';
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/csun_data.dart';
+import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/screens/ask_screen.dart';
 import 'package:bb_app/v2/screens/deals_screen.dart';
 import 'package:bb_app/v2/screens/meal_plan/course_form.dart';
@@ -27,8 +31,13 @@ Future<BBAppState> _pump(WidgetTester tester, Widget screen,
     forecast: _NoForecast(),
     clock: () => DateTime(2026, 9, 14, 8), // A Monday.
   );
-  await tester.pumpWidget(ChangeNotifierProvider.value(
-    value: state,
+  await tester.pumpWidget(MultiProvider(
+    providers: [
+      ChangeNotifierProvider.value(value: state),
+      ChangeNotifierProvider(create: (_) => AppNav()),
+      ChangeNotifierProvider(
+          create: (_) => AskController(DiningAgent(tools: AgentTools(state)))),
+    ],
     child: MaterialApp(theme: BBTheme.light(), home: screen),
   ));
   await tester.pump(const Duration(seconds: 2));

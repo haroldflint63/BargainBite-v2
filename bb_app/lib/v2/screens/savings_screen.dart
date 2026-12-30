@@ -5,7 +5,7 @@ import '../data/bb_state.dart';
 import '../data/csun_data.dart';
 import '../data/money.dart';
 import '../data/spending.dart';
-import '../router.dart';
+import '../nav.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/amount_bars.dart';
 import '../widgets/bar_chart.dart';

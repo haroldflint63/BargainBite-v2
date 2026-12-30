@@ -1,50 +1,95 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/amounts.dart';
 import '../../data/bb_state.dart';
 import '../../data/models.dart';
 import '../../data/recipe_catalog.g.dart';
+import '../../data/recipe_search.dart';
+import '../../nav.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
-import '../../widgets/video_frame.dart';
-import 'cook_screen.dart';
+import '../ask/ask_recipe_panel.dart';
+import 'add_to_plan_panel.dart';
 import 'log_meal_panel.dart';
 import 'recipe_card.dart';
 import 'recipe_image.dart';
+import 'recipe_video.dart';
+import 'shopping_list.dart';
 
 /// The full recipe: facts first, then ingredients, steps and the sources.
-class RecipeSheet extends StatelessWidget {
-  const RecipeSheet({super.key, required this.recipe});
+class RecipePage extends StatefulWidget {
+  const RecipePage(this.recipe, {super.key});
 
   final Recipe recipe;
 
-  static Future<void> show(BuildContext context, Recipe recipe) {
-    context.read<BBAppState>().markViewed(recipe.id);
-    return Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => RecipeSheet(recipe: recipe),
-    ));
+  @override
+  State<RecipePage> createState() => _RecipePageState();
+}
+
+class _RecipePageState extends State<RecipePage> {
+  static const _maxServings = 12;
+
+  Recipe get recipe => widget.recipe;
+
+  late int _servings = recipe.servings ?? 1;
+
+  /// How many times the written recipe this is.
+  double get _factor =>
+      recipe.servings == null ? 1 : _servings / recipe.servings!;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<BBAppState>().markViewed(recipe.id);
+    });
+  }
+
+  Future<void> _copyLink() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final link = Uri.base.resolve('${AppNav.recipeAddress(recipe.id)}');
+    await Clipboard.setData(ClipboardData(text: '$link'));
+    messenger.showSnackBar(const SnackBar(content: Text('Link copied.')));
   }
 
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    final conflict = context.watch<BBAppState>().rules.conflict(recipe);
+    final rules = context.watch<BBAppState>().rules;
+    final conflict = rules.conflict(recipe);
+    final related = relatedRecipes(recipe, rules);
     final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
-    final ingredients = _Ingredients(recipe);
+    final ingredients = _Ingredients(
+      recipe,
+      factor: _factor,
+      servings: _servings,
+      onServings: recipe.servings == null
+          ? null
+          : (n) => setState(() => _servings = n.clamp(1, _maxServings)),
+    );
     final method = _Method(recipe);
 
     return Scaffold(
       backgroundColor: c.bg,
       appBar: AppBar(
-        backgroundColor: c.bg,
-        foregroundColor: c.ink,
-        title: Text('Recipe', style: BBText.h3.copyWith(color: c.ink)),
-        actions: [FavoriteButton(recipe), const SizedBox(width: 12)],
+        title: const Text('Recipe'),
+        actions: [
+          IconButton(
+            tooltip: 'Copy a link to this recipe',
+            icon: const Icon(Icons.link_rounded),
+            onPressed: _copyLink,
+          ),
+          const SizedBox(width: 4),
+          FavoriteButton(recipe),
+          const SizedBox(width: 12),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
+          constraints: const BoxConstraints(maxWidth: 1000),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
             children: [
@@ -53,20 +98,7 @@ class RecipeSheet extends StatelessWidget {
               if (conflict != null) _conflictNote(c, conflict),
               _facts(c),
               const SizedBox(height: 16),
-              Wrap(spacing: 10, runSpacing: 10, children: [
-                if (recipe.method.isNotEmpty)
-                  FilledButton.icon(
-                    onPressed: () => CookScreen.open(context, recipe),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Start cooking'),
-                  ),
-                if (recipe.estimatedCost != null)
-                  OutlinedButton.icon(
-                    onPressed: () => LogMealPanel.show(context, recipe: recipe),
-                    icon: const Icon(Icons.check_rounded, size: 20),
-                    label: const Text('I made this'),
-                  ),
-              ]),
+              _actions(),
               const SizedBox(height: 28),
               if (wide)
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -79,9 +111,24 @@ class RecipeSheet extends StatelessWidget {
                 const SizedBox(height: 28),
                 method,
               ],
-              const SizedBox(height: 24),
-              if (recipe.videoId != null) RecipeVideo(recipe),
+              const SizedBox(height: 28),
+              if (recipe.videoId != null) ...[
+                _heading(c, 'Related video'),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: RecipeVideo(recipe),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               _details(c),
+              if (related.isNotEmpty) ...[
+                const SizedBox(height: 28),
+                _heading(c, 'Similar recipes'),
+                RecipeGrid(related, minColumnWidth: 220),
+              ],
             ],
           ),
         ),
@@ -116,8 +163,9 @@ class RecipeSheet extends StatelessWidget {
             AIBadge.highProtein(),
         ]),
         if (recipe.photoCredit case final credit?) ...[
-          const SizedBox(height: 12),
-          _Link('Photo of a similar dish: $credit', recipe.photoPage),
+          const SizedBox(height: 8),
+          _Link('Photo of a similar dish: $credit', recipe.photoPage,
+              quiet: true),
         ],
       ],
     );
@@ -152,16 +200,22 @@ class RecipeSheet extends StatelessWidget {
       );
 
   Widget _facts(BBColors c) {
+    String minutes(int? n) => n == null ? 'Not listed' : '$n min';
     final cost = recipe.estimatedCost;
+    final wait = recipe.passiveMinutes ?? 0;
     final facts = [
+      ('Per serving', cost == null ? 'Not listed' : 'About ${_dollars(cost)}'),
+      if (cost != null && _servings > 1)
+        ('For $_servings servings', 'About ${_dollars(cost * _servings)}'),
+      ('Preparation', minutes(recipe.prepMinutes)),
+      if (recipe.cookMinutes != 0) ('Cooking', minutes(recipe.cookMinutes)),
+      if (wait > 0) ('Waiting', wait >= 60 ? '${wait ~/ 60} h' : '$wait min'),
+      ('Difficulty', recipe.difficulty?.label ?? 'Not listed'),
+      ('Calories', '${recipe.calories ?? 'Not listed'}'),
       (
-        'Cost per serving',
-        cost == null ? 'Not listed' : 'About \$${cost.toStringAsFixed(2)}'
+        'Protein',
+        recipe.proteinGrams == null ? 'Not listed' : '${recipe.proteinGrams} g'
       ),
-      ('Time', recipeTime(recipe)),
-      ('Calories', _amount(recipe.calories, '')),
-      ('Protein', _amount(recipe.proteinGrams, ' g')),
-      ('Servings', _amount(recipe.servings, '')),
     ];
     return Wrap(spacing: 10, runSpacing: 10, children: [
       for (final (label, value) in facts)
@@ -181,8 +235,38 @@ class RecipeSheet extends StatelessWidget {
     ]);
   }
 
-  static String _amount(int? value, String unit) =>
-      value == null ? 'Not listed' : '$value$unit';
+  Widget _actions() => Wrap(spacing: 10, runSpacing: 10, children: [
+        if (recipe.method.isNotEmpty)
+          FilledButton.icon(
+            onPressed: () =>
+                context.read<AppNav>().cook(recipe.id, servings: _servings),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: const Text('Start cooking'),
+          ),
+        if (recipe.verification == RecipeVerification.calculated)
+          OutlinedButton.icon(
+            onPressed: () => AddToPlanPanel.show(context, recipe),
+            icon: const Icon(Icons.calendar_today_outlined, size: 18),
+            label: const Text('Add to meal plan'),
+          ),
+        OutlinedButton.icon(
+          onPressed: () =>
+              addMissingToShopping(context, recipe, factor: _factor),
+          icon: const Icon(Icons.shopping_basket_outlined, size: 20),
+          label: const Text('Add to grocery list'),
+        ),
+        if (recipe.estimatedCost != null)
+          OutlinedButton.icon(
+            onPressed: () => LogMealPanel.show(context, recipe: recipe),
+            icon: const Icon(Icons.check_rounded, size: 20),
+            label: const Text('I made this'),
+          ),
+        TextButton.icon(
+          onPressed: () => AskRecipePanel.show(context, recipe),
+          icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+          label: const Text('Ask about this recipe'),
+        ),
+      ]);
 
   Widget _details(BBColors c) {
     final allergens = recipe.allergens;
@@ -231,12 +315,13 @@ class RecipeSheet extends StatelessWidget {
               _line(
                 c,
                 food.label,
-                '${_money(food.packCents * item.grams! / food.packGrams)} of a '
-                '${_money(food.packCents.toDouble())} package',
+                '${_money(food.packCents * item.grams! * _factor / food.packGrams)}'
+                ' of a ${_money(food.packCents.toDouble())} package',
               ),
           _para(
               c,
-              'Estimates for the whole recipe, not store prices. '
+              'Estimates for $_servings '
+              '${_servings == 1 ? 'serving' : 'servings'}, not store prices. '
               '${_priceSource()} Buying full packages costs more on the first '
               'shop.'),
         ]),
@@ -263,9 +348,14 @@ class RecipeSheet extends StatelessWidget {
                 : 'Written for BargainByte. Costs and nutrition are worked out '
                     'from the ingredients. Times are estimates, and the recipe '
                     'has not had a formal kitchen test.'),
+        if (recipe.difficulty != null)
+          _para(
+              c,
+              'Easy means no stovetop or oven. With one of those, up to five '
+              'steps is medium, and more takes practice.'),
         if (recipe.sourceUrl != null)
           _Link('Open the original on ${recipe.sourceName}', recipe.sourceUrl),
-        if (recipe.updated case final date?) _para(c, 'Last updated $date.'),
+        if (recipe.updated case final date?) _para(c, 'Last checked $date.'),
         _para(
             c,
             'Housing rules on appliances vary. Check your license agreement '
@@ -286,7 +376,8 @@ class RecipeSheet extends StatelessWidget {
             'estimates.';
   }
 
-  static String _money(double cents) => '\$${(cents / 100).toStringAsFixed(2)}';
+  static String _dollars(double amount) => '\$${amount.toStringAsFixed(2)}';
+  static String _money(double cents) => _dollars(cents / 100);
 
   static Widget _para(BBColors c, String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
@@ -308,34 +399,81 @@ class RecipeSheet extends StatelessWidget {
 }
 
 class _Ingredients extends StatelessWidget {
-  const _Ingredients(this.recipe);
+  const _Ingredients(
+    this.recipe, {
+    required this.factor,
+    required this.servings,
+    required this.onServings,
+  });
 
   final Recipe recipe;
+  final double factor;
+  final int servings;
+
+  /// Null when the recipe does not say how many it serves.
+  final ValueChanged<int>? onServings;
 
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    final pantry = context.watch<BBAppState>().pantry;
-    bool have(RecipeIngredient item) =>
-        pantry.any((p) => p.foodId != null && p.foodId == item.foodId);
+    final pantry = context.watch<BBAppState>().pantryFoods;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _heading(c, 'Ingredients'),
+        if (onServings case final change?)
+          Row(children: [
+            IconButton.outlined(
+              tooltip: 'One serving less',
+              icon: const Icon(Icons.remove_rounded, size: 20),
+              onPressed: servings > 1 ? () => change(servings - 1) : null,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                    '$servings ${servings == 1 ? 'serving' : 'servings'}',
+                    style: BBText.bodyStrong.copyWith(color: c.ink)),
+              ),
+            ),
+            IconButton.outlined(
+              tooltip: 'One serving more',
+              icon: const Icon(Icons.add_rounded, size: 20),
+              onPressed: servings < _RecipePageState._maxServings
+                  ? () => change(servings + 1)
+                  : null,
+            ),
+          ]),
+        if (factor != 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'The steps, times and pan sizes are for ${recipe.servings} '
+              '${recipe.servings == 1 ? 'serving' : 'servings'}. More food '
+              'takes longer to heat.',
+              style: BBText.caption.copyWith(color: c.muted),
+            ),
+          ),
+        const SizedBox(height: 8),
         for (final item in recipe.items)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(
-                have(item) ? Icons.check_circle_rounded : Icons.circle_outlined,
+                pantry.contains(item.foodId)
+                    ? Icons.check_circle_rounded
+                    : Icons.circle_outlined,
                 size: 18,
-                color: have(item) ? c.good : c.muted,
-                semanticLabel: have(item) ? 'In your pantry' : null,
+                color: pantry.contains(item.foodId) ? c.good : c.muted,
+                semanticLabel:
+                    pantry.contains(item.foodId) ? 'In your pantry' : null,
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  item.optional ? '${item.text} (optional)' : item.text,
+                  '${scaleAmount(item.text, factor)}'
+                  '${item.optional ? ' (optional)' : ''}',
                   style: BBText.body.copyWith(color: c.ink),
                 ),
               ),
@@ -420,85 +558,6 @@ class _Method extends StatelessWidget {
   }
 }
 
-/// The YouTube player where the page can embed it, and a link everywhere.
-class RecipeVideo extends StatefulWidget {
-  const RecipeVideo(this.recipe, {super.key});
-
-  final Recipe recipe;
-
-  @override
-  State<RecipeVideo> createState() => _RecipeVideoState();
-}
-
-class _RecipeVideoState extends State<RecipeVideo> {
-  /// YouTube loads only when asked for.
-  bool _playing = false;
-
-  void _play() {
-    if (canEmbedVideo) {
-      setState(() => _playing = true);
-    } else {
-      launchUrl(Uri.parse(widget.recipe.videoUrl!));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = BBColors.of(context);
-    final recipe = widget.recipe;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _heading(c, 'Related video'),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(BBTokens.r16),
-          child: AspectRatio(
-            aspectRatio: 16 / 9,
-            child: _playing
-                ? videoFrame(recipe.videoId!, '${recipe.name} video')
-                : _poster(),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'By ${recipe.videoCreator ?? 'its YouTube creator'}. The video shows '
-          'a similar dish, so follow the amounts and steps written here.',
-          style: BBText.caption.copyWith(color: c.muted),
-        ),
-        _Link('Open on YouTube', recipe.videoUrl),
-        const SizedBox(height: 16),
-      ],
-    );
-  }
-
-  Widget _poster() => Material(
-        color: BBTokens.matadorBlack,
-        child: Semantics(
-          button: true,
-          label: 'Play video',
-          child: InkWell(
-            onTap: _play,
-            child: Stack(fit: StackFit.expand, children: [
-              Image.network(
-                widget.recipe.videoThumbnailUrl!,
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-              ),
-              const Center(
-                child: CircleAvatar(
-                  radius: 30,
-                  backgroundColor: Colors.white,
-                  child: Icon(Icons.play_arrow_rounded,
-                      size: 36, color: Colors.black),
-                ),
-              ),
-            ]),
-          ),
-        ),
-      );
-}
-
 class _Section extends StatelessWidget {
   const _Section({
     required this.title,
@@ -524,6 +583,7 @@ class _Section extends StatelessWidget {
           collapsedIconColor: c.muted,
           title: Text(title, style: BBText.h3.copyWith(color: c.ink)),
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          expandedAlignment: Alignment.centerLeft,
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: children,
         ),
@@ -533,16 +593,23 @@ class _Section extends StatelessWidget {
 }
 
 class _Link extends StatelessWidget {
-  const _Link(this.label, this.url);
+  const _Link(this.label, this.url, {this.quiet = false});
 
   final String label;
   final String? url;
 
+  /// For credits, which should not compete with the page.
+  final bool quiet;
+
   @override
   Widget build(BuildContext context) => TextButton.icon(
-        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.zero,
+          foregroundColor: quiet ? BBColors.of(context).muted : null,
+          textStyle: quiet ? BBText.caption : null,
+        ),
         onPressed: url == null ? null : () => launchUrl(Uri.parse(url!)),
-        icon: const Icon(Icons.open_in_new_rounded, size: 16),
-        label: Flexible(child: Text(label)),
+        icon: Icon(Icons.open_in_new_rounded, size: quiet ? 14 : 16),
+        label: Text(label),
       );
 }

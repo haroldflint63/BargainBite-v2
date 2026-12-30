@@ -5,7 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../data/bb_state.dart';
 import '../../data/conditions.dart';
 import '../../data/csun_data.dart';
-import '../../router.dart';
+import '../../nav.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/responsive_grid.dart';

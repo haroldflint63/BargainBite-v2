@@ -9,7 +9,7 @@ import '../campus/route_finder.dart';
 import '../campus/walk_planner.dart';
 import '../data/bb_state.dart';
 import '../data/csun_data.dart';
-import '../router.dart';
+import '../nav.dart';
 import '../services/device_location.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';

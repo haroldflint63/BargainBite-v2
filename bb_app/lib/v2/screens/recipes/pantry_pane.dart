@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../nav.dart';
 import '../../data/bb_state.dart';
 import '../../data/food_names.dart';
 import '../../data/models.dart';
@@ -14,7 +15,7 @@ import '../../widgets/responsive_grid.dart';
 import '../savings/receipt_screen.dart';
 import 'add_food_panel.dart';
 import 'recipe_card.dart';
-import 'recipe_sheet.dart';
+import 'shopping_list.dart';
 
 /// What is in the student's kitchen, and what it can make.
 class PantryPane extends StatelessWidget {
@@ -45,6 +46,8 @@ class PantryPane extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 12),
+        const ShoppingList(),
+        const SizedBox(height: 24),
         if (state.pantry.isEmpty)
           const EmptyState(
             icon: Icons.kitchen_outlined,
@@ -52,6 +55,8 @@ class PantryPane extends StatelessWidget {
             message: 'Add what you have, and recipes that use it appear here.',
           )
         else ...[
+          Text('In your pantry', style: BBText.h2.copyWith(color: c.ink)),
+          const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final item in state.pantry)
               InputChip(
@@ -75,7 +80,7 @@ class PantryPane extends StatelessWidget {
                     ? 'You have everything'
                     : 'Missing: ${m.missing.take(3).map(_label).join(', ')}'
                         '${m.missing.length > 3 ? ' and ${m.missing.length - 3} more' : ''}',
-                onTap: () => RecipeSheet.show(context, m.recipe),
+                onTap: () => context.read<AppNav>().openRecipe(m.recipe.id),
               ),
           ]),
         ],

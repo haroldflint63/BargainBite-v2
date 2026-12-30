@@ -1,90 +1,29 @@
 import 'package:flutter/material.dart';
 
+import 'nav.dart';
+import 'screens/recipes/cook_screen.dart';
+import 'screens/recipes/recipe_loader.dart';
+import 'screens/recipes/recipe_page.dart';
+import 'services/mealdb_service.dart';
 import 'theme/bb_theme.dart';
 
-/// Every page in the app, with the address it has on the web.
-enum AppPage {
-  home('', 'Home', Icons.home_outlined, maxWidth: 1180),
-  deals('deals', 'Deals', Icons.local_offer_outlined, maxWidth: 1080),
-  ask('ask', 'Ask AI', Icons.auto_awesome_outlined, maxWidth: 760),
-  map('map', 'Map', Icons.map_outlined),
-  plan('plan', 'Meal plan', Icons.calendar_today_outlined, maxWidth: 820),
-  recipes('recipes', 'Recipes', Icons.menu_book_outlined, maxWidth: 1180),
-  savings('savings', 'Savings', Icons.savings_outlined, maxWidth: 820),
-  campus('campus-intelligence', 'Campus Intelligence',
-      Icons.satellite_alt_outlined,
-      maxWidth: 1180),
-  profile('profile', 'Profile', Icons.person_outline_rounded, maxWidth: 760),
-  demo('demo', 'AI tour', Icons.play_circle_outline_rounded, maxWidth: 820),
-  engineering('engineering', 'Under the hood', Icons.insights_outlined,
-      maxWidth: 900),
-  satelliteLab('engineering/satellite-lab', 'Satellite lab',
-      Icons.satellite_alt_outlined,
-      maxWidth: 900, listed: false);
-
-  const AppPage(this.path, this.label, this.icon,
-      {this.maxWidth = double.infinity, this.listed = true});
-
-  final String path;
-  final String label;
-  final IconData icon;
-
-  /// Keeps lines readable on wide screens.
-  final double maxWidth;
-
-  /// Whether the menus show it. Others are reached from a page.
-  final bool listed;
-
-  static AppPage at(Uri uri) {
-    final path = uri.pathSegments.join('/');
-    return values.where((p) => p.path == path).firstOrNull ?? home;
-  }
-}
-
-/// Which page is open. The address bar follows it, and it follows the
-/// browser's back and forward buttons.
-class AppNav extends ChangeNotifier {
-  AppNav([this._page = AppPage.home]);
-
-  AppPage _page;
-  AppPage get page => _page;
-
-  String? _venue;
-
-  /// The place the map should open at, once.
-  String? takeVenue() {
-    final id = _venue;
-    _venue = null;
-    return id;
-  }
-
-  /// Opens [page]. The map can start at a [venue].
-  void open(AppPage page, {String? venue}) {
-    _venue = venue;
-    if (page == _page) return;
-    _page = page;
-    notifyListeners();
-  }
-}
-
-class AppRouteParser extends RouteInformationParser<AppPage> {
+class AppRouteParser extends RouteInformationParser<Uri> {
   const AppRouteParser();
 
   @override
-  Future<AppPage> parseRouteInformation(
-          RouteInformation routeInformation) async =>
-      AppPage.at(routeInformation.uri);
+  Future<Uri> parseRouteInformation(RouteInformation routeInformation) async =>
+      routeInformation.uri;
 
   @override
-  RouteInformation restoreRouteInformation(AppPage configuration) =>
-      RouteInformation(uri: Uri(path: '/${configuration.path}'));
+  RouteInformation restoreRouteInformation(Uri configuration) =>
+      RouteInformation(uri: configuration);
 }
 
-/// Shows [shell] for the open page. Recipes and other details are pushed over
-/// it with the ordinary [Navigator].
-class AppRouterDelegate extends RouterDelegate<AppPage>
-    with ChangeNotifier, PopNavigatorRouterDelegateMixin<AppPage> {
-  AppRouterDelegate(this.nav, this.shell) {
+/// Shows [shell] for the open page, with the open recipes over it. Panels are
+/// pushed with the ordinary [Navigator].
+class AppRouterDelegate extends RouterDelegate<Uri>
+    with ChangeNotifier, PopNavigatorRouterDelegateMixin<Uri> {
+  AppRouterDelegate(this.nav, {required this.shell}) {
     nav.addListener(notifyListeners);
   }
 
@@ -95,26 +34,57 @@ class AppRouterDelegate extends RouterDelegate<AppPage>
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey();
 
   @override
-  AppPage get currentConfiguration => nav.page;
+  Uri get currentConfiguration => nav.address;
 
   @override
-  Future<void> setNewRoutePath(AppPage configuration) async {
-    navigatorKey.currentState?.popUntil((route) => route.isFirst);
-    nav.open(configuration);
+  Future<void> setNewRoutePath(Uri configuration) async {
+    // Closes panels that belong to what was open before.
+    navigatorKey.currentState?.popUntil((route) => route.settings is Page);
+    nav.goTo(configuration);
+  }
+
+  String get _title {
+    final name = switch (nav.recipes.lastOrNull) {
+      final id? => findRecipe(id)?.name ?? 'Recipe',
+      null when nav.section != RecipeSection.discover => nav.section.label,
+      null => nav.page.label,
+    };
+    return nav.page == AppPage.home && nav.recipes.isEmpty
+        ? 'BargainByte: food and budget planning for CSUN students'
+        : '$name | BargainByte';
   }
 
   @override
   Widget build(BuildContext context) => Title(
-        title: nav.page == AppPage.home
-            ? 'BargainByte: food and budget planning for CSUN students'
-            : '${nav.page.label} | BargainByte',
+        title: _title,
         color: BBTokens.csunRed,
         child: Navigator(
           key: navigatorKey,
-          pages: [MaterialPage(child: shell)],
-          onDidRemovePage: (_) {},
+          pages: [
+            MaterialPage(child: shell),
+            for (final id in nav.recipes)
+              MaterialPage(
+                key: ValueKey(id),
+                child: RecipeLoader(id, builder: RecipePage.new),
+              ),
+            if (nav.cooking)
+              MaterialPage(
+                key: _cookKey,
+                child: RecipeLoader(nav.recipes.last, builder: CookScreen.new),
+              ),
+          ],
+          onDidRemovePage: (page) {
+            switch (page.key) {
+              case _cookKey:
+                nav.stopCooking();
+              case ValueKey<String>(:final value):
+                nav.closeRecipe(value);
+            }
+          },
         ),
       );
+
+  static const _cookKey = ValueKey(true);
 
   @override
   void dispose() {

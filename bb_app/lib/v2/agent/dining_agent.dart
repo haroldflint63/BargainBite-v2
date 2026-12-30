@@ -85,15 +85,22 @@ class DiningAgent {
   /// Finished turns, in the format the model expects.
   final List<Map<String, dynamic>> _history = [];
 
-  Stream<AgentEvent> ask(String question) async* {
+  /// [about] says what is on the student's screen. It comes from the app, so
+  /// its numbers count as facts.
+  Stream<AgentEvent> ask(String question, {String? about}) async* {
     if (replyWithoutModel(question) case final reply?) {
       yield AgentAnswer(text: reply, source: AnswerSource.safety);
       return;
     }
     final turn = <Map<String, dynamic>>[
-      {'role': 'user', 'content': question},
+      {
+        'role': 'user',
+        'content': about == null ? question : '$about\n\n$question',
+      },
     ];
-    final facts = Facts()..addText(question);
+    final facts = Facts()
+      ..addText(question)
+      ..addText(about ?? '');
     for (final message in _history) {
       final content = message['content'] as String;
       switch (message['role']) {

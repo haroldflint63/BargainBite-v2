@@ -187,7 +187,7 @@ class PantryItem {
   final String? foodId;
   final DateTime? useBy;
 
-  /// How it was added: typed, barcode, receipt or photo.
+  /// How it was added: typed, barcode, receipt, photo or list.
   final String source;
 
   Map<String, dynamic> toJson() => {
@@ -204,6 +204,36 @@ class PantryItem {
             useBy: DateTime.tryParse('${json['use_by']}'),
             source: json['source'] as String? ?? 'typed',
           ),
+        _ => null,
+      };
+}
+
+/// A recipe the student put in the weekly plan.
+class MealPick {
+  const MealPick({
+    required this.day,
+    required this.meal,
+    required this.recipeId,
+  });
+
+  /// 0 is Monday.
+  final int day;
+
+  /// Breakfast, Lunch, Snack or Dinner.
+  final String meal;
+  final String recipeId;
+
+  Map<String, dynamic> toJson() =>
+      {'day': day, 'meal': meal, 'recipe': recipeId};
+
+  static MealPick? fromJson(Object? json) => switch (json) {
+        {
+          'day': final int day,
+          'meal': final String meal,
+          'recipe': final String recipe,
+        }
+            when day >= 0 && day <= 6 =>
+          MealPick(day: day, meal: meal, recipeId: recipe),
         _ => null,
       };
 }

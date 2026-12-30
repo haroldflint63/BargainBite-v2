@@ -9,6 +9,7 @@ import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/data/models.dart';
 import 'package:bb_app/v2/data/student_data.dart';
+import 'package:bb_app/v2/planner/week_planner.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -283,6 +284,50 @@ void main() {
       expect(state.savedThisWeek, 6.75);
       state.undoClasses();
       expect(state.classes.any((c) => c.label == label), isTrue);
+    });
+
+    test('planning a meal waits for the student and needs a free slot',
+        () async {
+      final state = BBAppState()..clearClasses();
+      final tools = AgentTools(state);
+      const oats = {'recipe': 'Overnight Protein Oats', 'day': 1};
+      final plan =
+          await tools.run('propose_plan_meal', {...oats, 'meal': 'breakfast'});
+      expect(plan.action!.description,
+          'Plan Overnight Protein Oats for Tuesday breakfast, every week');
+      expect(state.picks, isEmpty);
+      plan.action!.apply();
+      expect(state.weekPlan.days[1].whereType<DormMeal>().first.recipe.name,
+          'Overnight Protein Oats');
+
+      final dinner =
+          await tools.run('propose_plan_meal', {...oats, 'meal': 'dinner'});
+      expect(dinner.action, isNull);
+      expect(dinner.data['error'], contains('It fits Monday breakfast'));
+
+      state.setRules(diet: Diet.vegan);
+      final eggs = await tools.run('propose_plan_meal',
+          {'recipe': 'Microwave Mug Eggs', 'day': 1, 'meal': 'breakfast'});
+      expect(eggs.data['error'], contains('does not fit the profile'));
+    });
+
+    test('groceries for a recipe leave out what is in the pantry', () async {
+      final state = BBAppState();
+      final tools = AgentTools(state);
+      const salad = {'recipe': 'Chickpea Lemon Salad'};
+      final all = await tools.run('propose_grocery_items', salad);
+      expect(all.action!.description, contains('chickpeas'));
+      expect(state.shopping, isEmpty);
+
+      state.addPantryItems([
+        const PantryItem(name: 'Chickpeas', foodId: 'chickpeas'),
+      ]);
+      final rest = await tools.run('propose_grocery_items', salad);
+      expect(rest.action!.description, isNot(contains('chickpeas')));
+      rest.action!.apply();
+      expect(state.shopping, isNotEmpty);
+      final list = (await tools.run('get_pantry', {})).data['grocery_list'];
+      expect(list, [for (final item in state.shopping) item.label]);
     });
 
     test('match the schemas the server gives the model', () async {

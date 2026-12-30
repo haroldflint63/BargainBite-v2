@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../nav.dart';
+import '../../data/bb_state.dart';
 import '../../data/csun_data.dart';
 import '../../data/models.dart';
 import '../../planner/week_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../recipes/recipe_image.dart';
-import '../recipes/recipe_sheet.dart';
 
 /// One day of the week: its classes and the meals planned around them.
 class DayCard extends StatelessWidget {
@@ -29,16 +31,6 @@ class DayCard extends StatelessWidget {
   final List<MealSlot> slots;
   final ValueChanged<ClassBlock> onEditClass;
   final ValueChanged<ClassBlock> onRemoveClass;
-
-  static const _names = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +55,7 @@ class DayCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(_names[day],
+                        Text(WeekPlan.longDayNames[day],
                             style: BBText.h3.copyWith(color: c.ink)),
                         const SizedBox(height: 2),
                         Text(
@@ -102,7 +94,7 @@ class DayCard extends StatelessWidget {
                         if (slots.isEmpty)
                           Text('No gap is long enough for a meal.',
                               style: BBText.body.copyWith(color: c.muted)),
-                        for (final slot in slots) _MealRow(slot),
+                        for (final slot in slots) _MealRow(day, slot),
                       ],
                     ),
                   )
@@ -149,8 +141,9 @@ class DayCard extends StatelessWidget {
 }
 
 class _MealRow extends StatelessWidget {
-  const _MealRow(this.slot);
+  const _MealRow(this.day, this.slot);
 
+  final int day;
   final MealSlot slot;
 
   @override
@@ -174,6 +167,10 @@ class _MealRow extends StatelessWidget {
         ),
     };
     final next = slot.nextClass;
+    final picked = switch (slot) {
+      DormMeal(:final picked) => picked,
+      CampusMeal() => false,
+    };
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -190,11 +187,25 @@ class _MealRow extends StatelessWidget {
                   style: BBText.caption.copyWith(color: c.muted)),
               Text(slot.title, style: BBText.bodyStrong.copyWith(color: c.ink)),
               Text(details, style: BBText.caption.copyWith(color: c.muted)),
-              if (next != null)
+              if (next != null && slot.minutesToNextClass! <= 120)
                 Text(
                     '${next.label} starts ${slot.minutesToNextClass} minutes '
                     'later',
                     style: BBText.caption.copyWith(color: c.muted)),
+              if (picked)
+                Row(children: [
+                  const AIBadge(
+                      label: 'Your choice', icon: Icons.push_pin_outlined),
+                  IconButton(
+                    tooltip: slot.mealName == 'Snack'
+                        ? 'Remove this snack'
+                        : 'Let the planner choose this meal',
+                    icon: Icon(Icons.close_rounded, size: 18, color: c.muted),
+                    onPressed: () => context
+                        .read<BBAppState>()
+                        .removePick(day, slot.mealName),
+                  ),
+                ]),
             ],
           ),
         ),
@@ -206,7 +217,7 @@ class _MealRow extends StatelessWidget {
     return switch (slot) {
       DormMeal(:final recipe) => InkWell(
           borderRadius: BorderRadius.circular(BBTokens.r12),
-          onTap: () => RecipeSheet.show(context, recipe),
+          onTap: () => context.read<AppNav>().openRecipe(recipe.id),
           child: row,
         ),
       CampusMeal() => row,

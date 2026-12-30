@@ -4,6 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../data/models.dart';
+import '../data/recipes.dart';
+
+/// The recipe called [id], when the app already has it.
+Recipe? findRecipe(String id) =>
+    SampleRecipes.byId(id) ?? MealDbService.instance._known[id];
+
+/// Whether [id] is one of ours, or looks like one from TheMealDB.
+bool isRecipeId(String id) =>
+    SampleRecipes.byId(id) != null || RegExp(r'^mdb_\d+$').hasMatch(id);
 
 /// Free recipe API — TheMealDB (https://www.themealdb.com/api.php).
 /// No API key required for the public test endpoint ("1"). Each meal
@@ -24,9 +33,8 @@ class MealDbService {
 
   final http.Client _client;
   List<Recipe> _cache = const [];
+  final _known = <String, Recipe>{};
   Future<List<Recipe>>? _inFlight;
-
-  List<Recipe> get cached => _cache;
 
   /// Fetches four meals from each category. Callers that arrive while a fetch
   /// is running share it. Throws only when nothing at all could be loaded.
@@ -51,9 +59,7 @@ class MealDbService {
       final stubs = await _filterByCategory(category);
       for (final stub in stubs.take(4)) {
         try {
-          final full = await _lookupById('${stub['idMeal']}');
-          final recipe =
-              full == null ? null : _toRecipe(full, category: category);
+          final recipe = await byId('mdb_${stub['idMeal']}');
           if (recipe != null) recipes.add(recipe);
         } catch (e) {
           debugPrint('[MealDb] recipe ${stub['idMeal']} failed: $e');
@@ -63,6 +69,16 @@ class MealDbService {
       debugPrint('[MealDb] $category failed: $e');
     }
     return recipes;
+  }
+
+  /// The recipe called [id], such as "mdb_52772", or null when TheMealDB has
+  /// no such recipe.
+  Future<Recipe?> byId(String id) async {
+    if (_known[id] case final recipe?) return recipe;
+    final meal = await _lookupById(id.substring(id.indexOf('_') + 1));
+    final recipe = meal == null ? null : _toRecipe(meal);
+    if (recipe != null) _known[id] = recipe;
+    return recipe;
   }
 
   Future<List<Map<String, dynamic>>> _filterByCategory(String c) async {
@@ -87,7 +103,7 @@ class MealDbService {
     return meals.first as Map<String, dynamic>;
   }
 
-  Recipe? _toRecipe(Map<String, dynamic> m, {required String category}) {
+  Recipe? _toRecipe(Map<String, dynamic> m) {
     final id = (m['idMeal'] as String?) ?? '';
     final name = (m['strMeal'] as String?)?.trim();
     final image = (m['strMealThumb'] as String?)?.trim();

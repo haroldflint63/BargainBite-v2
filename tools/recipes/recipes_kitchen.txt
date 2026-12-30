@@ -398,7 +398,7 @@
 ~ Leave space between the pieces so they brown and do not steam.
 ^ Use chickpeas in place of tofu.
 
-@ov_oat_bars|Baked Banana Oat Bars|breakfast,snack|oven|6|8|25|15|6|banana oat bars
+@ov_oat_bars|Baked Banana Oat Bars|breakfast,snack,dessert|oven|6|8|25|15|6|banana oat bars
 = Six breakfast bars from pantry staples.
 + 3 ripe bananas|banana|354
 + 2 cups rolled oats|oats|160

@@ -8,6 +8,7 @@ import '../../data/bb_state.dart';
 import '../../data/food_names.dart';
 import '../../data/money.dart';
 import '../../data/student_data.dart';
+import '../../nav.dart';
 import '../../services/receipt_service.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/amount_bars.dart';
@@ -137,13 +138,23 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
         ));
     }
     final messenger = ScaffoldMessenger.of(context);
+    final nav = context.read<AppNav>();
     Navigator.pop(context);
+    final toPantry = _kind != _Kind.meal && _forPantry.isNotEmpty;
     messenger.showSnackBar(SnackBar(
-        content: Text(_kind == _Kind.meal
-            ? 'Meal saved.'
-            : _forPantry.isEmpty
-                ? 'Receipt saved.'
-                : 'Receipt saved, and your pantry is up to date.')));
+      content: Text(_kind == _Kind.meal
+          ? 'Meal saved.'
+          : toPantry
+              ? 'Receipt saved, and your pantry is up to date.'
+              : 'Receipt saved.'),
+      action: toPantry
+          ? SnackBarAction(
+              label: 'See recipes',
+              onPressed: () =>
+                  nav.open(AppPage.recipes, section: RecipeSection.pantry),
+            )
+          : null,
+    ));
   }
 
   @override

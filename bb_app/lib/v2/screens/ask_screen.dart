@@ -1,14 +1,12 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../config/app_config.dart';
 import '../agent/ask_controller.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/responsive_grid.dart';
+import 'ask/ask_composer.dart';
 import 'ask/ask_turn_view.dart';
-import 'ask/voice_button.dart';
 
 /// Chat with the dining agent. Shows each lookup as it happens.
 class AskScreen extends StatefulWidget {
@@ -30,30 +28,12 @@ class AskScreen extends StatefulWidget {
 }
 
 class _AskScreenState extends State<AskScreen> {
-  final _input = TextEditingController();
-  final _focus = FocusNode();
   final _scroll = ScrollController();
 
   @override
   void dispose() {
-    _input.dispose();
-    _focus.dispose();
     _scroll.dispose();
     super.dispose();
-  }
-
-  Future<void> _send(String text) async {
-    final ask = context.read<AskController>();
-    if (ask.busy || text.trim().isEmpty) return;
-    _input.clear();
-    // On the web, the browser field loses focus when the page changes under it
-    // but Flutter does not notice. Letting go here makes the next focus real.
-    _focus.unfocus();
-    await ask.ask(text);
-    // Phones keep the keyboard closed so that it does not cover the answer.
-    if (mounted && MediaQuery.sizeOf(context).width >= BBBreakpoints.wide) {
-      _focus.requestFocus();
-    }
   }
 
   void _scrollToEnd() {
@@ -95,7 +75,7 @@ class _AskScreenState extends State<AskScreen> {
                 ),
               Expanded(
                 child: turns.isEmpty
-                    ? _welcome(c)
+                    ? _welcome(c, ask)
                     // Not a lazy list: that would rebuild old turns, and replay
                     // their entrance, each time they scroll back into view.
                     : SingleChildScrollView(
@@ -115,7 +95,10 @@ class _AskScreenState extends State<AskScreen> {
                         ),
                       ),
               ),
-              _composer(c, ask.busy),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: AskComposer(onSend: ask.ask),
+              ),
             ]),
           ),
         ),
@@ -123,7 +106,7 @@ class _AskScreenState extends State<AskScreen> {
     );
   }
 
-  Widget _welcome(BBColors c) {
+  Widget _welcome(BBColors c, AskController ask) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
       children: [
@@ -138,7 +121,7 @@ class _AskScreenState extends State<AskScreen> {
               button: true,
               child: GlassCard(
                 padding: const EdgeInsets.all(16),
-                onTap: () => _send(text),
+                onTap: () => ask.ask(text),
                 child: Row(children: [
                   Icon(icon, size: 20, color: c.brand),
                   const SizedBox(width: 12),
@@ -158,54 +141,6 @@ class _AskScreenState extends State<AskScreen> {
           style: BBText.caption.copyWith(color: c.muted),
         ),
       ],
-    );
-  }
-
-  Widget _composer(BBColors c, bool busy) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-      child: Container(
-        padding: const EdgeInsets.only(left: 16, right: 6),
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(BBTokens.r24),
-          border: Border.all(color: c.divider),
-        ),
-        child: Row(children: [
-          Expanded(
-            child: TextField(
-              controller: _input,
-              focusNode: _focus,
-              maxLength: 400,
-              textInputAction: TextInputAction.send,
-              onSubmitted: _send,
-              decoration: InputDecoration(
-                hintText: 'Ask about food, recipes or your week',
-                hintStyle: BBText.body.copyWith(color: c.muted),
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                counterText: '',
-              ),
-              style: BBText.body.copyWith(color: c.ink),
-            ),
-          ),
-          if (kIsWeb && AppConfig.hasAiProxy && !busy)
-            VoiceButton(onText: _send),
-          IconButton(
-            tooltip: 'Send',
-            onPressed: busy ? null : () => _send(_input.text),
-            icon: busy
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Icon(Icons.arrow_upward_rounded, color: c.brand),
-          ),
-        ]),
-      ),
     );
   }
 }

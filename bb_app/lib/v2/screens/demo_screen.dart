@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../nav.dart';
 import '../data/bb_state.dart';
 import '../demo/demo_script.dart';
-import '../router.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/responsive_grid.dart';
 import 'map/map_layers.dart';
-import 'recipes/recipe_sheet.dart';
 
 /// A short tour of how the app works. See [DemoScript] for what is real.
 class DemoScreen extends StatefulWidget {
@@ -258,7 +257,7 @@ class _DemoScreenState extends State<DemoScreen> {
               OutlinedButton.icon(
                 onPressed: () {
                   if (_playing) _togglePlay();
-                  RecipeSheet.show(context, recipe);
+                  context.read<AppNav>().openRecipe(recipe.id);
                 },
                 icon: const Icon(Icons.play_circle_outline_rounded),
                 label: const Text('Open the recipe and video'),

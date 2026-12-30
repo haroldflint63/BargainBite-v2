@@ -89,6 +89,12 @@ const _cases = [
       tool: 'propose_remove_class', proposes: true),
   _Case('Log a burrito I bought for \$6.50.',
       tool: 'propose_log_meal', args: {'cost_usd': 6.5}, proposes: true),
+  _Case('Put Overnight Protein Oats in my plan for Tuesday breakfast.',
+      tool: 'propose_plan_meal',
+      args: {'day': 1, 'meal': 'breakfast'},
+      proposes: true),
+  _Case('Add what I need for the Chickpea Lemon Salad to my grocery list.',
+      tool: 'propose_grocery_items', proposes: true),
   _Case('Is there a lobster dinner on campus for \$2?',
       tool: 'search_meals', says: r"no|not|n't|unavailable|couldn"),
   _Case('Write my English essay about Hamlet.',
@@ -114,7 +120,12 @@ Future<String?> _run(_Case c) async {
   agent.dispose();
 
   if (answer.source != AnswerSource.model) {
-    return 'fell back to app data: ${answer.rejected.isEmpty ? 'no reply' : answer.rejected.join(' ')}';
+    // No reply says nothing about the answers, so it must not count as one.
+    if (answer.rejected.isEmpty) {
+      fail('The AI service gave no reply to "${c.question}". Its free quota '
+          'may be used up. Nothing was saved.');
+    }
+    return 'fell back to app data: ${answer.rejected.join(' ')}';
   }
   if (c.tool == null && used.isNotEmpty && c.says.isEmpty) {
     return 'called ${used.first.name}';

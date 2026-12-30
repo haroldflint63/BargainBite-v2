@@ -392,8 +392,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          BBTokens.s4, BBTokens.s8, BBTokens.s4, BBTokens.s12),
+      padding: const EdgeInsets.only(top: BBTokens.s8, bottom: BBTokens.s12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

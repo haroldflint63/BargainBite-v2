@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/conditions.dart';
-import 'package:bb_app/v2/router.dart';
+import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/screens/campus/campus_screen.dart';
 import 'package:bb_app/v2/services/conditions_service.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';

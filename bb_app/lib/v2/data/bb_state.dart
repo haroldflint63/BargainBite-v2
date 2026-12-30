@@ -12,6 +12,7 @@ import 'deals_repository.dart';
 import 'local_store.dart';
 import 'models.dart';
 import 'sample_data.dart';
+import 'shopping.dart';
 import 'student_data.dart';
 
 /// Everything the student has told the app, plus the deals and the forecast.
@@ -87,6 +88,12 @@ class BBAppState extends ChangeNotifier {
     if (saved['pantry'] case final List<dynamic> rows) {
       _pantry.addAll(rows.map(PantryItem.fromJson).whereType<PantryItem>());
     }
+    if (saved['shopping'] case final List<dynamic> rows) {
+      _shopping.addAll(rows.map(ShoppingItem.fromJson).whereType());
+    }
+    if (saved['picks'] case final List<dynamic> rows) {
+      _picks.addAll(rows.map(MealPick.fromJson).whereType());
+    }
     if (saved['classes'] case final List<dynamic> rows) {
       _exampleSchedule = saved['example_schedule'] == true;
       _classes
@@ -127,6 +134,8 @@ class BBAppState extends ChangeNotifier {
         'meals': [for (final m in _mealLogs) m.toJson()],
         'receipts': [for (final r in _receipts) r.toJson()],
         'pantry': [for (final p in _pantry) p.toJson()],
+        'shopping': [for (final s in _shopping) s.toJson()],
+        'picks': [for (final p in _picks) p.toJson()],
         'example_schedule': _exampleSchedule,
         'classes': [for (final c in _classes) classToRow(c)],
       };
@@ -413,6 +422,44 @@ class BBAppState extends ChangeNotifier {
     _changed();
   }
 
+  // ---- Grocery list ----
+  final List<ShoppingItem> _shopping = [];
+  List<ShoppingItem> get shopping => List.unmodifiable(_shopping);
+
+  /// Adds [items]. More of a food already on the list raises its amount.
+  void addToShopping(Iterable<ShoppingItem> items) {
+    for (final item in items) {
+      final at = _shopping.indexWhere((s) => !s.bought && s.sameAs(item));
+      if (at < 0) {
+        _shopping.add(item);
+      } else {
+        _shopping[at] =
+            _shopping[at].copyWith(grams: _shopping[at].grams + item.grams);
+      }
+    }
+    _changed();
+  }
+
+  void setBought(ShoppingItem item, bool bought) {
+    _shopping[_shopping.indexOf(item)] = item.copyWith(bought: bought);
+    _changed();
+  }
+
+  void removeFromShopping(ShoppingItem item) {
+    _shopping.remove(item);
+    _changed();
+  }
+
+  /// Moves what was bought from the list to the pantry.
+  void putAwayShopping() {
+    final bought = _shopping.where((s) => s.bought).toList();
+    _shopping.removeWhere((s) => s.bought);
+    addPantryItems([
+      for (final item in bought)
+        PantryItem(name: item.name, foodId: item.foodId, source: 'list'),
+    ]);
+  }
+
   // ---- Deals ----
   bool _initialLoad = true;
   bool get initialLoad => _initialLoad;
@@ -487,7 +534,31 @@ class BBAppState extends ChangeNotifier {
               (c) => c.courseId != exceptCourse && c.overlaps(day, start, end))
           .firstOrNull;
 
-  WeekPlan get weekPlan {
+  // ---- Meals the student chose for the plan ----
+  final List<MealPick> _picks = [];
+  List<MealPick> get picks => List.unmodifiable(_picks);
+
+  /// Puts a recipe in the plan every week, in place of one chosen before.
+  void pickMeal(MealPick pick) {
+    _picks
+      ..removeWhere((p) => p.day == pick.day && p.meal == pick.meal)
+      ..add(pick);
+    _changed();
+  }
+
+  void removePick(int day, String meal) {
+    _picks.removeWhere((p) => p.day == day && p.meal == meal);
+    _changed();
+  }
+
+  WeekPlan get weekPlan => _planner.plan();
+
+  /// The meals this week that [recipe] suits and leaves time for.
+  List<({int day, String meal, int minute, MealSlot? now})> slotsFor(
+          Recipe recipe) =>
+      _planner.slotsFor(recipe);
+
+  WeekPlanner get _planner {
     final monday = mondayOf(now());
     return WeekPlanner(
       classes: [
@@ -497,7 +568,8 @@ class BBAppState extends ChangeNotifier {
       goal: _goal,
       preferDorm: _preferDormCooking,
       rules: _rules,
-    ).plan();
+      picks: _picks,
+    );
   }
 
   /// The next class from now, looking up to a week ahead.
@@ -617,6 +689,8 @@ class BBAppState extends ChangeNotifier {
     _mealLogs.clear();
     _receipts.clear();
     _pantry.clear();
+    _shopping.clear();
+    _picks.clear();
     _classes
       ..clear()
       ..addAll(SampleData.schedule);

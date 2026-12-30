@@ -965,8 +965,6 @@ const catalogRecipes = <Recipe>[
     tip:
         'Wrap the finished burrito in a paper towel if you are eating it on the way to class. Do not microwave foil.',
     swap: 'Use pinto beans or refried beans in place of black beans.',
-    videoUrl: 'https://www.youtube.com/watch?v=dzfQU3mXFSw',
-    videoCreator: 'Plant Based Jess',
     photoCredit: 'jeffreyw, CC BY 2.0, cropped',
     photoPage: 'https://www.flickr.com/photos/7927684@N03/6247525003',
     dealId: 'mercado_burrito',
@@ -1020,6 +1018,8 @@ const catalogRecipes = <Recipe>[
     tip: 'Slice the banana in the morning so it does not brown.',
     swap: 'Use soy milk in place of 2% milk.',
     videoUrl: 'https://www.youtube.com/watch?v=m-3SdAiq904',
+    videoTitle:
+        'The Protein Overnight Oats I Ate Every Day For The Last 2 Years',
     videoCreator: 'Felu - Fit by cooking',
     photoCredit: 'VirtualSteve, CC BY-SA 2.5, cropped',
     photoPage: 'https://commons.wikimedia.org/wiki/File:Muesli.jpg',
@@ -1078,8 +1078,6 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'This makes two servings. Refrigerate the second one within 2 hours.',
     swap: 'Use canned chicken in place of the chickpeas.',
-    videoUrl: 'https://www.youtube.com/watch?v=Lkn99CpPJg8',
-    videoCreator: 'Yeung Man Cooking',
     dealId: 'usu_rice_bowl',
     updated: '2026-12-29',
   ),
@@ -1133,6 +1131,7 @@ const catalogRecipes = <Recipe>[
     swap:
         'Leave out the cheddar for a dairy-free version, and use water in place of the milk.',
     videoUrl: 'https://www.youtube.com/watch?v=rDfZyDKgZxc',
+    videoTitle: '5 Minute Breakfast - Scrambled Eggs in a Mug',
     videoCreator: 'TheCooknShare',
     photoCredit: 'Takeaway, CC BY-SA 3.0, cropped',
     photoPage: 'https://commons.wikimedia.org/wiki/File:Scrambed_eggs.jpg',
@@ -1198,8 +1197,10 @@ const catalogRecipes = <Recipe>[
         'Half the seasoning packet still tastes full and cuts the salt. To add an egg, use one that is already hard-boiled: hot water poured from a kettle does not cook a raw egg reliably.',
     swap:
         'Use shelled edamame that has been cooked already in place of the tofu.',
-    videoUrl: 'https://www.youtube.com/watch?v=gCW1hVAebWU',
-    videoCreator: 'Binging with Babish',
+    videoUrl: 'https://www.youtube.com/watch?v=1lUHCuLbHUc',
+    videoTitle:
+        'Ramen Noodles Kettle Only Quick & Easy Meal! (Vegan, wholegrain, healthier)',
+    videoCreator: 'Vegan Style Cooking',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -1245,6 +1246,7 @@ const catalogRecipes = <Recipe>[
     tip: 'Freeze ripe bananas in pieces for a thicker smoothie.',
     swap: 'Use soy milk in place of 2% milk.',
     videoUrl: 'https://www.youtube.com/watch?v=iBYFAlgVbOw',
+    videoTitle: 'Muscle Building Shake:  Peanut Butter Banana Protein Shake',
     videoCreator: 'leanbodylifestyle',
     photoCredit: 'Personal Creations, CC BY 2.0, cropped',
     photoPage:
@@ -1299,6 +1301,7 @@ const catalogRecipes = <Recipe>[
     tip: 'Eat it soon after rolling so the chips stay crisp.',
     swap: 'Use plain Greek yogurt in place of the mayonnaise.',
     videoUrl: 'https://www.youtube.com/watch?v=zAyvDHy7ntw',
+    videoTitle: 'How To Make Tuna Salad | easy & delicious tuna salad recipe!',
     videoCreator: 'Casual Cooking',
     updated: '2026-12-29',
   ),
@@ -1743,7 +1746,7 @@ const catalogRecipes = <Recipe>[
     fatGrams: 21,
     fiberGrams: 4,
     sodiumMg: 9,
-    meals: ['snack', 'breakfast'],
+    meals: ['snack', 'breakfast', 'dessert'],
     allergens: [Allergen.milk, Allergen.peanuts, Allergen.soy],
     vegetarian: true,
     vegan: false,
@@ -1763,6 +1766,10 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'If the mixture crumbles, add a teaspoon of water and mix again.',
     swap: 'Use maple syrup in place of honey.',
+    videoUrl: 'https://www.youtube.com/watch?v=Zno69LcJFr8',
+    videoTitle:
+        'No Bake Peanut Butter/ Oatmeal Energy Bites- The Lazy Girls Kitchen',
+    videoCreator: 'The Lazy Girl\'s Kitchen',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -1826,7 +1833,7 @@ const catalogRecipes = <Recipe>[
     fatGrams: 8,
     fiberGrams: 4,
     sodiumMg: 152,
-    meals: ['snack'],
+    meals: ['snack', 'dessert'],
     allergens: [Allergen.treenuts, Allergen.wheat],
     vegetarian: true,
     vegan: false,
@@ -2112,7 +2119,7 @@ const catalogRecipes = <Recipe>[
     fatGrams: 15,
     fiberGrams: 15,
     sodiumMg: 77,
-    meals: ['breakfast', 'snack'],
+    meals: ['breakfast', 'snack', 'dessert'],
     allergens: [Allergen.soy],
     vegetarian: true,
     vegan: true,
@@ -2136,6 +2143,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'The second stir is what keeps the seeds from clumping.',
     swap: 'Use 2% milk in place of soy milk.',
+    videoUrl: 'https://www.youtube.com/watch?v=CgpV99C9Ab4',
+    videoTitle: 'Healthy Chocolate Chia Seed Pudding Recipe',
+    videoCreator: 'JoyFoodSunshine',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -2182,6 +2192,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Make two jars at once to cover two mornings.',
     swap: 'Use soy milk in place of the milk and yogurt.',
+    videoUrl: 'https://www.youtube.com/watch?v=X6V8aG0lN9E',
+    videoTitle: 'Apple Cinnamon Overnight Oats | What\'s Cooking?',
+    videoCreator: 'What\'s Cooking? with Rolling Harvest',
     photoCredit: 'Shisma, CC BY 4.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Apple_cinnamon_oatmeal_5.jpg',
@@ -2535,6 +2548,10 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Rinse the chickpeas with hot tap water first if you want them warm.',
     swap: 'Use bulgur in place of couscous and wait about 20 minutes.',
+    videoUrl: 'https://www.youtube.com/watch?v=FImw5ifz77I',
+    videoTitle:
+        'How to Steam Couscous using the Kettle #couscous #mealprep #healthyeating',
+    videoCreator: 'Try Less Meat',
     photoCredit: 'Luca Nebuloni from Milan, Italy, CC BY 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Couscous_with_vegetables_(6177185023).jpg',
@@ -2973,6 +2990,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Do not skip the pricking. Steam needs a way out.',
     swap: 'Use chili beans or salsa in place of baked beans.',
+    videoUrl: 'https://www.youtube.com/watch?v=ejOkZBSlB3U',
+    videoTitle: 'How To Bake a Potato in the Microwave',
+    videoCreator: 'Casual Cooking',
     photoCredit: 'Renee Comet (photographer), Public domain, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:BakedPotatoWithButter.jpg',
@@ -3027,6 +3047,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Large sweet potatoes take longer. Add 1 minute at a time.',
     swap: 'Leave out the yogurt for a vegan meal.',
+    videoUrl: 'https://www.youtube.com/watch?v=vOBeX92KbcM',
+    videoTitle: 'How to Microwave a Sweet Potato',
+    videoCreator: 'Chef Jessica Formicola from Savory Experiments',
     photoCredit: 'FitTasteTic, CC BY-SA 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Baked_Sweet_Potato_on_Salad.jpg',
@@ -3079,6 +3102,10 @@ const catalogRecipes = <Recipe>[
     tip:
         'A microwave quesadilla is soft, not crisp. Use a skillet if you want crunch.',
     swap: 'Use black beans mashed with a fork in place of refried beans.',
+    videoUrl: 'https://www.youtube.com/watch?v=zKw5BAWnsC0',
+    videoTitle:
+        'Microwaveable Black Bean Quesadillas: Springfield Family Center Veggie Guide',
+    videoCreator: 'Springfield Family Center',
     photoCredit: 'Cayobo, CC BY 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Carnitas_and_Black_Bean_Quesadilla,_Key_West_Florida_2022.jpg',
@@ -3134,6 +3161,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Stand the mug on a plate. Pasta water can boil over.',
     swap: 'Add frozen peas with the milk for a vegetable.',
+    videoUrl: 'https://www.youtube.com/watch?v=v5Q6898y7sk',
+    videoTitle: 'Microwave MAC N CHEESE In a MUG #withme',
+    videoCreator: 'Simply Mamá Cooks',
     photoCredit: 'Sumeet Jain from San Francisco, USA, CC BY-SA 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Macaroni_and_cheese_(2)_(cropped).jpg',
@@ -3189,6 +3219,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Stirring between bursts cooks the egg evenly.',
     swap: 'Use edamame in place of egg.',
+    videoUrl: 'https://www.youtube.com/watch?v=ZT9Db5N2WgA',
+    videoTitle: 'Microwave Egg Fried Rice In 6 Minutes!!',
+    videoCreator: 'Nish Kitchen',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -3741,7 +3774,7 @@ const catalogRecipes = <Recipe>[
     fatGrams: 6,
     fiberGrams: 4,
     sodiumMg: 200,
-    meals: ['snack', 'breakfast'],
+    meals: ['snack', 'breakfast', 'dessert'],
     allergens: [Allergen.egg, Allergen.milk, Allergen.soy],
     vegetarian: true,
     vegan: false,
@@ -3767,6 +3800,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'If the center is still wet, add 15 seconds at a time.',
     swap: 'Use raisins in place of chocolate chips.',
+    videoUrl: 'https://www.youtube.com/watch?v=T4qcwwB2vyw',
+    videoTitle: 'Banana Bread Mug Cake Recipe | 5 MINUTES ONLY',
+    videoCreator: 'The Baking Bomb',
     photoCredit: 'Acabashi, CC BY-SA 4.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Raspberry_cake_mug_of_tea_at_Hatfield_Heath_Festival_2023_lighter.jpg',
@@ -3953,7 +3989,7 @@ const catalogRecipes = <Recipe>[
     fatGrams: 4,
     fiberGrams: 6,
     sodiumMg: 35,
-    meals: ['snack', 'breakfast'],
+    meals: ['snack', 'breakfast', 'dessert'],
     allergens: [Allergen.milk, Allergen.treenuts],
     vegetarian: true,
     vegan: false,
@@ -4060,7 +4096,7 @@ const catalogRecipes = <Recipe>[
     fatGrams: 17,
     fiberGrams: 3,
     sodiumMg: 149,
-    meals: ['snack'],
+    meals: ['snack', 'dessert'],
     allergens: [Allergen.milk, Allergen.peanuts, Allergen.soy, Allergen.wheat],
     vegetarian: true,
     vegan: false,
@@ -4279,6 +4315,9 @@ const catalogRecipes = <Recipe>[
     tip:
         'Refrigerate the tomatoes the night before and you can skip the chilling.',
     swap: 'Leave out the bread for a thinner soup without wheat.',
+    videoUrl: 'https://www.youtube.com/watch?v=avJs_FyfAVc',
+    videoTitle: 'Gazpacho Recipe - Spanish Cold Tomato Soup',
+    videoCreator: 'The Cooking Foodie',
     photoCredit: 'Bocadorada, CC BY-SA 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Gazpacho_Cazuela_Barro.jpg',
@@ -4306,7 +4345,7 @@ const catalogRecipes = <Recipe>[
     fatGrams: 21,
     fiberGrams: 9,
     sodiumMg: 97,
-    meals: ['snack', 'breakfast'],
+    meals: ['snack', 'breakfast', 'dessert'],
     allergens: [Allergen.peanuts, Allergen.soy],
     vegetarian: true,
     vegan: true,
@@ -4647,6 +4686,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Dry chickpeas get crisp. Wet ones pop and steam.',
     swap: 'Use hummus in place of yogurt.',
+    videoUrl: 'https://www.youtube.com/watch?v=8dm6hhzUyzY',
+    videoTitle: 'Crispy Air Fryer Chickpeas! Cheap and Easy Snack',
+    videoCreator: 'In the Kitchen With Emily',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -4698,6 +4740,9 @@ const catalogRecipes = <Recipe>[
     tip: 'Cut the wedges the same size so they finish together.',
     swap:
         'Use sweet potatoes in place of russets and start checking after 14 minutes.',
+    videoUrl: 'https://www.youtube.com/watch?v=25zqcQRwWuA',
+    videoTitle: 'Homemade Air Fryer Potato Wedges [Easy & Crispy]',
+    videoCreator: 'Simply Air Fryer',
     photoCredit: 'Moheen Reeyad, CC BY-SA 4.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Potato_wedges_(164510).jpg',
@@ -4758,6 +4803,10 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Press the tofu for 5 minutes under a heavy book wrapped in a towel.',
     swap: 'Use chickpeas in place of tofu.',
+    videoUrl: 'https://www.youtube.com/watch?v=4t-u0BmEifE',
+    videoTitle:
+        'Crispy Air Fryer Tofu | Easy, Flavorful & Oil-Free Option! 🍽️✨',
+    videoCreator: 'Toni Okamoto',
     photoCredit: 'Simmer + Sauce, CC BY 3.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Smokey_Millet_Super_Grain_Bowl_With_Crispy_Tofu.jpg',
@@ -4866,6 +4915,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Start checking at 9 minutes if your fillets are thin.',
     swap: 'Use firm tofu in place of salmon.',
+    videoUrl: 'https://www.youtube.com/watch?v=PHU9NRTuEHs',
+    videoTitle: 'Air-Fryer Salmon',
+    videoCreator: 'Taste of Home',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -4922,6 +4974,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Serve over rice, or freeze a portion.',
     swap: 'Use white beans in place of chickpeas.',
+    videoUrl: 'https://www.youtube.com/watch?v=ZPLxo2uaxIo',
+    videoTitle: 'QUICK and EASY Chickpea CURRY Recipe – IN 20 Minutes',
+    videoCreator: 'Backyard Chef',
     photoCredit: 'Billjones94, CC BY-SA 4.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Simple_chana_masala.jpg',
@@ -4975,6 +5030,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Add a splash of pasta water if the sauce is too thick.',
     swap: 'Leave out the parmesan for a vegan dinner.',
+    videoUrl: 'https://www.youtube.com/watch?v=aFedYlVemcg',
+    videoTitle: 'Cheap and Easy: Vegan Lentil Spaghetti Bolognese Recipe',
+    videoCreator: 'Animal Aid',
     photoCredit: 'Superbass, CC BY-SA 3.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Spaghetti_Bolognese_Lokal_K.jpg',
@@ -5035,6 +5093,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Chilled rice fries better than fresh rice, which steams.',
     swap: 'Use tofu in place of egg.',
+    videoUrl: 'https://www.youtube.com/watch?v=1zPT3TF551E',
+    videoTitle: 'Veggie and Egg Fried Rice - Better than Takeout',
+    videoCreator: 'TheCooknShare',
     photoCredit: 'Vyacheslav Argenberg, CC BY 4.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Malapascua,_Vegetable_fried_rice,_Philippines.jpg',
@@ -5098,6 +5159,10 @@ const catalogRecipes = <Recipe>[
     tip:
         'Use a clean plate and knife after handling raw chicken, and wash your hands.',
     swap: 'Use tofu in place of chicken.',
+    videoUrl: 'https://www.youtube.com/watch?v=VsEEIAkKiRM',
+    videoTitle:
+        'Chicken And Broccoli Stir Fry | Chicken stir fry with vegetable',
+    videoCreator: 'Cook! Stacey Cook',
     photoCredit: 'Ginny, CC BY-SA 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Ginger_chicken_(3168342551).jpg',
@@ -5156,6 +5221,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Freeze the leftover turkey mixture for another night.',
     swap: 'Use black beans in place of turkey.',
+    videoUrl: 'https://www.youtube.com/watch?v=4DyT22dSd7Q',
+    videoTitle: 'Simple Ground Turkey Tacos- Everyday Food with Sarah Carey',
+    videoCreator: 'Everyday Food',
     photoCredit: 'Renee Comet (photographer), Public domain, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Taco.jpg',
@@ -5217,6 +5285,10 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Chili freezes well. Cool it in shallow containers first.',
     swap: 'Use a third can of beans in place of beef.',
+    videoUrl: 'https://www.youtube.com/watch?v=ZJxI_RTQcB8',
+    videoTitle:
+        'Easy Chili Con Carne (One Pot & So Flavorful) | Best Chili Recipe',
+    videoCreator: 'The Cooking Foodie',
     photoCredit: 'cyclonebill from Copenhagen, Denmark, CC BY-SA 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Chili_con_carne_(4431800858).jpg',
@@ -5279,6 +5351,10 @@ const catalogRecipes = <Recipe>[
     tip:
         'Cook the yolks until firm if you are pregnant or have a weakened immune system.',
     swap: 'Use chickpeas in place of eggs.',
+    videoUrl: 'https://www.youtube.com/watch?v=ifWWRZSWS18',
+    videoTitle:
+        'Shakshuka Recipe (Eggs Poached in Spicy Tomato Pepper Sauce) | Food Wishes',
+    videoCreator: 'Food Wishes',
     photoCredit: 'Calliopejen1, CC BY-SA 3.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Shakshuka_by_Calliopejen1.jpg',
@@ -5336,6 +5412,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Chill the patties for 15 minutes if they feel loose.',
     swap: 'Use kidney beans in place of black beans.',
+    videoUrl: 'https://www.youtube.com/watch?v=Ws9DPXVbeFA',
+    videoTitle: 'The Best Black Bean Burger Recipe',
+    videoCreator: 'Inspired Taste',
     photoCredit: 'Ella Olsson from Stockholm, Sweden, CC BY 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Bunless_Black_Bean_Burger_(45653618851).jpg',
@@ -5451,6 +5530,10 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Stirring often keeps the pasta from sticking to the pot.',
     swap: 'Use white beans in place of chickpeas.',
+    videoUrl: 'https://www.youtube.com/watch?v=s07VzMMzs9A',
+    videoTitle:
+        'Pasta with Chickpeas Recipe - Pasta e Ceci - Video tutorial recipe',
+    videoCreator: 'Alessandras Food is Love',
     photoCredit: 'Alice Wiegand, CC BY-SA 4.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Pasta_e_ceci_(Anelli)_2.jpg',
@@ -5505,6 +5588,10 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'These noodles are good cold the next day.',
     swap: 'Use maple syrup in place of honey for a vegan version.',
+    videoUrl: 'https://www.youtube.com/watch?v=c74VvaHLsEE',
+    videoTitle:
+        'Thai Peanut Noodles | Thai Peanut Noodles Recipe | Thai Noodles Recipe',
+    videoCreator: 'Yum',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -5558,6 +5645,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Keep the pancakes small. Large ones tear when you flip them.',
     swap: 'Use strawberries in place of maple syrup.',
+    videoUrl: 'https://www.youtube.com/watch?v=HLx3058fSpo',
+    videoTitle: 'Oatmeal Banana Pancakes',
+    videoCreator: 'Cooking with Coit',
     photoCredit: 'Andy Li, CC0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Nutella_Banana_Pancakes_-_Laughing_Dog_2026-08-25.jpg',
@@ -5672,6 +5762,9 @@ const catalogRecipes = <Recipe>[
     tip: 'Line the pan with parchment paper for easier cleanup.',
     swap:
         'Use chickpeas in place of chicken and add them for the last 15 minutes.',
+    videoUrl: 'https://www.youtube.com/watch?v=kw_fTsvvXv8',
+    videoTitle: 'How To Bake Sheet Pan Chicken Thighs With Veggies',
+    videoCreator: 'Jenna Passaro | Sip Bite Go',
     photoCredit: 'Daderot, CC0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Chicken_and_vegetables,_roasted_-_Massachusetts.jpg',
@@ -5727,6 +5820,10 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'This makes four servings, so it covers dinner and three lunches.',
     swap: 'Use tofu mashed with a little salt in place of cottage cheese.',
+    videoUrl: 'https://www.youtube.com/watch?v=pSyF2U9iGOA',
+    videoTitle:
+        'Baked Ziti | How to make bake Ziti | Ziti no meat | Video Recipe',
+    videoCreator: 'Alessandras Food is Love',
     photoCredit: 'Prayitno, CC BY 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Baked_Ziti_(13966884849).jpg',
@@ -5803,7 +5900,7 @@ const catalogRecipes = <Recipe>[
     fatGrams: 12,
     fiberGrams: 6,
     sodiumMg: 6,
-    meals: ['breakfast', 'snack'],
+    meals: ['breakfast', 'snack', 'dessert'],
     allergens: [Allergen.milk, Allergen.peanuts, Allergen.soy],
     vegetarian: true,
     vegan: false,
@@ -5830,6 +5927,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Wrap the bars one by one and freeze some for later.',
     swap: 'Use raisins in place of chocolate chips.',
+    videoUrl: 'https://www.youtube.com/watch?v=RkwrhfZ4LpQ',
+    videoTitle: 'Banana Oatmeal Bars',
+    videoCreator: 'HappyHealthy',
     photoCredit: 'LironOmri12, CC0, cropped',
     photoPage: 'https://commons.wikimedia.org/wiki/File:Granola_bars.jpg',
     updated: '2026-12-29',
@@ -5883,6 +5983,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Trim a thin slice off the round side of each pepper so it sits flat.',
     swap: 'Leave out the cheddar for a vegan version.',
+    videoUrl: 'https://www.youtube.com/watch?v=t1fBDzMg7WM',
+    videoTitle: 'Rice & Black Beans Stuffed Bell Peppers',
+    videoCreator: 'CHATAKO Homemade delicious and tasty recipes',
     photoCredit: 'Mark Bonica, CC BY 2.0, cropped',
     photoPage:
         'https://commons.wikimedia.org/wiki/File:Quinoa_stuffed_peppers.jpg',
@@ -6058,6 +6161,9 @@ const catalogRecipes = <Recipe>[
     tip:
         'Many kimchi brands contain fish or shrimp. Read the label if you avoid them.',
     swap: 'Use tofu in place of egg.',
+    videoUrl: 'https://www.youtube.com/watch?v=nKJ-2DIU2vo',
+    videoTitle: 'Kimchi Fried Rice Recipe',
+    videoCreator: 'El Mundo Eats',
     photoCredit: 'Sharon Ang, CC0, cropped',
     photoPage: 'https://commons.wikimedia.org/wiki/File:Kimchi_fried_rice.jpg',
     updated: '2026-12-29',

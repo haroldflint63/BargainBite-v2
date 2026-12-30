@@ -2,13 +2,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../nav.dart';
 import '../data/bb_state.dart';
 import '../data/csun_data.dart';
 import '../recommend/food_option.dart';
 import '../recommend/recommender.dart';
 import '../recommend/why_panel.dart';
 import '../screens/recipes/recipe_image.dart';
-import '../screens/recipes/recipe_sheet.dart';
 import '../theme/bb_theme.dart';
 import 'bb_widgets.dart';
 import 'deal_card.dart';
@@ -25,7 +25,7 @@ class FoodTile extends StatelessWidget {
   static const width = 248.0;
 
   void _open(BuildContext context) => switch (option.recipe) {
-        final recipe? => RecipeSheet.show(context, recipe),
+        final recipe? => context.read<AppNav>().openRecipe(recipe.id),
         null => DealSheet.show(context, option.deal!),
       };
 
@@ -156,13 +156,16 @@ class FoodRow extends StatelessWidget {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 14,
-              children: [
-                for (final tile in tiles)
-                  SizedBox(width: FoodTile.width, child: tile),
-              ],
+            // Cards in a row share one height.
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  for (final tile in tiles)
+                    SizedBox(width: FoodTile.width, child: tile),
+                ],
+              ),
             ),
           ),
         ],

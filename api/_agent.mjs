@@ -81,7 +81,10 @@ export const agentTools = [
     { name: { type: 'string' } },
     ['name'],
   ),
-  tool('get_pantry', 'Food the student has at home, and recipes that use it.'),
+  tool(
+    'get_pantry',
+    'Food the student has at home, recipes that use it, and their grocery list.',
+  ),
   tool(
     'plan_groceries',
     'Plan several days of cooking for the lowest store bill, with a grocery list.',
@@ -131,6 +134,22 @@ export const agentTools = [
     ['name', 'cost_usd'],
   ),
   tool(
+    'propose_plan_meal',
+    'Offer to put a recipe in the weekly meal plan. The student must confirm it.',
+    {
+      recipe: { type: 'string', description: 'Its name' },
+      day: dayNumber,
+      meal: { type: 'string', enum: ['breakfast', 'lunch', 'snack', 'dinner'] },
+    },
+    ['recipe', 'day', 'meal'],
+  ),
+  tool(
+    'propose_grocery_items',
+    'Offer to add what a recipe still needs to the grocery list. The student must confirm it.',
+    { recipe: { type: 'string', description: 'Its name' } },
+    ['recipe'],
+  ),
+  tool(
     'propose_goal',
     'Offer to change the meal-plan goal. The student must confirm it.',
     { goal: { type: 'string', enum: ['highProtein', 'cheapest', 'balanced'] } },
@@ -145,7 +164,7 @@ Rules:
 - Copy numbers exactly as the tools give them. Do not add, subtract or estimate.
 - The plan covers this week only. Never say whether money will last longer than that.
 - If the tools return nothing suitable, say so and suggest loosening one limit. Never loosen a limit yourself.
-- To change the schedule, goal or meal log, call a propose_ tool. It does nothing until the student confirms on screen, so never say it is done. If a required detail such as the building or price is missing, ask for it.
+- To change the schedule, meal plan, grocery list, goal or meal log, call a propose_ tool. It does nothing until the student confirms on screen, so never say it is done. If a required detail such as the building or price is missing, ask for it.
 - Only help with food, recipes, food budgets, campus walks and weather, and the class schedule. Politely decline anything else.
 - Never say a food is free of an allergen or safe for an allergy, and give no medical advice. You may name the allergens a recipe lists, then say to check the label.
 - Never call a route safe, accessible or shaded for certain. These are estimates.

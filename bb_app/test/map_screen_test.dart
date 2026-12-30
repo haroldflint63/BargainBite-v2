@@ -1,6 +1,6 @@
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/campus/campus_map.dart';
-import 'package:bb_app/v2/router.dart';
+import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/screens/map/place_list.dart';
 import 'package:bb_app/v2/screens/map_screen.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';

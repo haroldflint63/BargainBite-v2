@@ -1,10 +1,10 @@
-import 'package:bb_app/v2/data/bb_state.dart';
+import 'package:bb_app/v2/data/money.dart';
 import 'package:bb_app/v2/screens/recipes/budget_pane.dart';
-import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+
+import 'support/pump_page.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -19,18 +19,9 @@ void main() {
   for (final width in [390.0, 1200.0]) {
     testWidgets('plans within the budget or says why not, $width wide',
         (tester) async {
-      tester.view
-        ..physicalSize = Size(width, 4000)
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(ChangeNotifierProvider(
-        create: (_) => BBAppState(),
-        child: MaterialApp(
-          theme: BBTheme.light(),
-          home:
-              const Scaffold(body: SingleChildScrollView(child: BudgetPane())),
-        ),
-      ));
+      await TestPage().pump(tester,
+          const Scaffold(body: SingleChildScrollView(child: BudgetPane())),
+          size: Size(width, 4000));
 
       await plan(tester, 'lots');
       expect(find.textContaining('Enter a budget'), findsOneWidget);
@@ -43,7 +34,10 @@ void main() {
       expect(find.text('Grocery list'), findsOneWidget);
 
       await plan(tester, '60');
-      expect(find.textContaining('15 meals for'), findsOneWidget);
+      final heading =
+          tester.widget<Text>(find.textContaining('15 meals for')).data!;
+      final cents = parseDollars(heading.split(' ').last)!;
+      expect(find.text(formatCents(6000 - cents)), findsOneWidget);
       expect(find.text('Day 5'), findsOneWidget);
     });
   }

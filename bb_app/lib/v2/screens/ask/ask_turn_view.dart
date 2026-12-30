@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../nav.dart';
 import '../../agent/agent_tools.dart';
 import '../../agent/ask_controller.dart';
 import '../../agent/dining_agent.dart';
@@ -11,7 +13,6 @@ import '../../widgets/motion.dart';
 import '../../widgets/responsive_grid.dart';
 import '../recipes/grocery_list.dart';
 import '../recipes/recipe_card.dart';
-import '../recipes/recipe_sheet.dart';
 
 /// One question, the lookups it needed, and its answer.
 class AskTurnView extends StatelessWidget {
@@ -124,7 +125,7 @@ class AskTurnView extends StatelessWidget {
               RecipeCard(
                 key: ValueKey(recipe.id),
                 recipe: recipe,
-                onTap: () => RecipeSheet.show(context, recipe),
+                onTap: () => context.read<AppNav>().openRecipe(recipe.id),
               ),
           ]),
         ),

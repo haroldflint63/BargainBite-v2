@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/demo/demo_script.dart';
-import 'package:bb_app/v2/router.dart';
+import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/satellite/imaging_passes.dart';
 import 'package:bb_app/v2/satellite/orbit.dart';
 import 'package:bb_app/v2/screens/demo_screen.dart';

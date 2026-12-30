@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 
 import '../../config/app_config.dart';
 import '../data/bb_state.dart';
+import '../data/recipes.dart';
+import '../data/student_data.dart';
 import '../data/csun_data.dart';
 import '../data/models.dart';
 import '../planner/calendar_export.dart';
@@ -233,6 +235,36 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
     );
   }
 
+  /// A recipe the student chose that the plan can no longer use.
+  Widget _unplaced(BBAppState state, MealPick pick) {
+    final c = BBColors.of(context);
+    final recipe = SampleRecipes.byId(pick.recipeId);
+    final when = '${WeekPlan.longDayNames[pick.day]}, '
+        '${pick.meal.toLowerCase()}';
+    final conflict = recipe == null ? null : state.rules.conflict(recipe);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GlassCard(
+        borderColor: c.warn,
+        child: Row(children: [
+          Expanded(
+            child: Text(
+              recipe == null
+                  ? 'The recipe you chose for $when no longer exists.'
+                  : '${recipe.name} was left out of $when. '
+                      '${conflict ?? 'Your classes leave too little time'}.',
+              style: BBText.body.copyWith(color: c.ink),
+            ),
+          ),
+          TextButton(
+            onPressed: () => state.removePick(pick.day, pick.meal),
+            child: const Text('Remove'),
+          ),
+        ]),
+      ),
+    );
+  }
+
   Widget _exampleNote(BBAppState state) {
     final c = BBColors.of(context);
     return GlassCard(
@@ -291,6 +323,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
             ),
         ]),
         const SizedBox(height: 12),
+        for (final pick in plan.unplaced) _unplaced(state, pick),
         for (var day = 0; day < 7; day++)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
