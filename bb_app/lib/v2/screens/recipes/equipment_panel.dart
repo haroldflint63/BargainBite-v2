@@ -34,7 +34,9 @@ class _EquipmentPanelState extends State<EquipmentPanel> {
         );
     return PanelBody(title: 'What can you use?', children: [
       const SizedBox(height: 4),
-      Text('Recipes that need anything you leave out are hidden.',
+      Text(
+          'Recipes that need anything you leave out are hidden. Without a '
+          'fridge, that includes food that must stay cold.',
           style: BBText.body.copyWith(color: c.muted)),
       const SizedBox(height: 12),
       Wrap(spacing: 8, runSpacing: 8, children: [

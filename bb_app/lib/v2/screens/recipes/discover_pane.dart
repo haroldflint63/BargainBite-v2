@@ -41,6 +41,9 @@ class _DiscoverPaneState extends State<DiscoverPane> {
 
   /// Recipe ids by relevance, best first, for each search already ranked.
   final Map<String, List<String>> _rankings = {};
+
+  /// Searches that only compared words, because the server did not answer.
+  final _byWords = <String>{};
   Timer? _debounce;
 
   @override
@@ -79,21 +82,22 @@ class _DiscoverPaneState extends State<DiscoverPane> {
   Future<void> _rank() async {
     final state = context.read<BBAppState>();
     final key = _searchKey;
-    if (!_rankings.containsKey(key)) {
+    if (!_rankings.containsKey(key) || _byWords.contains(key)) {
       final watch = Stopwatch()..start();
-      final ranked = await _retriever.rankByMeaning(key);
+      final (:recipes, :byMeaning) = await _retriever.search(key);
       if (!mounted) return;
-      if (ranked != null) {
-        state.addTime(UsageTime.recipeSearch, watch.elapsed);
-        setState(() => _rankings[key] = [for (final r in ranked) r.id]);
-      }
+      if (byMeaning) state.addTime(UsageTime.recipeSearch, watch.elapsed);
+      setState(() {
+        _rankings[key] = [for (final r in recipes) r.id];
+        byMeaning ? _byWords.remove(key) : _byWords.add(key);
+      });
     }
     state.count(UsageCount.searches);
     if (_results(state.rules).isEmpty) state.count(UsageCount.emptySearches);
   }
 
-  /// Word matches, plus the closest matches by meaning once ranked. A filter
-  /// always applies, however close the match is.
+  /// Recipes with every word, plus the closest ones once they are ranked. A
+  /// filter always applies, however close the match is.
   List<Recipe> _results(FoodRules rules) {
     final ranking = _rankings[_searchKey];
     final closest = ranking?.take(6).toSet() ?? const <String>{};
@@ -149,6 +153,12 @@ class _DiscoverPaneState extends State<DiscoverPane> {
           if (!_query.isEmpty)
             TextButton(onPressed: _clear, child: const Text('Clear filters')),
         ]),
+        if (_byWords.contains(_searchKey))
+          Text(
+            'Search by meaning is not available right now, so this only '
+            'compared words. Try the name of a dish or an ingredient.',
+            style: BBText.caption.copyWith(color: c.muted),
+          ),
         const SizedBox(height: 12),
         if (results.isEmpty)
           const EmptyState(

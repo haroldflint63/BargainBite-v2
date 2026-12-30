@@ -1,12 +1,19 @@
 // Every outside service is blocked in these tests. The app must say what is
 // missing and keep working.
-import { expect, notice, open, test, text } from './app.mjs';
+import { expect, notice, open, test, text, type } from './app.mjs';
 
 test('weather, satellites and alerts are reported as missing', async ({ page }) => {
   await open(page, '/campus-intelligence');
   await expect(text(page, /Check weather\.gov for official alerts/)).toBeVisible();
   await expect(text(page, 'Sunlight data is not available right now.')).toBeVisible();
   await expect(page.getByRole('img', { name: /^Map of plant life/ })).toBeVisible();
+});
+
+test('the recipe search compares words, and says so', async ({ page }) => {
+  await open(page, '/recipes');
+  await type(page, 'Search by dish or ingredient', 'cold soup for a hot day');
+  await expect(text(page, /^Search by meaning is not available right now/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Gazpacho/ }).first()).toBeVisible();
 });
 
 test('walking routes work without a location', async ({ page }) => {

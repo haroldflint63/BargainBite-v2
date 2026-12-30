@@ -120,12 +120,30 @@ void main() {
     await tester.tap(find.text('Show recipes'));
     await tester.pumpAndSettle();
     final expected =
-        SampleRecipes.all.where((r) => r.requiredEquipment.isEmpty).length;
+        SampleRecipes.all.where((r) => r.canMakeWith(const {}) == true).length;
     expect(find.text('$expected recipes'), findsOneWidget);
     expect(find.text('Equipment: 0 of 8'), findsOneWidget);
     await tester.tap(find.text('Clear filters'));
     await tester.pump();
     expect(find.text('100 recipes'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('without the server, the search compares words and says so',
+      (tester) async {
+    final page = TestPage(nav: AppNav()..open(AppPage.recipes));
+    await page.pump(tester, const RecipesScreen(),
+        size: const Size(1280, 3000));
+    // No recipe has every one of these words.
+    await tester.enterText(find.byType(TextField), 'cold soup for a hot day');
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(find.textContaining('only compared words'), findsOneWidget);
+    expect(find.textContaining('Gazpacho'), findsWidgets);
+
+    await tester.tap(find.text('Clear filters'));
+    await tester.pump();
+    expect(find.textContaining('only compared words'), findsNothing);
     await close(tester);
   });
 

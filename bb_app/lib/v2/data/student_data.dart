@@ -39,7 +39,9 @@ class FoodRules {
             .where((group) => !group.any(equipment.contains))
             .map((group) =>
                 group.map((e) => e.label.toLowerCase()).join(' or '));
-        return 'Needs ${missing.join(' and ')}';
+        return missing.isEmpty
+            ? 'Some ingredients must stay cold, and you have no fridge'
+            : 'Needs ${missing.join(' and ')}';
       case true:
     }
     final fits = switch (diet) {

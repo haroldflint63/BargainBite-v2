@@ -262,14 +262,17 @@ class Recipe {
           group.map((e) => e.label).join(' or '),
       ];
 
-  /// Whether a student who owns [owned] can make this recipe.
+  /// Whether a student who owns [owned] can make this recipe. Without a
+  /// fridge, food that has to stay cold is out: the rest of the package would
+  /// spoil.
   ///
   /// Null means unknown: the recipe does not list its equipment, so it must
   /// never be recommended as a match.
   bool? canMakeWith(Set<Equipment> owned) =>
       category == EquipmentCategory.unknown
           ? null
-          : requiredEquipment.every((group) => group.any(owned.contains));
+          : requiredEquipment.every((group) => group.any(owned.contains)) &&
+              (needsColdStorage == false || owned.contains(Equipment.fridge));
 
   String? get videoId {
     final uri = Uri.tryParse(videoUrl ?? '');
