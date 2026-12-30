@@ -13,8 +13,9 @@ const _descriptions = {
 
 /// Words that may follow the name of a food, as in "eggs 12 ct".
 const _endings = {
-  'bag', 'box', 'bunch', 'can', 'cheese', 'count', 'ct', 'dozen', 'g', //
-  'jar', 'kg', 'lb', 'ml', 'oz', 'pack', 'pk',
+  'bag', 'box', 'bunch', 'can', 'cheese', 'count', 'ct', 'dozen', 'ea', //
+  'each', 'g', 'gal', 'gallon', 'half', 'jar', 'kg', 'large', 'lb', 'lg',
+  'medium', 'ml', 'organic', 'oz', 'pack', 'pk', 'small', 'xl',
 };
 
 /// These are not dairy, so "milk" and "butter" would be the wrong match.

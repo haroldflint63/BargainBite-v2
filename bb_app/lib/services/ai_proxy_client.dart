@@ -19,6 +19,8 @@ class AiProxyClient {
   final http.Client _client;
   final String _baseUrl;
 
+  static const _longestWait = Duration(seconds: 5);
+
   bool get isConfigured => _baseUrl.isNotEmpty;
 
   /// Returns the assistant's reply from Cohere.
@@ -81,8 +83,9 @@ class AiProxyClient {
 
   /// Posts [payload] and returns the decoded JSON object.
   ///
-  /// Timeouts, connection errors, 429 and 5xx are retried with backoff. Other
-  /// statuses mean the request itself is wrong, so they are not.
+  /// Timeouts, connection errors, 429 and 5xx are retried with backoff, or
+  /// after the time the provider asks for. Other statuses mean the request
+  /// itself is wrong, so they are not.
   Future<Map<String, dynamic>?> post(
     String provider,
     Map<String, dynamic> payload, {
@@ -100,11 +103,10 @@ class AiProxyClient {
     if (!isConfigured) return null;
     final uri = Uri.parse('$_baseUrl/$provider');
 
+    var wait = Duration.zero;
     for (var attempt = 0; attempt <= retries; attempt++) {
-      if (attempt > 0) {
-        await Future<void>.delayed(
-            Duration(milliseconds: 250 * (1 << (attempt - 1))));
-      }
+      if (attempt > 0) await Future<void>.delayed(wait);
+      wait = Duration(milliseconds: 250 * (1 << attempt));
       try {
         final response = await _client
             .post(
@@ -120,6 +122,12 @@ class AiProxyClient {
         _log(provider, 'HTTP ${response.statusCode}');
         if (response.statusCode != 429 && response.statusCode < 500) {
           return null;
+        }
+        if (num.tryParse(response.headers['retry-after'] ?? '')
+            case final seconds?) {
+          // Better to answer without the provider than to keep someone waiting.
+          if (seconds > _longestWait.inSeconds) return null;
+          wait = Duration(milliseconds: (seconds * 1000).ceil());
         }
       } on TimeoutException catch (e) {
         _log(provider, e);

@@ -67,7 +67,7 @@ const _cases = [
       tool: 'get_conditions', says: r'alert|warning|check'),
   _Case('How long is the walk from the library to Sol Center?',
       tool: 'get_walking_route', says: r'\d+[- ]min'),
-  _Case('What should I eat right now?', tool: 'recommend_meals'),
+  _Case('What should I eat right now?', tool: 'suggest_next_meal'),
   _Case('Plan 5 days of groceries for \$45.',
       tool: 'plan_groceries',
       args: {'budget_usd': 45, 'days': 5},

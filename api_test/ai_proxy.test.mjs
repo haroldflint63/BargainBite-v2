@@ -47,6 +47,14 @@ test('adds the key server-side and pins model and token limit', async () => {
   assert.equal(sent.max_tokens, 600);
 });
 
+test('passes on how long a busy provider wants us to wait', async () => {
+  globalThis.fetch = async () =>
+    Response.json({}, { status: 429, headers: { 'retry-after': '3' } });
+  const res = await call('groq', { messages });
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('retry-after'), '3');
+});
+
 test('rejects other origins and requests without one', async () => {
   const other = await call('groq', { messages }, { origin: 'https://evil.test' });
   assert.equal(other.status, 403);

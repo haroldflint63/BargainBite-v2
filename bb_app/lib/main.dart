@@ -33,15 +33,17 @@ void main() async {
   }
   runApp(MyApp(
     store: store,
-    conditions: ConditionsService(OpenData(prefs: prefs, clock: campusNow)),
+    openData: OpenData(prefs: prefs, clock: campusNow),
   ));
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, this.store, this.conditions});
+  const MyApp({super.key, this.store, this.openData});
 
   final LocalStore? store;
-  final ConditionsService? conditions;
+
+  /// Null in tests, which must not use the network.
+  final OpenData? openData;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -63,11 +65,15 @@ class _MyAppState extends State<MyApp> {
     return MultiProvider(
       providers: [
         Provider<DealsRepository>(create: (_) => DealsRepository()),
+        Provider<OpenData>(create: (_) => widget.openData ?? OpenData()),
         ChangeNotifierProvider(
           create: (c) => BBAppState(
             deals: c.read<DealsRepository>(),
             store: widget.store,
-            conditions: widget.conditions,
+            conditions: switch (widget.openData) {
+              final data? => ConditionsService(data),
+              null => null,
+            },
           ),
         ),
       ],

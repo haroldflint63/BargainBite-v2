@@ -90,8 +90,6 @@ void main() {
 
   testWidgets('Ask AI shows offline meals when there is no AI', (tester) async {
     await _pump(tester, const BBV2Shell());
-    await tester.tap(find.text('More'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Ask AI'));
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text(AskScreen.suggestions.first.$2));

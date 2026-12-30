@@ -60,11 +60,11 @@ createServer(async (request, response) => {
       if (!handler) return response.writeHead(405).end();
       const result = await handler(request, pathname);
       console.log(pathname, result.status);
-      response.writeHead(result.status, { 'content-type': 'application/json' });
+      response.writeHead(result.status, Object.fromEntries(result.headers));
       return response.end(await result.text());
     }
     // Pages of the app, which web/vercel.json also sends to index.html.
-    const page = /^\/[a-z-]*$/.test(pathname);
+    const page = /^\/[a-z-]*(\/[a-z-]+)?$/.test(pathname);
     const path = page ? '/index.html' : decodeURIComponent(pathname);
     const file = join(web, normalize(path));
     if (!file.startsWith(web) || !existsSync(file) || !statSync(file).isFile()) {

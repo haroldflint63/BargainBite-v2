@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../agent/price_check.dart';
+import '../../data/money.dart';
 import '../../planner/budget_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';

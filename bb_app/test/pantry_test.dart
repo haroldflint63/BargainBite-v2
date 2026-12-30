@@ -40,6 +40,8 @@ void main() {
     for (final (text, id) in [
       ("Bush's Black Beans 15 oz", 'black_beans'),
       ('Large Eggs 12 ct', 'egg'),
+      ('EGGS LARGE 12CT', 'egg'),
+      ('WHOLE MILK GAL', 'milk'),
       ('Old fashioned oats', 'oats'),
       ('Cheddar cheese', 'cheddar'),
       ('lemon juice', 'lemon_juice'),

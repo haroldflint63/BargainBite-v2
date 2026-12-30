@@ -70,6 +70,7 @@ class MealLog {
     this.usualCents,
     this.diningDollars = false,
     this.recipeId,
+    this.place,
   });
 
   final String id;
@@ -85,6 +86,12 @@ class MealLog {
   final bool diningDollars;
   final String? recipeId;
 
+  /// Where it was bought. Null when the student did not say.
+  final String? place;
+
+  String get placeLabel =>
+      place ?? (recipeId == null ? 'Place not given' : 'Cooked at home');
+
   int get savedCents => usualCents == null ? 0 : usualCents! - cents;
 
   Map<String, dynamic> toJson() => {
@@ -95,6 +102,7 @@ class MealLog {
         'at': at.toIso8601String(),
         'dining': diningDollars,
         'recipe': recipeId,
+        'place': place,
       };
 
   static MealLog? fromJson(Object? json) => switch (json) {
@@ -113,6 +121,52 @@ class MealLog {
             usualCents: json['usual_cents'] as int?,
             diningDollars: json['dining'] == true,
             recipeId: json['recipe'] as String?,
+            place: json['place'] as String?,
+          ),
+        _ => null,
+      };
+}
+
+/// A receipt for groceries. It is kept apart from meals, because a meal cooked
+/// from them already counts what its ingredients cost.
+class GroceryReceipt {
+  const GroceryReceipt({
+    required this.id,
+    required this.store,
+    required this.cents,
+    required this.at,
+    this.items = const [],
+  });
+
+  final String id;
+  final String store;
+  final int cents;
+  final DateTime at;
+  final List<String> items;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'store': store,
+        'cents': cents,
+        'at': at.toIso8601String(),
+        'items': items,
+      };
+
+  static GroceryReceipt? fromJson(Object? json) => switch (json) {
+        {
+          'id': final String id,
+          'store': final String store,
+          'cents': final int cents,
+          'at': final String at,
+          'items': final List<dynamic> items,
+        }
+            when DateTime.tryParse(at) != null =>
+          GroceryReceipt(
+            id: id,
+            store: store,
+            cents: cents,
+            at: DateTime.parse(at),
+            items: items.whereType<String>().toList(),
           ),
         _ => null,
       };

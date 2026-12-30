@@ -43,3 +43,9 @@ flutter:
     - assets/images/
     - assets/campus/
     - assets/recipes/
+    # Shown on the "Under the hood" page.
+    - evals/results/guardrails.json
+    - evals/results/agent.json
+    - evals/results/search.json
+    - evals/results/ranking.json
+    - evals/results/budget.json

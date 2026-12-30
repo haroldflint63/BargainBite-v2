@@ -65,7 +65,7 @@ class AgentTools {
   late final _tools = <String, Future<ToolOutcome> Function(ToolArgs)>{
     'search_meals': (args) async => searchMeals(args),
     'find_open_venues': (args) async => _findOpenVenues(args),
-    'recommend_meals': (_) async => _recommend(),
+    'suggest_next_meal': (_) async => _recommend(),
     'get_week_plan': (args) async => _weekPlan(args),
     'get_conditions': (args) async => _conditions(args),
     'get_walking_route': _walkingRoute,
@@ -120,12 +120,17 @@ class AgentTools {
     return ToolOutcome(
       data: {
         'total_matches': found.length,
-        'note': '${SampleData.notice} Allergens are not listed.',
+        'note': '${SampleData.notice} Allergens are not listed. When '
+            'open_now is false, say that the place is closed now.',
+        if (found.isEmpty)
+          'next': 'Nothing on campus matches. Try search_recipes for something '
+              'to cook, or fewer words.',
         'meals': [
           for (final d in top)
             {
               'name': d.name,
               'store': d.store.name,
+              'open_now': _state.openNow(CsunDining.byId(d.store.venueId)).open,
               'price_usd': d.price,
               'protein_grams': d.proteinGrams,
               'calories': d.calories,

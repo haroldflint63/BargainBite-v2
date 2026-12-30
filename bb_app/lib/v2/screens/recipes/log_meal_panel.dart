@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/bb_state.dart';
+import '../../data/csun_data.dart';
 import '../../data/models.dart';
+import '../../data/money.dart';
 import '../../data/student_data.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
@@ -26,6 +28,7 @@ class _LogMealPanelState extends State<LogMealPanel> {
   late final _paid = TextEditingController(
       text: widget.recipe?.estimatedCost?.toStringAsFixed(2));
   final _usual = TextEditingController();
+  String _place = '';
   bool _dining = false;
   String? _error;
 
@@ -37,16 +40,10 @@ class _LogMealPanelState extends State<LogMealPanel> {
     super.dispose();
   }
 
-  static int? _cents(String text) {
-    final dollars = double.tryParse(text.replaceAll('\$', '').trim());
-    if (dollars == null || dollars < 0 || dollars > 500) return null;
-    return (dollars * 100).round();
-  }
-
   void _save() {
-    final paid = _cents(_paid.text);
+    final paid = parseDollars(_paid.text);
     final saysUsual = _usual.text.trim().isNotEmpty;
-    final usual = saysUsual ? _cents(_usual.text) : null;
+    final usual = saysUsual ? parseDollars(_usual.text) : null;
     if (_name.text.trim().isEmpty) {
       setState(() => _error = 'Enter what you ate.');
       return;
@@ -66,6 +63,7 @@ class _LogMealPanelState extends State<LogMealPanel> {
       diningDollars: _dining,
       at: state.now(),
       recipeId: widget.recipe?.id,
+      place: _place.trim().isEmpty ? null : _place.trim(),
     ));
     Navigator.pop(context);
     messenger.showSnackBar(SnackBar(
@@ -74,6 +72,27 @@ class _LogMealPanelState extends State<LogMealPanel> {
           label: 'Undo', onPressed: () => state.removeMealLog(id)),
     ));
   }
+
+  /// Suggests campus places, but takes any name.
+  Widget _where() => Autocomplete<String>(
+        optionsBuilder: (value) {
+          final text = value.text.trim().toLowerCase();
+          if (text.isEmpty) return const [];
+          return [
+            for (final v in CsunDining.venues)
+              if (v.name.toLowerCase().contains(text)) v.name,
+          ].take(5);
+        },
+        onSelected: (name) => _place = name,
+        fieldViewBuilder: (context, controller, focus, submit) => TextField(
+          controller: controller,
+          focusNode: focus,
+          maxLength: 40,
+          onChanged: (text) => _place = text,
+          decoration: const InputDecoration(
+              labelText: 'Where (optional)', counterText: ''),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +113,10 @@ class _LogMealPanelState extends State<LogMealPanel> {
             decoration: const InputDecoration(
                 labelText: 'What you ate', counterText: ''),
           ),
+          if (widget.recipe == null) ...[
+            const SizedBox(height: 12),
+            _where(),
+          ],
           const SizedBox(height: 12),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(

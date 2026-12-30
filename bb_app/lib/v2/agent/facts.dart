@@ -1,4 +1,4 @@
-import 'price_check.dart';
+import '../data/money.dart';
 
 /// A kind of number that an answer may only copy from a tool.
 enum Unit {

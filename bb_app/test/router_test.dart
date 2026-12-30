@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:bb_app/main.dart';
 import 'package:bb_app/v2/router.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +15,23 @@ void main() {
       expect(AppPage.at(Uri.parse('https://x.test/${page.path}')), page);
     }
     expect(AppPage.at(Uri.parse('https://x.test/nope')), AppPage.home);
+  });
+
+  test('the web host serves the app at every address', () {
+    final config =
+        jsonDecode(File('web/vercel.json').readAsStringSync()) as Map;
+    final served = <String>{
+      for (final rule in config['rewrites'] as List)
+        if (RegExp(r'^/:page\((.+)\)$').firstMatch('${rule['source']}')
+            case final match?)
+          ...match[1]!.split('|')
+        else
+          '${rule['source']}'.substring(1),
+    };
+    expect(served, {
+      for (final page in AppPage.values)
+        if (page != AppPage.home) page.path,
+    });
   });
 
   testWidgets('the address and the page follow each other', (tester) async {

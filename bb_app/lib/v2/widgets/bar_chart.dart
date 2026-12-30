@@ -36,7 +36,7 @@ class BarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
     final highest =
-        [...bars.map((b) => b.value), limit ?? 0, 0.001].reduce(max);
+        [...bars.map((b) => b.value), (limit ?? 0) * 1.05, 0.001].reduce(max);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

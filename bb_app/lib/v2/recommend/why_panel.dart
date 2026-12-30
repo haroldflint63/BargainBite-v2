@@ -38,7 +38,13 @@ class WhyPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Why ${option.name}?', style: BBText.h2.copyWith(color: c.ink)),
+          const SizedBox(height: 4),
+          Text('Compared with the other food that fits you now.',
+              style: BBText.body.copyWith(color: c.muted)),
           const SizedBox(height: 16),
+          if (item.reasons().isEmpty)
+            Text('It is close to average in every way we compare.',
+                style: BBText.body.copyWith(color: c.ink)),
           for (final reason in item.reasons())
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

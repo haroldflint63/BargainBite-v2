@@ -10,11 +10,14 @@ import 'router.dart';
 import 'screens/ask_screen.dart';
 import 'screens/campus/campus_screen.dart';
 import 'screens/deals_screen.dart';
+import 'screens/demo_screen.dart';
+import 'screens/engineering_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/meal_plan_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/recipes_screen.dart';
+import 'screens/satellite_lab_screen.dart';
 import 'screens/savings_screen.dart';
 import 'theme/bb_theme.dart';
 import 'widgets/bb_widgets.dart';
@@ -64,6 +67,9 @@ class _BBV2ShellState extends State<BBV2Shell> {
         AppPage.savings => const SavingsScreen(),
         AppPage.campus => const CampusScreen(),
         AppPage.profile => const ProfileScreen(),
+        AppPage.demo => const DemoScreen(),
+        AppPage.engineering => const EngineeringScreen(),
+        AppPage.satelliteLab => const SatelliteLabScreen(),
       };
 
   @override
@@ -165,7 +171,7 @@ class _SideBar extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(8, 10, 8, 20),
             child: Align(alignment: Alignment.centerLeft, child: Wordmark()),
           ),
-          for (final page in AppPage.values)
+          for (final page in AppPage.values.where((p) => p.listed))
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
               child: _PageLink(page,
@@ -227,7 +233,7 @@ class _BottomBar extends StatelessWidget {
   static const _pages = [
     AppPage.home,
     AppPage.map,
-    AppPage.plan,
+    AppPage.ask,
     AppPage.recipes,
   ];
 
@@ -240,7 +246,7 @@ class _BottomBar extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           children: [
             for (final page in AppPage.values)
-              if (!_pages.contains(page))
+              if (page.listed && !_pages.contains(page))
                 _PageLink(page,
                     selected: page == selected,
                     onTap: () => Navigator.pop(context, page)),
@@ -260,9 +266,7 @@ class _BottomBar extends StatelessWidget {
           i < _pages.length ? onSelect(_pages[i]) : _more(context),
       destinations: [
         for (final page in _pages)
-          NavigationDestination(
-              icon: Icon(page.icon),
-              label: page == AppPage.plan ? 'Plan' : page.label),
+          NavigationDestination(icon: Icon(page.icon), label: page.label),
         const NavigationDestination(
             icon: Icon(Icons.more_horiz_rounded), label: 'More'),
       ],

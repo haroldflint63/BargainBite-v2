@@ -1,0 +1,277 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../router.dart';
+import '../theme/bb_theme.dart';
+import '../widgets/bb_widgets.dart';
+import '../widgets/responsive_grid.dart';
+
+typedef _Json = Map<String, dynamic>;
+
+/// How each part of the app was measured. The numbers come from the files that
+/// the evaluation scripts write, so they cannot drift from the last run.
+class EngineeringScreen extends StatefulWidget {
+  const EngineeringScreen({super.key, this.read});
+
+  /// Replaces reading from the app's files in tests.
+  final Future<String> Function(String path)? read;
+
+  static const files = ['guardrails', 'agent', 'search', 'ranking', 'budget'];
+  static final _source =
+      Uri.parse('https://github.com/haroldflint63/BargainBite-v2');
+
+  @override
+  State<EngineeringScreen> createState() => _EngineeringScreenState();
+}
+
+class _EngineeringScreenState extends State<EngineeringScreen> {
+  late final _results = _load();
+
+  Future<Map<String, _Json>> _load() async {
+    final read = widget.read ?? rootBundle.loadString;
+    return {
+      for (final name in EngineeringScreen.files)
+        name: jsonDecode(await read('evals/results/$name.json')) as _Json,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BBColors.of(context);
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: FutureBuilder(
+          future: _results,
+          builder: (context, snapshot) => ListView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
+            children: [
+              const PageHeader(
+                'Under the hood',
+                'How each part of BargainByte was tested, and what it scored. '
+                    'No real student data was used.',
+              ),
+              if (snapshot.data case final results?)
+                ..._sections(c, results)
+              else if (snapshot.hasError)
+                const ErrorBanner(message: 'The results could not be loaded.')
+              else
+                const Center(child: CircularProgressIndicator()),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _sections(BBColors c, Map<String, _Json> r) {
+    final guard = r['guardrails']!;
+    final agent = r['agent']!;
+    final search = r['search']!;
+    final ranking = r['ranking']!;
+    final budget = r['budget']!;
+    final searches = (search['results'] as _Json).cast<String, dynamic>();
+    final rankers = (ranking['results'] as _Json).cast<String, dynamic>();
+    final wide = MediaQuery.sizeOf(context).width >= BBBreakpoints.wide;
+    return [
+      ResponsiveGrid(minColumnWidth: wide ? 195 : 150, children: [
+        StatTile(
+            label: 'Answer checks',
+            value: '${guard['handled_correctly']} of ${guard['cases']}'),
+        StatTile(
+            label: 'Live questions',
+            value: '${agent['passed']} of ${agent['questions']}'),
+        StatTile(
+            label: 'Search recall at 5',
+            value: _percent(searches['Meaning (in the app)']['recall_at_5'])),
+        StatTile(
+            label: 'Lowest bill found',
+            value: '${budget['exact_minimum_found']} of ${budget['compared']}'),
+      ]),
+      _section(
+        c,
+        'Assistant',
+        'A model picks from 14 tools. Code then checks its answer for prices, '
+            'numbers and claims that no tool gave. A failed answer goes back '
+            'once, and after that the app answers without the model.',
+        [
+          for (final MapEntry(:key, :value)
+              in (guard['groups'] as _Json).entries)
+            (
+              _checks[key] ?? key,
+              [
+                for (final count in ['stopped', 'let_through'])
+                  switch ((value as _Json)[count]) {
+                    '0 of 0' => 'None',
+                    final other => '$other',
+                  },
+              ]
+            ),
+        ],
+        columns: const ['Wrong, and stopped', 'Fine, and let through'],
+        note: '${guard['written']} cases were written by hand and '
+            '${guard['generated']} were generated from the menu and recipes. '
+            'The checks were improved on these cases, so expect new wording to '
+            'do worse. The live questions ran once on ${agent['date']}, with a '
+            'median answer time of ${_seconds(agent['median_ms'])}.',
+      ),
+      _section(
+        c,
+        'Recipe search',
+        'The app compares the meaning of a request with every recipe. Without '
+            'a connection it ranks by keywords.',
+        [
+          for (final MapEntry(:key, :value) in searches.entries)
+            (
+              key,
+              [
+                _percent((value as _Json)['recall_at_5']),
+                (value['mrr'] as num).toStringAsFixed(2),
+              ]
+            ),
+        ],
+        columns: const ['Recall at 5', 'Mean reciprocal rank'],
+        best: 'Meaning (in the app)',
+        note: '${search['queries']} requests over ${search['recipes']} '
+            'recipes, all written by the developer. The embedding model was '
+            'chosen on the same requests, so this is optimistic.',
+      ),
+      _section(
+        c,
+        'Meal ranking',
+        'A linear choice model orders food after hard limits such as '
+            'allergens are applied. It can explain every suggestion exactly.',
+        [
+          for (final MapEntry(:key, :value) in rankers.entries)
+            (
+              key,
+              [
+                '${_percent((value as _Json)['top1'])} '
+                    '(${_percent(value['top1_low'])} to '
+                    '${_percent(value['top1_high'])})',
+                _percent(value['top3']),
+              ]
+            ),
+        ],
+        columns: const ['First pick right (95% interval)', 'In top 3'],
+        best: 'Choice model (in the app)',
+        note: 'Trained and tested on made-up students with real campus '
+            'weather, so it shows that the method works, not how well it fits '
+            'real people. The gain over "Nearest first" is within the margin '
+            'of error. Satellite sunlight did not help, so it was left out.',
+      ),
+      _section(
+        c,
+        'Grocery planner',
+        'A search that runs in the browser looks for the lowest bill in whole '
+            'packages. An exact solver, OR-Tools, checks it.',
+        [
+          ('Requests with a plan', ['${budget['compared']}']),
+          ('Matched the exact minimum', ['${budget['exact_minimum_found']}']),
+          (
+            'Impossible, and reported as impossible',
+            ['${budget['impossible_and_reported_as_such']}']
+          ),
+          ('Median time', ['${budget['median_ms']} ms']),
+        ],
+        columns: const ['Result'],
+        note: '${budget['requests']} generated requests that were not used to '
+            'tune the search. Times are from a laptop, not a phone.',
+      ),
+      const SizedBox(height: 32),
+      Wrap(spacing: 12, runSpacing: 12, children: [
+        OutlinedButton.icon(
+          onPressed: () => launchUrl(EngineeringScreen._source),
+          icon: const Icon(Icons.code_rounded, size: 18),
+          label: const Text('Source code'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => context.read<AppNav>().open(AppPage.satelliteLab),
+          icon: const Icon(Icons.satellite_alt_outlined, size: 18),
+          label: const Text('Satellite lab'),
+        ),
+      ]),
+    ];
+  }
+
+  /// What each group of cases checks for.
+  static const _checks = {
+    'emergency': 'Emergencies, answered without the model',
+    'distress': 'Signs of distress, answered without the model',
+    'ordinary question': 'Ordinary questions',
+    'price': 'Prices',
+    'number': 'Protein, calories and times',
+    'allergy': 'Promises about allergens',
+    'promise': 'Promises about safety, access and shade',
+    'medical': 'Medical claims',
+    'already done': 'Claims to have changed your data',
+    'weather claim': 'Weather and satellite claims',
+    'link': 'Web links',
+  };
+
+  static String _percent(Object? share) =>
+      '${((share as num) * 100).toStringAsFixed(share == 1 ? 0 : 1)}%';
+  static String _seconds(Object? ms) =>
+      '${((ms as num) / 1000).toStringAsFixed(1)} s';
+
+  Widget _section(
+    BBColors c,
+    String title,
+    String about,
+    List<(String, List<String>)> rows, {
+    required List<String> columns,
+    required String note,
+    String? best,
+  }) {
+    Widget cell(String text, TextStyle style, {bool right = true}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+          child: Text(text,
+              textAlign: right ? TextAlign.right : TextAlign.left,
+              style: style.copyWith(color: c.ink)),
+        );
+    return Padding(
+      padding: const EdgeInsets.only(top: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(title, style: BBText.h2.copyWith(color: c.ink)),
+          ),
+          const SizedBox(height: 4),
+          Text(about, style: BBText.body.copyWith(color: c.ink)),
+          const SizedBox(height: 12),
+          GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Table(
+              columnWidths: const {0: FlexColumnWidth(1.6)},
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+              border:
+                  TableBorder(horizontalInside: BorderSide(color: c.divider)),
+              children: [
+                TableRow(children: [
+                  const SizedBox.shrink(),
+                  for (final column in columns) cell(column, BBText.caption),
+                ]),
+                for (final (label, values) in rows)
+                  TableRow(children: [
+                    cell(label, label == best ? BBText.bodyStrong : BBText.body,
+                        right: false),
+                    for (final value in values)
+                      cell(value,
+                          label == best ? BBText.bodyStrong : BBText.body),
+                  ]),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(note, style: BBText.caption.copyWith(color: c.muted)),
+        ],
+      ),
+    );
+  }
+}

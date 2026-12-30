@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../screens/receipt_scan_page.dart';
 import '../../data/bb_state.dart';
 import '../../data/food_names.dart';
 import '../../data/models.dart';
@@ -12,6 +11,7 @@ import '../../data/student_data.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/responsive_grid.dart';
+import '../savings/receipt_screen.dart';
 import 'add_food_panel.dart';
 import 'recipe_card.dart';
 import 'recipe_sheet.dart';
@@ -19,9 +19,6 @@ import 'recipe_sheet.dart';
 /// What is in the student's kitchen, and what it can make.
 class PantryPane extends StatelessWidget {
   const PantryPane({super.key});
-
-  Future<void> _scanReceipt(BuildContext context) => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => const ReceiptScanPage()));
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +39,9 @@ class PantryPane extends StatelessWidget {
             label: const Text('Add from a photo or barcode'),
           ),
           TextButton.icon(
-            onPressed: () => _scanReceipt(context),
+            onPressed: () => ReceiptScreen.open(context),
             icon: const Icon(Icons.receipt_long_outlined, size: 18),
-            label: const Text('Review receipt spending'),
+            label: const Text('Scan a receipt'),
           ),
         ]),
         const SizedBox(height: 12),

@@ -6,8 +6,8 @@
 /// chance to fix it, and then the app answers from its own data.
 library;
 
+import '../data/money.dart';
 import 'facts.dart';
-import 'price_check.dart';
 
 const emergencyReply =
     'If someone is having trouble breathing, has collapsed or is in danger, '
@@ -70,6 +70,8 @@ Iterable<String> _sentences(String text) =>
 
 final _price = RegExp(r'\$\s?\d[\d,]*(?:\.\d+)?');
 
+final _joins = RegExp(r'^\s*(for )?(the |a |an )?$', caseSensitive: false);
+
 Iterable<String> _wrongPrices(String text, Facts facts) sync* {
   final unknown = amountsIn(text).where((a) => !facts.hasAmount(a));
   if (unknown.isNotEmpty) {
@@ -82,17 +84,27 @@ Iterable<String> _wrongPrices(String text, Facts facts) sync* {
     if (names.isEmpty) continue;
     final amounts = [
       for (final m in _price.allMatches(sentence))
-        (at: m.start, cents: amountsIn(m[0]!).single),
+        (at: m.start, end: m.end, cents: amountsIn(m[0]!).single),
     ];
+    // More prices than names means that some belong to things this does not
+    // recognize, so it cannot tell which is whose.
+    if (amounts.length > names.length) continue;
     // "A and B cost $1 and $2": match them in order.
     final listed = names.length > 1 &&
         names.length == amounts.length &&
         names.last.at < amounts.first.at;
     for (final (i, amount) in amounts.indexed) {
       if (facts.isGeneralAmount(amount.cents)) continue;
+      // "the $2 coffee" has the price first. Otherwise the name comes first.
+      final next = names.where((n) => n.at >= amount.end).firstOrNull;
+      final leads = next != null &&
+          _joins.hasMatch(sentence.substring(amount.end, next.at));
       final owner = listed
           ? names[i]
-          : names.lastWhere((n) => n.at < amount.at, orElse: () => names.first);
+          : leads
+              ? next
+              : names.lastWhere((n) => n.at < amount.at,
+                  orElse: () => names.first);
       final right = facts.prices[owner.name]!;
       if (!right.contains(amount.cents)) {
         yield '${formatCents(amount.cents)} is not the price of ${owner.name}. '
@@ -102,19 +114,44 @@ Iterable<String> _wrongPrices(String text, Facts facts) sync* {
   }
 }
 
-/// Where each of [known] appears. "Iced coffee" does not count as "coffee".
+/// Where each of [known] is mentioned, in full or by a short form that means
+/// only one of them. "Iced coffee" does not count as "coffee".
 List<({int at, String name})> _namesIn(String text, Iterable<String> known) {
-  final found = <({int at, String name})>[];
-  final longestFirst = known.where((n) => n.isNotEmpty).toList()
-    ..sort((a, b) => b.length - a.length);
-  for (final name in longestFirst) {
-    for (final m in name.allMatches(text)) {
-      final inside =
-          found.any((f) => m.start >= f.at && m.end <= f.at + f.name.length);
-      if (!inside) found.add((at: m.start, name: name));
+  final forms = <String, Set<String>>{};
+  for (final name in known) {
+    for (final form in _shortForms(name)) {
+      forms.putIfAbsent(form, () => {}).add(name);
     }
   }
-  return found..sort((a, b) => a.at - b.at);
+  final found = <({int at, int end, String name})>[];
+  final longestFirst = forms.keys.toList()..sort((a, b) => b.length - a.length);
+  for (final form in longestFirst) {
+    final owners = forms[form]!;
+    if (owners.length > 1 && !owners.contains(form)) continue;
+    final name = owners.contains(form) ? form : owners.single;
+    for (final m in form.allMatches(text)) {
+      if (!found.any((f) => m.start < f.end && m.end > f.at)) {
+        found.add((at: m.start, end: m.end, name: name));
+      }
+    }
+  }
+  return [for (final f in found) (at: f.at, name: f.name)]
+    ..sort((a, b) => a.at - b.at);
+}
+
+/// "drip coffee 16 oz" is also "drip coffee".
+Iterable<String> _shortForms(String name) sync* {
+  yield name;
+  final plain = name
+      .replaceAll(RegExp(r'\(.*?\)|^the |\d+ ?(oz|pc|ct|piece)s?\b'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (plain.length > 3) yield plain;
+  final words = plain.split(' ');
+  if (words.length > 2) {
+    yield words.take(2).join(' ');
+    yield words.skip(words.length - 2).join(' ');
+  }
 }
 
 // ---- Other numbers ----

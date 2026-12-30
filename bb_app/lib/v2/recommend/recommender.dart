@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import '../data/bb_state.dart';
 import '../data/recipes.dart';
 import '../data/student_data.dart';
@@ -7,13 +9,16 @@ import 'ranking_weights.g.dart';
 
 /// One suggestion, and how each feature moved it up or down.
 class Recommendation {
-  const Recommendation(this.option, this.features, this.parts);
+  const Recommendation(this.option, this.differences, this.parts);
 
   final FoodOption option;
-  final Map<String, double> features;
 
-  /// Weight times distance from the average option. For a linear model these
-  /// are its exact SHAP values. They add up to [score].
+  /// How far each feature is from the average of the options on offer now.
+  final Map<String, double> differences;
+
+  /// Weight times difference. For a linear model these are its exact SHAP
+  /// values. They add up to [score]. Something that every option shares, such
+  /// as calm weather, comes out as zero, so it is never given as a reason.
   final Map<String, double> parts;
 
   double get score => parts.values.fold(0, (sum, v) => sum + v);
@@ -138,7 +143,7 @@ class Recommender {
   Recommendations recommend({bool ignoreTime = false}) {
     final s = situation;
     final excluded = <Exclusion, int>{};
-    final items = <Recommendation>[];
+    final allowed = <(FoodOption, Map<String, double>)>[];
     for (final option in [
       ...state.deals.map(FoodOption.deal),
       ...SampleRecipes.all.map(FoodOption.recipe),
@@ -148,15 +153,32 @@ class Recommender {
         excluded.update(reason, (n) => n + 1, ifAbsent: () => 1);
         continue;
       }
-      items.add(score(option, s));
+      allowed.add((option, _features(option, s)));
     }
-    items.sort((a, b) => b.score.compareTo(a.score));
+    final average = {
+      if (allowed.isNotEmpty)
+        for (final name in rankingWeights.keys)
+          name: allowed.map((a) => a.$2[name]!).average,
+    };
+    final items = [
+      for (final (option, features) in allowed)
+        _compare(option, {
+          for (final MapEntry(key: name, value: x) in features.entries)
+            name: x - average[name]!,
+        }),
+    ]..sort((a, b) => b.score.compareTo(a.score));
     return Recommendations(items, excluded, minutesFree: _minutesToClass);
   }
 
-  Recommendation score(FoodOption o, Situation s) {
+  Recommendation _compare(FoodOption option, Map<String, double> differences) =>
+      Recommendation(option, differences, {
+        for (final MapEntry(key: name, value: x) in differences.entries)
+          name: (rankingWeights[name]! + (state.taste[name] ?? 0)) * x,
+      });
+
+  Map<String, double> _features(FoodOption o, Situation s) {
     final weekAgo = state.now().subtract(const Duration(days: 7));
-    final f = rankingFeatures(
+    return rankingFeatures(
       s,
       price: o.price ?? 0,
       protein: o.protein ?? 0,
@@ -170,11 +192,6 @@ class Recommender {
           .where((m) => m.at.isAfter(weekAgo) && m.recipeId == o.id)
           .length,
     );
-    return Recommendation(o, f, {
-      for (final MapEntry(key: name, value: x) in f.entries)
-        name: (rankingWeights[name]!.weight + (state.taste[name] ?? 0)) *
-            (x - rankingWeights[name]!.mean),
-    });
   }
 
   /// Moves the student's own weights a little toward, or away from, [r].
@@ -185,8 +202,7 @@ class Recommender {
       ...state.taste,
       for (final name in _learned)
         name: ((state.taste[name] ?? 0) +
-                (more ? step : -step) *
-                    (r.features[name]! - rankingWeights[name]!.mean))
+                (more ? step : -step) * r.differences[name]!)
             .clamp(-furthest, furthest),
     });
   }

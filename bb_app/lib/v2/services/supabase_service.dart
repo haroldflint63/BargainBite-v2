@@ -13,6 +13,9 @@ class SupabaseService {
   SupabaseService._();
   static final SupabaseService instance = SupabaseService._();
 
+  /// One that never connects, so nothing it is given leaves the device.
+  factory SupabaseService.offline() => SupabaseService._();
+
   bool _ready = false;
 
   /// Call once from `main()` before `runApp`.

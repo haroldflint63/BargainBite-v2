@@ -130,8 +130,8 @@ class _AddFoodPanelState extends State<AddFoodPanel> {
           Text('Add food', style: BBText.h2.copyWith(color: c.ink)),
           const SizedBox(height: 4),
           Text(
-            'Use a photo of your groceries or a receipt. It is sent to Groq to '
-            'be read, and BargainByte does not keep it.',
+            'Use a photo of your groceries. It is sent to Groq to be read, and '
+            'BargainByte does not keep it.',
             style: BBText.body.copyWith(color: c.muted),
           ),
           const SizedBox(height: 16),

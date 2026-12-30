@@ -143,9 +143,14 @@ async function forward(url, init, timeoutMs = 20_000) {
     if (upstream.status === 401 || upstream.status === 403) {
       return fail(503, 'provider_auth_failed');
     }
+    // A busy provider says how long to wait, and the app respects that.
+    const wait = upstream.headers.get('retry-after');
     return new Response(await upstream.text(), {
       status: upstream.status,
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(wait ? { 'Retry-After': wait } : {}),
+      },
     });
   } catch {
     return fail(502, 'provider_unreachable');

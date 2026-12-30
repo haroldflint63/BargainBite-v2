@@ -166,13 +166,18 @@ void main() {
 
   group('tools', () {
     test('meal search applies every filter and sorts', () async {
-      final meals = (await tools.run('search_meals', {
+      final found = await tools.run('search_meals', {
         'max_price_usd': 9,
         'min_protein_grams': 20,
         'sort_by': 'protein',
-      }))
-          .meals;
+      });
+      final meals = found.meals;
       expect(meals, isNotEmpty);
+      // It is night, so the model is told that the places are closed.
+      expect([
+        for (final meal in found.data['meals'] as List)
+          (meal as Map)['open_now']
+      ], everyElement(isFalse));
       expect(meals.every((m) => m.price <= 9 && m.proteinGrams >= 20), isTrue);
       final protein = [for (final m in meals) m.proteinGrams];
       expect(protein, [...protein]..sort((a, b) => b - a));

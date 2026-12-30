@@ -80,6 +80,10 @@ class BBAppState extends ChangeNotifier {
     if (saved['meals'] case final List<dynamic> rows) {
       _mealLogs.addAll(rows.map(MealLog.fromJson).whereType<MealLog>());
     }
+    if (saved['receipts'] case final List<dynamic> rows) {
+      _receipts.addAll(
+          rows.map(GroceryReceipt.fromJson).whereType<GroceryReceipt>());
+    }
     if (saved['pantry'] case final List<dynamic> rows) {
       _pantry.addAll(rows.map(PantryItem.fromJson).whereType<PantryItem>());
     }
@@ -121,6 +125,7 @@ class BBAppState extends ChangeNotifier {
         'recent': _recent,
         'taste': _taste,
         'meals': [for (final m in _mealLogs) m.toJson()],
+        'receipts': [for (final r in _receipts) r.toJson()],
         'pantry': [for (final p in _pantry) p.toJson()],
         'example_schedule': _exampleSchedule,
         'classes': [for (final c in _classes) classToRow(c)],
@@ -355,6 +360,24 @@ class BBAppState extends ChangeNotifier {
 
   /// The weekly budget minus meals logged this week. Negative when over.
   double get budgetLeft => _weeklyBudget - spentThisWeek;
+
+  // ---- Grocery receipts ----
+  final List<GroceryReceipt> _receipts = [];
+
+  /// Newest first.
+  List<GroceryReceipt> get receipts => List.unmodifiable(_receipts);
+
+  void addReceipt(GroceryReceipt receipt) {
+    _receipts
+      ..add(receipt)
+      ..sort((a, b) => b.at.compareTo(a.at));
+    _changed();
+  }
+
+  void removeReceipt(String id) {
+    _receipts.removeWhere((r) => r.id == id);
+    _changed();
+  }
 
   // ---- Feedback on suggestions ----
   Map<String, double> _taste = const {};
@@ -592,6 +615,7 @@ class BBAppState extends ChangeNotifier {
     _recent.clear();
     _taste = const {};
     _mealLogs.clear();
+    _receipts.clear();
     _pantry.clear();
     _classes
       ..clear()

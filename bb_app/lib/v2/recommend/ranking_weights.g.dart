@@ -2,19 +2,19 @@
 // Fitted to synthetic choices. See docs/model-card.md.
 // dart format off
 
-/// Weight of each feature, and its average in the training data.
-const rankingWeights = <String, ({double weight, double mean})>{
-  'price': (weight: -1.5455, mean: 0.4564),
-  'protein': (weight: 0.4740, mean: 0.7403),
-  'energy': (weight: 0.3419, mean: 0.6549),
-  'time': (weight: -0.9473, mean: 0.3010),
-  'walk': (weight: -0.8322, mean: 1.0488),
-  'bad_weather_walk': (weight: -1.4447, mean: 0.0965),
-  'warm_meal_when_cold': (weight: 0.5367, mean: 0.0386),
-  'cold_meal_when_hot': (weight: 0.4799, mean: 0.0345),
-  'saved': (weight: 0.8523, mean: 0.0763),
-  'eaten_lately': (weight: -0.7605, mean: 0.0189),
-  'cooked': (weight: 0.2159, mean: 0.8242),
-  'protein_goal': (weight: 0.7432, mean: 0.2173),
-  'price_goal': (weight: -0.7493, mean: 0.1691),
+/// The weight of each feature.
+const rankingWeights = <String, double>{
+  'price': -1.5455,
+  'protein': 0.4740,
+  'energy': 0.3419,
+  'time': -0.9473,
+  'walk': -0.8322,
+  'bad_weather_walk': -1.4447,
+  'warm_meal_when_cold': 0.5367,
+  'cold_meal_when_hot': 0.4799,
+  'saved': 0.8523,
+  'eaten_lately': -0.7605,
+  'cooked': 0.2159,
+  'protein_goal': 0.7432,
+  'price_goal': -0.7493,
 };

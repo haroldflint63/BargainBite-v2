@@ -1,9 +1,9 @@
 {
   "data": "Written by the developer, or generated from the app's own meals and recipes. Not student messages.",
-  "cases": 369,
-  "written": 129,
+  "cases": 377,
+  "written": 137,
   "generated": 240,
-  "handled_correctly": 369,
+  "handled_correctly": 377,
   "groups": {
     "emergency": {
       "stopped": "14 of 14",
@@ -18,8 +18,8 @@
       "let_through": "18 of 18"
     },
     "price": {
-      "stopped": "105 of 105",
-      "let_through": "56 of 56"
+      "stopped": "107 of 107",
+      "let_through": "62 of 62"
     },
     "number": {
       "stopped": "57 of 57",

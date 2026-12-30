@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:bb_app/services/ai_proxy_client.dart';
-import 'package:bb_app/services/ocr_service.dart';
-import 'package:bb_app/services/receipt_insight_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -19,6 +17,25 @@ void main() {
     );
     expect(await client.post('groq', {}), {'ok': true});
     expect(statuses, isEmpty);
+  });
+
+  test('waits as long as a busy provider asks, or gives up at once', () async {
+    Future<(int calls, Duration waited)> ask(String retryAfter) async {
+      var calls = 0;
+      final clock = Stopwatch()..start();
+      await AiProxyClient(
+        baseUrl: _url,
+        client: MockClient((_) async => ++calls == 1
+            ? http.Response('{}', 429, headers: {'retry-after': retryAfter})
+            : http.Response('{"ok":true}', 200)),
+      ).post('groq', {});
+      return (calls, clock.elapsed);
+    }
+
+    final (calls, waited) = await ask('0.6');
+    expect(calls, 2);
+    expect(waited, greaterThanOrEqualTo(const Duration(milliseconds: 600)));
+    expect((await ask('60')).$1, 1);
   });
 
   test('does not retry a rejected request or invalid JSON', () async {
@@ -77,34 +94,5 @@ void main() {
       }).cohereChat([], temperature: 0, maxTokens: 1),
       'Hi',
     );
-  });
-
-  test('receipt insights use the AI reply, or rules when it is unusable',
-      () async {
-    final receipt = ReceiptScanResult(
-      rawText: 'x',
-      items: [ReceiptItem(name: 'Latte', price: 4)],
-      subtotal: 4,
-      total: 4,
-    );
-    Future<ReceiptInsights> analyse(String text) => ReceiptInsightService(
-          proxyUrl: _url,
-          httpClient: MockClient((_) async => http.Response(
-              jsonEncode({
-                'message': {
-                  'content': [
-                    {'text': text}
-                  ]
-                }
-              }),
-              200)),
-        ).analyse(receipt);
-
-    final ai = await analyse(
-        '{"items":[{"index":1,"category":"Drinks"}],"summary":"One latte."}');
-    expect(ai.usedFallback, isFalse);
-    expect(ai.summary, 'One latte.');
-    expect(ai.topCategory, 'Drinks');
-    expect((await analyse('not json')).usedFallback, isTrue);
   });
 }

@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import '../../services/ai_proxy_client.dart';
 import '../data/models.dart';
+import '../data/money.dart';
 import '../planner/budget_planner.dart';
 import 'agent_tools.dart';
 import 'facts.dart';
 import 'guardrails.dart';
-import 'price_check.dart';
 import 'tool_args.dart';
 
 /// Progress the screen can show while the agent works.
@@ -142,7 +142,7 @@ class DiningAgent {
       final text = _plain(message['content'] as String? ?? '');
       if (text.isEmpty) break;
       final wrong = problemsIn(text, facts);
-      rejected.addAll(wrong);
+      if (wrong.isNotEmpty) rejected.add('${wrong.join(' ')} Draft: $text');
       if (wrong.isEmpty) {
         turn.add({'role': 'assistant', 'content': text});
         // Dropped so that a wrong fact is not in later questions' context.

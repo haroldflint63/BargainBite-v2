@@ -305,6 +305,18 @@ class BBTheme {
                 color:
                     states.contains(WidgetState.selected) ? c.link : c.muted)),
       ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: c.bg,
+        foregroundColor: c.ink,
+        // Keeps the bar the same color when the page scrolls under it.
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        titleTextStyle: BBText.h3.copyWith(color: c.ink),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: c.brand,
+        linearTrackColor: c.divider,
+      ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         width: 440,

@@ -45,8 +45,8 @@ export const agentTools = [
     near: building('Sort by walking time from here'),
   }),
   tool(
-    'recommend_meals',
-    'Ranks meals and recipes for right now by the student\'s own budget, next class, walk and weather. Only for open questions such as "what should I eat?". When they give a price, food or nutrient, use search_meals or search_recipes',
+    'suggest_next_meal',
+    "The app's pick for the student's next meal, when they set no limit at all, such as 'what should I eat?'. It cannot filter. For a price, a food or the most of something, use search_meals or search_recipes.",
   ),
   tool(
     'get_week_plan',

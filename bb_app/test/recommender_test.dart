@@ -63,7 +63,7 @@ void main() {
         expect(features[name], closeTo(expected[i], 1e-5), reason: name);
       }
       final score = names.fold<double>(
-          0, (sum, n) => sum + features[n]! * rankingWeights[n]!.weight);
+          0, (sum, n) => sum + features[n]! * rankingWeights[n]!);
       expect(score, closeTo(item['score'] as num, 1e-3));
     }
   });
@@ -107,6 +107,35 @@ void main() {
     expect(await warmShare(35), greaterThan(await warmShare(100)));
   });
 
+  test('what every option shares is never a reason', () async {
+    // A mild day and a student without a protein or price goal.
+    final state = _at(12, 0, _Forecast(72))..setGoal(MealGoal.balanced);
+    await state.refreshForecast();
+    final items = Recommender(state).recommend().items;
+    expect(items.length, greaterThan(5));
+    for (final item in items) {
+      for (final name in [
+        'protein_goal',
+        'price_goal',
+        'bad_weather_walk',
+        'warm_meal_when_cold',
+        'cold_meal_when_hot',
+        'saved',
+        'eaten_lately',
+      ]) {
+        expect(item.parts[name], closeTo(0, 1e-9), reason: name);
+      }
+      expect(
+        [for (final reason in item.reasons()) reason.text]
+            .where((text) => text.contains('goal') || text.contains('weather')),
+        isEmpty,
+      );
+    }
+    // The average option scores zero, so some help and some do not.
+    expect(items.first.score, greaterThan(0));
+    expect(items.last.score, lessThan(0));
+  });
+
   test('the parts of a score add up, and feedback moves it', () {
     final state = _at(12);
     final recommender = Recommender(state);
@@ -116,7 +145,10 @@ void main() {
     expect(first.reasons(), isNotEmpty);
 
     recommender.learn(first, more: true);
-    final after = recommender.score(first.option, recommender.situation);
+    final after = recommender
+        .recommend()
+        .items
+        .firstWhere((r) => r.option.id == first.option.id);
     expect(after.score, greaterThan(first.score));
     for (var i = 0; i < 100; i++) {
       recommender.learn(first, more: false);

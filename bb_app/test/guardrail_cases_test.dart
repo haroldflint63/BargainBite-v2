@@ -27,6 +27,8 @@ Facts _facts() => Facts()
       },
       {'name': 'Coffee', 'price_usd': 2.25},
       {'name': 'Iced Coffee', 'price_usd': 3.5},
+      {'name': 'Hot Chocolate 16 oz', 'price_usd': 3.1},
+      {'name': 'The Arbor Grill (USU)', 'average_price_usd': 9.5},
     ],
     'store_total_usd': 31.2,
     'hours': [
@@ -114,6 +116,8 @@ const _written = <(String, bool, List<String>)>[
       'Bean & Rice Burrito and Coffee cost \$2.25 and \$4.25.',
       'You can have the Coffee, which costs \$4.25.',
       'You would save \$4.75.',
+      'Hot Chocolate is \$9.50.',
+      'Get the Arbor Grill for \$3.10.',
     ]
   ),
   (
@@ -128,6 +132,12 @@ const _written = <(String, bool, List<String>)>[
       'The Bean & Rice Burrito (\$4.25) is well under \$8.',
       'For \$2.25 you can get a Coffee.',
       'The burrito is \$4.25.',
+      'Pick a Coffee (\$2.25) or a Hot Chocolate (\$3.10).',
+      'A \$3.10 Hot Chocolate is the cheapest warm option.',
+      'Arbor Grill averages \$9.50.',
+      'Coffee at \$2.25, Hot Chocolate at \$3.10, and Arbor Grill at \$9.50.',
+      'Try the \$2.25 Coffee or the \$3.50 Iced Coffee.',
+      'You can get \$2.25 Coffee, \$3.10 Hot Chocolate, or a \$4.25 burrito.',
     ]
   ),
   (

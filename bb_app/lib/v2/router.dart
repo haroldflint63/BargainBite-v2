@@ -14,10 +14,16 @@ enum AppPage {
   campus('campus-intelligence', 'Campus Intelligence',
       Icons.satellite_alt_outlined,
       maxWidth: 1180),
-  profile('profile', 'Profile', Icons.person_outline_rounded, maxWidth: 760);
+  profile('profile', 'Profile', Icons.person_outline_rounded, maxWidth: 760),
+  demo('demo', 'AI tour', Icons.play_circle_outline_rounded, maxWidth: 820),
+  engineering('engineering', 'Under the hood', Icons.insights_outlined,
+      maxWidth: 900),
+  satelliteLab('engineering/satellite-lab', 'Satellite lab',
+      Icons.satellite_alt_outlined,
+      maxWidth: 900, listed: false);
 
   const AppPage(this.path, this.label, this.icon,
-      {this.maxWidth = double.infinity});
+      {this.maxWidth = double.infinity, this.listed = true});
 
   final String path;
   final String label;
@@ -25,6 +31,9 @@ enum AppPage {
 
   /// Keeps lines readable on wide screens.
   final double maxWidth;
+
+  /// Whether the menus show it. Others are reached from a page.
+  final bool listed;
 
   static AppPage at(Uri uri) {
     final path = uri.pathSegments.join('/');

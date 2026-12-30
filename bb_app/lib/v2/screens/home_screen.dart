@@ -94,6 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
+          runSpacing: 4,
           children: [
             Text('Walking times are from',
                 style: BBText.body.copyWith(color: c.muted)),
@@ -109,6 +110,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
                 onChanged: (b) => state.setHome(b!),
               ),
+            ),
+            TextButton.icon(
+              onPressed: () => context.read<AppNav>().open(AppPage.demo),
+              icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
+              label: const Text('Explore BargainByte AI'),
+              style: TextButton.styleFrom(
+                  padding: const EdgeInsets.only(left: 4, right: 12)),
             ),
           ],
         ),
