@@ -8,7 +8,6 @@ import 'package:bb_app/v2/services/receipt_service.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:image_picker/image_picker.dart';
@@ -56,8 +55,6 @@ ReceiptService _service(String text, {String? sorted, int status = 200}) =>
     );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   test('reads lines, the store and the total', () {
     final receipt = ScannedReceipt.parse(_groceries);
     expect(receipt.store, "Trader Joe's");

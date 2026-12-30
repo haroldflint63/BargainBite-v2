@@ -9,7 +9,6 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'support/pump_page.dart';
 
@@ -51,8 +50,6 @@ class _Device implements CookDevice {
 }
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   test('understands short commands and ignores talk', () {
     for (final (words, command) in [
       ('next', CookCommand.next),

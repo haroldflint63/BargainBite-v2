@@ -3,9 +3,9 @@
   "short_name": "BargainByte",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#FAF8F4",
-  "theme_color": "#CE1126",
-  "description": "Find cheap meals at Cal State Northridge and plan your week around your classes.",
+  "background_color": "#FAFAF8",
+  "theme_color": "#C8102E",
+  "description": "Food and budget planning for students at Cal State Northridge.",
   "prefer_related_applications": false,
   "icons": [
     {

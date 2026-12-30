@@ -4,16 +4,16 @@
   <!-- `flutter build` replaces this placeholder with --base-href. -->
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
-  <title>BargainByte: cheap CSUN campus meals, planned by AI</title>
-  <meta name="description" content="Find cheap meals at Cal State Northridge, see which campus dining spots are open, and plan a week of food around your classes and dining dollars.">
+  <title>BargainByte: food and budget planning for CSUN students</title>
+  <meta name="description" content="Eat well for less at Cal State Northridge. Compare campus meals, plan a week around your classes and dining dollars, and cook from 100 costed recipes.">
   <link rel="canonical" href="https://bargainbyte-csun.vercel.app/">
-  <meta name="theme-color" content="#CE1126">
+  <meta name="theme-color" content="#C8102E">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BargainByte">
   <meta property="og:url" content="https://bargainbyte-csun.vercel.app/">
-  <meta property="og:title" content="BargainByte: cheap CSUN campus meals, planned by AI">
-  <meta property="og:description" content="Ask what to eat, see what's open, and plan your week around classes and dining dollars.">
+  <meta property="og:title" content="BargainByte: food and budget planning for CSUN students">
+  <meta property="og:description" content="Compare campus meals, plan a week around your classes and dining dollars, and cook from 100 costed recipes.">
   <meta property="og:image" content="https://bargainbyte-csun.vercel.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -26,7 +26,7 @@
     "@type": "WebApplication",
     "name": "BargainByte",
     "url": "https://bargainbyte-csun.vercel.app/",
-    "description": "Finds cheap on-campus meals and plans a week of food around class schedules for CSUN students.",
+    "description": "Compares campus meals, plans a week of food around class schedules, and costs 100 recipes for CSUN students.",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "Any",
     "browserRequirements": "Requires JavaScript",
@@ -43,36 +43,47 @@
   <link rel="manifest" href="manifest.json">
 
   <style>
-    body { margin: 0; background: #FAF8F4; }
+    body { margin: 0; background: #FAFAF8; color: #18181B; }
     #loading {
       box-sizing: border-box; min-height: 100vh; padding: 32px 24px;
       display: flex; flex-direction: column; justify-content: center;
       max-width: 560px; margin: 0 auto;
-      font: 16px/1.5 system-ui, sans-serif; color: #0B0B10;
+      font: 16px/1.5 system-ui, sans-serif;
     }
     #loading h1 { font-size: 30px; line-height: 1.2; margin: 0 0 12px; }
-    #loading ul { padding-left: 20px; margin: 16px 0; }
-    #loading .bar { height: 4px; border-radius: 2px; background: #EDEAE3; overflow: hidden; }
+    #loading h2 { font-size: 18px; margin: 16px 0 0; }
+    #loading :is(ul, ol) { padding-left: 20px; margin: 16px 0; }
+    #loading .bar { height: 4px; border-radius: 2px; background: #E7E5E0; overflow: hidden; }
     #loading .bar::after {
       content: ""; display: block; width: 40%; height: 100%;
-      background: #CE1126; animation: slide 1.2s ease-in-out infinite;
+      background: #C8102E; animation: slide 1.2s ease-in-out infinite;
     }
     @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    .dark body { background: #111113; color: #F6F6F8; }
+    .dark #loading .bar { background: #34343B; }
     @media (prefers-reduced-motion: reduce) { #loading .bar::after { animation: none; } }
   </style>
+  <script>
+    // Start dark when the student chose the dark theme, so the page does not flash.
+    try {
+      const saved = localStorage.getItem('flutter.bargainbyte.v1');
+      if (/dark\\*":true/.test(saved)) document.documentElement.classList.add('dark');
+    } catch {}
+  </script>
 </head>
 <body>
   <!-- Shown until the app draws its first frame. The app draws to a canvas, so
-       this is also the page text that search engines and link previews read. -->
+       this is also the page text that search engines read. tools/recipes/pages.py
+       makes a copy for each recipe. -->
   <main id="loading">
-    <h1>Cheap campus meals at CSUN, planned around your classes</h1>
-    <p>BargainByte helps Cal State Northridge students spend less on food.</p>
+    <h1>Eat well at CSUN for less</h1>
+    <p>BargainByte helps Cal State Northridge students plan food around their classes and budget.</p>
     <ul>
-      <li>Ask an AI assistant what to eat within your budget</li>
-      <li>Compare on-campus meals by price and protein</li>
-      <li>See which campus dining spots are open, on a map</li>
+      <li>Compare campus meals by price and protein</li>
       <li>Plan a week of meals around classes and dining dollars</li>
-      <li>Find recipes you can make in a dorm room</li>
+      <li>Cook from 100 recipes, filtered by the equipment you have</li>
+      <li>Find the fastest or shadiest walk to food, and see what is open</li>
+      <li>Ask an assistant that answers from the app's own data</li>
     </ul>
     <div class="bar" role="progressbar" aria-label="Loading BargainByte"></div>
     <noscript><p>BargainByte needs JavaScript to run.</p></noscript>

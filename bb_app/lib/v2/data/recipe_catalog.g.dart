@@ -965,8 +965,8 @@ const catalogRecipes = <Recipe>[
     tip:
         'Wrap the finished burrito in a paper towel if you are eating it on the way to class. Do not microwave foil.',
     swap: 'Use pinto beans or refried beans in place of black beans.',
-    photoCredit: 'jeffreyw, CC BY 2.0, cropped',
-    photoPage: 'https://www.flickr.com/photos/7927684@N03/6247525003',
+    photoCredit: 'JIP, CC BY-SA 4.0, cropped',
+    photoPage: 'https://commons.wikimedia.org/wiki/File:Burrito_at_Redi.jpg',
     dealId: 'mercado_burrito',
     updated: '2026-12-29',
   ),
@@ -1030,7 +1030,7 @@ const catalogRecipes = <Recipe>[
     id: 'r_rice_bowl',
     name: 'Soy-Garlic Chickpea Rice Bowl',
     summary: 'Warm rice and chickpeas with soy sauce and garlic.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/r_rice_bowl.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -1078,6 +1078,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'This makes two servings. Refrigerate the second one within 2 hours.',
     swap: 'Use canned chicken in place of the chickpeas.',
+    photoCredit: 'Stacy Spensley, CC BY 2.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Couscous_with_curried_chickpeas.jpg',
     dealId: 'usu_rice_bowl',
     updated: '2026-12-29',
   ),
@@ -1142,7 +1145,7 @@ const catalogRecipes = <Recipe>[
     id: 'r_ramen_upgrade',
     name: 'Kettle Ramen with Tofu and Spinach',
     summary: 'Instant ramen with tofu and greens, made with boiling water.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/r_ramen_upgrade.webp',
     category: EquipmentCategory.dormKettle,
     requiredEquipment: [
       [Equipment.kettle]
@@ -1201,6 +1204,9 @@ const catalogRecipes = <Recipe>[
     videoTitle:
         'Ramen Noodles Kettle Only Quick & Easy Meal! (Vegan, wholegrain, healthier)',
     videoCreator: 'Vegan Style Cooking',
+    photoCredit: 'NeoBatfreak, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Spinach_Tofu_Soup_-_%E8%8F%A0%E8%8F%9C%E8%B1%86%E8%85%90%E6%B9%AF_(Emerald_%26_White_Jade_Soup_-_%E7%BF%A1%E7%BF%A0%E7%99%BD%E7%8E%89%E6%B9%AF).jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -1258,7 +1264,7 @@ const catalogRecipes = <Recipe>[
     id: 'r_tuna_wrap',
     name: 'No-Cook Tuna Crunch Wrap',
     summary: 'Tuna, lettuce and crushed tortilla chips in a wrap.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/r_tuna_wrap.webp',
     category: EquipmentCategory.noCook,
     requiredEquipment: [],
     optionalEquipment: [],
@@ -1303,6 +1309,9 @@ const catalogRecipes = <Recipe>[
     videoUrl: 'https://www.youtube.com/watch?v=zAyvDHy7ntw',
     videoTitle: 'How To Make Tuna Salad | easy & delicious tuna salad recipe!',
     videoCreator: 'Casual Cooking',
+    photoCredit: 'Jen Arrr, CC BY-SA 2.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Albacore_tuna_rice_wrap_(7000531264).jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -1456,7 +1465,7 @@ const catalogRecipes = <Recipe>[
     id: 'salmon_crackers',
     name: 'Salmon Salad and Crackers',
     summary: 'Canned salmon mixed with mustard and lemon, served on crackers.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/salmon_crackers.webp',
     category: EquipmentCategory.noAppliances,
     requiredEquipment: [],
     optionalEquipment: [],
@@ -1496,6 +1505,9 @@ const catalogRecipes = <Recipe>[
     tip:
         'Refrigerate the rest of the salmon in a sealed container, not in the open can.',
     swap: 'Use tuna in place of salmon.',
+    photoCredit: 'jillllybean, CC BY-SA 2.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Food_photography_(18162701841).jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -1551,7 +1563,7 @@ const catalogRecipes = <Recipe>[
     id: 'apple_pb_stack',
     name: 'Apple and Peanut Butter Stacks',
     summary: 'Crisp apple rounds with peanut butter and raisins.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/apple_pb_stack.webp',
     category: EquipmentCategory.noAppliances,
     requiredEquipment: [],
     optionalEquipment: [],
@@ -1586,13 +1598,16 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Slice the apple just before eating so it stays crisp.',
     swap: 'Use a pear in place of the apple.',
+    photoCredit: 'Shijan Kaakkara, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Apple_-_%E0%B4%86%E0%B4%AA%E0%B5%8D%E0%B4%AA%E0%B4%BF%E0%B5%BE_-_001.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'black_bean_corn_salsa',
     name: 'Black Bean and Corn Salad',
     summary: 'Two cans and some salsa, scooped up with chips.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/black_bean_corn_salsa.webp',
     category: EquipmentCategory.noAppliances,
     requiredEquipment: [],
     optionalEquipment: [],
@@ -1631,6 +1646,9 @@ const catalogRecipes = <Recipe>[
     tip:
         'This makes two servings. Refrigerate what you do not eat within 2 hours.',
     swap: 'Use pinto beans in place of black beans.',
+    photoCredit: 'Daniel Sone, Public domain, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Corn_and_black_bean_salad.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -1684,7 +1702,7 @@ const catalogRecipes = <Recipe>[
     id: 'tropical_oat_cup',
     name: 'Pineapple Coconut Oat Cup',
     summary: 'Quick soaked oats made with canned fruit and its juice.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/tropical_oat_cup.webp',
     category: EquipmentCategory.noAppliances,
     requiredEquipment: [],
     optionalEquipment: [],
@@ -1724,13 +1742,16 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Use bottled water if your room has no sink.',
     swap: 'Use canned peaches in place of pineapple.',
+    photoCredit: 'picturesbypriyesh, CC BY 2.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Food_Photography_(40892561460).jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'pb_oat_bites',
     name: 'No-Bake Peanut Butter Oat Bites',
     summary: 'Eight small bites of oats, peanut butter and honey.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/pb_oat_bites.webp',
     category: EquipmentCategory.noAppliances,
     requiredEquipment: [],
     optionalEquipment: [],
@@ -1770,13 +1791,15 @@ const catalogRecipes = <Recipe>[
     videoTitle:
         'No Bake Peanut Butter/ Oatmeal Energy Bites- The Lazy Girls Kitchen',
     videoCreator: 'The Lazy Girl\'s Kitchen',
+    photoCredit: 'BenFrantzDale, CC BY-SA 3.0, cropped',
+    photoPage: 'https://commons.wikimedia.org/wiki/File:Rum_ball_cookies.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'pita_pesto_chicken',
     name: 'Pesto Chicken Pita',
     summary: 'Canned chicken and pesto tucked in a pita with tomato.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/pita_pesto_chicken.webp',
     category: EquipmentCategory.noAppliances,
     requiredEquipment: [],
     optionalEquipment: [],
@@ -1811,13 +1834,16 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Refrigerate the pesto jar once it is open.',
     swap: 'Use chickpeas in place of chicken.',
+    photoCredit: 'JIP, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Fafa%27s_chicken_pita.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'graham_yogurtless_parfait',
     name: 'Peach and Graham Cup',
     summary: 'Canned peaches over crushed graham crackers.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/graham_yogurtless_parfait.webp',
     category: EquipmentCategory.noAppliances,
     requiredEquipment: [],
     optionalEquipment: [],
@@ -1853,6 +1879,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Leave the crackers in large pieces so they keep some crunch.',
     swap: 'Use applesauce in place of peaches.',
+    photoCredit: 'Horacio Cambeiro, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Compota_de_duraznos_(postre).jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -1914,7 +1943,7 @@ const catalogRecipes = <Recipe>[
     id: 'hummus_veggie_wrap',
     name: 'Hummus and Vegetable Wrap',
     summary: 'Hummus, cucumber, carrot and spinach in a soft wrap.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/hummus_veggie_wrap.webp',
     category: EquipmentCategory.dormRefrigerated,
     requiredEquipment: [
       [Equipment.fridge]
@@ -1953,6 +1982,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Pat the cucumber dry so the wrap does not go soggy.',
     swap: 'Use mashed avocado in place of hummus.',
+    photoCredit: 'Andy Li, CC0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Falafel_%26_Baba_Ganoush_-_Lavash_2023-12-13.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -2101,7 +2133,7 @@ const catalogRecipes = <Recipe>[
     id: 'chia_pudding',
     name: 'Cocoa Chia Pudding',
     summary: 'Chia seeds and cocoa that set into a spoonable pudding.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/chia_pudding.webp',
     category: EquipmentCategory.dormRefrigerated,
     requiredEquipment: [
       [Equipment.fridge]
@@ -2146,6 +2178,8 @@ const catalogRecipes = <Recipe>[
     videoUrl: 'https://www.youtube.com/watch?v=CgpV99C9Ab4',
     videoTitle: 'Healthy Chocolate Chia Seed Pudding Recipe',
     videoCreator: 'JoyFoodSunshine',
+    photoCredit: 'Gogerr, CC BY-SA 4.0, cropped',
+    photoPage: 'https://commons.wikimedia.org/wiki/File:Chia_Pudding.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -2258,7 +2292,7 @@ const catalogRecipes = <Recipe>[
     id: 'tofu_cucumber_bowl',
     name: 'Cold Tofu and Cucumber Bowl',
     summary: 'Chilled tofu with soy sauce, sesame oil and green onion.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/tofu_cucumber_bowl.webp',
     category: EquipmentCategory.dormRefrigerated,
     requiredEquipment: [
       [Equipment.fridge]
@@ -2302,13 +2336,16 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Cover leftover tofu with fresh water and refrigerate it.',
     swap: 'Use white beans in place of tofu.',
+    photoCredit: 'rhosoi, CC BY 2.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Hiya-yakko_by_rhosoi.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'caprese_pita',
     name: 'Tomato, Mozzarella and Pesto Pita',
     summary: 'A cold pita with pesto, tomato and mozzarella.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/caprese_pita.webp',
     category: EquipmentCategory.dormRefrigerated,
     requiredEquipment: [
       [Equipment.fridge]
@@ -2346,6 +2383,9 @@ const catalogRecipes = <Recipe>[
     tip: 'Salt the tomato slices lightly if your pesto is mild.',
     swap:
         'Use hummus in place of pesto to avoid tree nuts. Hummus contains sesame.',
+    photoCredit: 'Andy Li, CC0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:CIABATTA_-_Vios_2025-08-08.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -2835,7 +2875,7 @@ const catalogRecipes = <Recipe>[
     id: 'kettle_peanut_ramen',
     name: 'Peanut Ramen',
     summary: 'Drained ramen noodles in a peanut and soy sauce.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/kettle_peanut_ramen.webp',
     category: EquipmentCategory.dormKettle,
     requiredEquipment: [
       [Equipment.kettle]
@@ -2884,6 +2924,8 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Do not use the seasoning packet. The soy sauce brings enough salt.',
     swap: 'Use tahini in place of peanut butter.',
+    photoCredit: 'ZhengZhou, CC BY-SA 4.0, cropped',
+    photoPage: 'https://commons.wikimedia.org/wiki/File:Hot_Dry_Noodles.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -3106,9 +3148,9 @@ const catalogRecipes = <Recipe>[
     videoTitle:
         'Microwaveable Black Bean Quesadillas: Springfield Family Center Veggie Guide',
     videoCreator: 'Springfield Family Center',
-    photoCredit: 'Cayobo, CC BY 2.0, cropped',
+    photoCredit: 'Famartin, CC BY-SA 4.0, cropped',
     photoPage:
-        'https://commons.wikimedia.org/wiki/File:Carnitas_and_Black_Bean_Quesadilla,_Key_West_Florida_2022.jpg',
+        'https://commons.wikimedia.org/wiki/File:2020-03-24_15_01_10_A_cheese_quesadilla_from_Taco_Bell_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -3173,7 +3215,7 @@ const catalogRecipes = <Recipe>[
     id: 'mw_egg_fried_rice',
     name: 'Microwave Egg Fried Rice',
     summary: 'Rice, egg and mixed vegetables in one bowl.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/mw_egg_fried_rice.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -3222,13 +3264,16 @@ const catalogRecipes = <Recipe>[
     videoUrl: 'https://www.youtube.com/watch?v=ZT9Db5N2WgA',
     videoTitle: 'Microwave Egg Fried Rice In 6 Minutes!!',
     videoCreator: 'Nish Kitchen',
+    photoCredit: 'DUAWGIEFONG ETR SHUN, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:HK_%E7%B4%85%E7%A3%A1_Hung_Hom_Cheong_Wan_Road_%E7%BD%AE%E5%AF%8C%E9%83%BD%E6%9C%83_Fortune_Metropolis_%E5%95%86%E5%A0%B4_shopping_mall_shop_%E5%BD%A9%E7%A6%8F%E7%9A%87%E5%AE%B4_Choi_Fook_Royal_Banquet_Seafood_Restaurant_food_%E7%82%92%E9%A3%AF_fried_rice_November_2022_Px3_03.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'mw_broccoli_cheddar_rice',
     name: 'Broccoli Cheddar Rice',
     summary: 'Rice and broccoli in melted cheddar.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/mw_broccoli_cheddar_rice.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -3271,6 +3316,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Follow the time on the broccoli bag if it differs.',
     swap: 'Add canned chicken for more protein.',
+    photoCredit: 'Daniela Eftimova, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Chinese_fried_rice_with_broccoli_and_eggs.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -3323,9 +3371,9 @@ const catalogRecipes = <Recipe>[
     tip:
         'Use canned beans here, not dried ones. Raw kidney beans must be boiled before they are safe to eat.',
     swap: 'Top with cheddar or tortilla chips.',
-    photoCredit: 'cyclonebill from Copenhagen, Denmark, CC BY-SA 2.0, cropped',
+    photoCredit: 'Benreis, CC BY-SA 4.0, cropped',
     photoPage:
-        'https://commons.wikimedia.org/wiki/File:Chili_con_carne_(4431800858).jpg',
+        'https://commons.wikimedia.org/wiki/File:Chilli_sine_carne_Zur_Tanne_Harsdorf.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -3380,7 +3428,7 @@ const catalogRecipes = <Recipe>[
     id: 'mw_oatmeal_blueberry',
     name: 'Blueberry Microwave Oatmeal',
     summary: 'Creamy oats with blueberries and walnuts.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/mw_oatmeal_blueberry.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -3423,6 +3471,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Use a bowl that is twice as tall as the oats, because milk foams.',
     swap: 'Use soy milk in place of 2% milk.',
+    photoCredit: 'Shisma, CC BY 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Blueberry_oatmeal_4.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -3653,7 +3704,7 @@ const catalogRecipes = <Recipe>[
     id: 'mw_edamame_rice',
     name: 'Edamame Sesame Rice',
     summary: 'Rice and edamame with soy sauce and sesame oil.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/mw_edamame_rice.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -3698,6 +3749,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Buy edamame that is already shelled.',
     swap: 'Use chickpeas in place of edamame.',
+    photoCredit: 'Jeangagnon, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:CHUM_-_2026-01-08_-_04.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -3812,7 +3866,7 @@ const catalogRecipes = <Recipe>[
     id: 'mw_steamed_veg_tofu',
     name: 'Tofu and Vegetable Rice Bowl',
     summary: 'Hot tofu and mixed vegetables over rice with ginger soy sauce.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/mw_steamed_veg_tofu.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -3859,13 +3913,16 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Press the tofu between paper towels for a firmer bite.',
     swap: 'Use edamame in place of tofu.',
+    photoCredit: 'Miscellaneous contributor, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Baked_Tofu_with_Broccoli_and_Rice.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'mw_bbq_chicken_potato',
     name: 'Barbecue Chicken Potato',
     summary: 'A baked potato filled with barbecue chicken.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/mw_bbq_chicken_potato.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -3913,13 +3970,16 @@ const catalogRecipes = <Recipe>[
     tip:
         'Check the barbecue sauce label if you avoid gluten or certain allergens.',
     swap: 'Use chickpeas in place of chicken.',
+    photoCredit: 'Simon Legner, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Chilli_con_carne_in_der_Ofenkartoffel_(IMG_20250610_114835).jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'mw_soup_beans_greens',
     name: 'White Bean and Spinach Soup',
     summary: 'A warm bowl of beans, broth and greens.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/mw_soup_beans_greens.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -3965,13 +4025,16 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Mashing some of the beans thickens the soup without cream.',
     swap: 'Use chickpeas in place of white beans.',
+    photoCredit: 'Thriving Vegetarian, CC BY 2.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Collard_Greens_and_White_Bean_Soup.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'mw_cinnamon_apple',
     name: 'Warm Cinnamon Apple Bowl',
     summary: 'Soft apple slices with cinnamon, yogurt and granola.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/mw_cinnamon_apple.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -4012,13 +4075,15 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Firm apples hold their shape better than soft ones.',
     swap: 'Use canned peaches in place of apple and heat for 60 seconds.',
+    photoCredit: 'Jpbrigand2, CC BY-SA 4.0, cropped',
+    photoPage: 'https://commons.wikimedia.org/wiki/File:Pomme_caramel_2.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'mw_green_bean_almond',
     name: 'Sesame Green Beans and Rice',
     summary: 'Green beans with garlic, almonds and brown rice.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/mw_green_bean_almond.webp',
     category: EquipmentCategory.dormMicrowave,
     requiredEquipment: [
       [Equipment.microwave]
@@ -4072,6 +4137,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Cook frozen vegetables until they are hot all the way through.',
     swap: 'Use peanuts in place of almonds.',
+    photoCredit: 'Schwäbin, CC BY-SA 3.0 DE, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Gr%C3%BCne_Bohnen01.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -4127,7 +4195,7 @@ const catalogRecipes = <Recipe>[
     id: 'berry_oat_smoothie',
     name: 'Blueberry Oat Smoothie',
     summary: 'Blueberries, oats and yogurt in a glass.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/berry_oat_smoothie.webp',
     category: EquipmentCategory.dormBlender,
     requiredEquipment: [
       [Equipment.blender]
@@ -4169,13 +4237,16 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Blending the oats first keeps the smoothie from being gritty.',
     swap: 'Use soy milk in place of the milk and yogurt.',
+    photoCredit: 'Anneli Salo, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Smoothies_C_IMG_0011.JPG',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'green_mango_smoothie',
     name: 'Mango Spinach Smoothie',
     summary: 'Mango, banana and spinach with soy milk.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/green_mango_smoothie.webp',
     category: EquipmentCategory.dormBlender,
     requiredEquipment: [
       [Equipment.blender]
@@ -4216,6 +4287,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Freeze the banana for a colder drink.',
     swap: 'Use canned pineapple in place of mango.',
+    photoCredit: 'Simon Bodzioch, CC BY 3.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:L%C3%B6wenzahn-Smoothie.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -4327,7 +4401,7 @@ const catalogRecipes = <Recipe>[
     id: 'blender_pb_dates',
     name: 'Date and Peanut Butter Shake',
     summary: 'Dates sweeten this shake without added sugar.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/blender_pb_dates.webp',
     category: EquipmentCategory.dormBlender,
     requiredEquipment: [
       [Equipment.blender]
@@ -4369,6 +4443,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Check every date for a pit before blending.',
     swap: 'Use raisins in place of dates.',
+    photoCredit: 'Miansari66, CC0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Khajoor_Ka_Milkshake.JPG',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -4476,9 +4553,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Refrigerate leftover rice within 2 hours, in shallow containers.',
     swap: 'Use pinto beans in place of black beans.',
-    photoCredit: 'Alpha from Melbourne, Australia, CC BY-SA 2.0, cropped',
+    photoCredit: 'Thraddax, CC BY-SA 4.0, cropped',
     photoPage:
-        'https://commons.wikimedia.org/wiki/File:BBQ_Chicken_and_Crispy_Pork_Rice_-_Coconut_House_AUD8.50_(3313929374).jpg',
+        'https://commons.wikimedia.org/wiki/File:Frijoles_Negros,_26_Nov_2020.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -4641,7 +4718,7 @@ const catalogRecipes = <Recipe>[
     id: 'af_chickpeas',
     name: 'Air Fryer Chickpea Pita',
     summary: 'Crisp spiced chickpeas in a pita with cucumber and yogurt.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/af_chickpeas.webp',
     category: EquipmentCategory.sharedKitchen,
     requiredEquipment: [
       [Equipment.airFryer]
@@ -4689,6 +4766,8 @@ const catalogRecipes = <Recipe>[
     videoUrl: 'https://www.youtube.com/watch?v=8dm6hhzUyzY',
     videoTitle: 'Crispy Air Fryer Chickpeas! Cheap and Easy Snack',
     videoCreator: 'In the Kitchen With Emily',
+    photoCredit: 'Israel_photo_gallery, CC BY-SA 2.0, cropped',
+    photoPage: 'https://commons.wikimedia.org/wiki/File:Falafel_in_a_pita.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -4869,7 +4948,7 @@ const catalogRecipes = <Recipe>[
     id: 'af_salmon',
     name: 'Air Fryer Salmon and Green Beans',
     summary: 'Salmon fillets with lemon and tender green beans.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/af_salmon.webp',
     category: EquipmentCategory.sharedKitchen,
     requiredEquipment: [
       [Equipment.airFryer]
@@ -4918,6 +4997,9 @@ const catalogRecipes = <Recipe>[
     videoUrl: 'https://www.youtube.com/watch?v=PHU9NRTuEHs',
     videoTitle: 'Air-Fryer Salmon',
     videoCreator: 'Taste of Home',
+    photoCredit: 'Prayitno, CC BY 2.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Grilled_Salmon_(14745629127).jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -5033,9 +5115,9 @@ const catalogRecipes = <Recipe>[
     videoUrl: 'https://www.youtube.com/watch?v=aFedYlVemcg',
     videoTitle: 'Cheap and Easy: Vegan Lentil Spaghetti Bolognese Recipe',
     videoCreator: 'Animal Aid',
-    photoCredit: 'Superbass, CC BY-SA 3.0, cropped',
+    photoCredit: 'Luca Nebuloni, CC BY 2.0, cropped',
     photoPage:
-        'https://commons.wikimedia.org/wiki/File:Spaghetti_Bolognese_Lokal_K.jpg',
+        'https://commons.wikimedia.org/wiki/File:Pasta_with_tomatoes_(7148182009).jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -5543,7 +5625,7 @@ const catalogRecipes = <Recipe>[
     id: 'st_peanut_noodles',
     name: 'Peanut Noodles with Cabbage',
     summary: 'Spaghetti in peanut sauce with crunchy cabbage and carrot.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/st_peanut_noodles.webp',
     category: EquipmentCategory.fullKitchen,
     requiredEquipment: [
       [Equipment.stovetop]
@@ -5592,6 +5674,9 @@ const catalogRecipes = <Recipe>[
     videoTitle:
         'Thai Peanut Noodles | Thai Peanut Noodles Recipe | Thai Noodles Recipe',
     videoCreator: 'Yum',
+    photoCredit: 'N509FZ, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Cold_noodles_at_Xinchuan_(20170622163023).jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -5657,7 +5742,7 @@ const catalogRecipes = <Recipe>[
     id: 'st_mushroom_quesadilla',
     name: 'Mushroom Spinach Quesadilla',
     summary: 'Browned mushrooms and spinach with melted mozzarella.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/st_mushroom_quesadilla.webp',
     category: EquipmentCategory.fullKitchen,
     requiredEquipment: [
       [Equipment.stovetop]
@@ -5704,6 +5789,8 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Let the water cook off the mushrooms before you add the spinach.',
     swap: 'Use cheddar in place of mozzarella.',
+    photoCredit: 'Paul Goyette, CC BY-SA 2.0, cropped',
+    photoPage: 'https://commons.wikimedia.org/wiki/File:Cut-up_quesadilla.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -5824,16 +5911,15 @@ const catalogRecipes = <Recipe>[
     videoTitle:
         'Baked Ziti | How to make bake Ziti | Ziti no meat | Video Recipe',
     videoCreator: 'Alessandras Food is Love',
-    photoCredit: 'Prayitno, CC BY 2.0, cropped',
-    photoPage:
-        'https://commons.wikimedia.org/wiki/File:Baked_Ziti_(13966884849).jpg',
+    photoCredit: 'Blues 1911, CC BY-SA 3.0, cropped',
+    photoPage: 'https://commons.wikimedia.org/wiki/File:Pasta_al_Forno_01.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
     id: 'ov_sheet_tofu_veg',
     name: 'Sheet-Pan Tofu and Cauliflower',
     summary: 'Roasted tofu and cauliflower with curry powder.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/ov_sheet_tofu_veg.webp',
     category: EquipmentCategory.fullKitchen,
     requiredEquipment: [
       [Equipment.oven]
@@ -5876,6 +5962,8 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Leave space between the pieces so they brown and do not steam.',
     swap: 'Use chickpeas in place of tofu.',
+    photoCredit: 'Vivekpat30, CC BY-SA 4.0, cropped',
+    photoPage: 'https://commons.wikimedia.org/wiki/File:Aloo-ghobhi-sabji.jpg',
     updated: '2026-12-29',
   ),
   Recipe(
@@ -5995,7 +6083,7 @@ const catalogRecipes = <Recipe>[
     id: 'ov_zucchini_pizza',
     name: 'English Muffin Pizzas',
     summary: 'Four small pizzas with zucchini and mozzarella.',
-    imageUrl: '',
+    imageUrl: 'assets/recipes/ov_zucchini_pizza.webp',
     category: EquipmentCategory.sharedKitchen,
     requiredEquipment: [
       [Equipment.oven, Equipment.airFryer]
@@ -6040,6 +6128,9 @@ const catalogRecipes = <Recipe>[
     ],
     tip: 'Slice the zucchini as thin as you can so it softens in time.',
     swap: 'Use bagels in place of English muffins.',
+    photoCredit: '3df, CC BY-SA 4.0, cropped',
+    photoPage:
+        'https://commons.wikimedia.org/wiki/File:Cheese_pizza_bagels.jpg',
     updated: '2026-12-29',
   ),
   Recipe(

@@ -6,7 +6,6 @@ import 'package:bb_app/v2/screens/savings_screen.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 /// A Wednesday.
@@ -22,8 +21,6 @@ MealLog _meal(int daysAgo, int cents, {String? place, int? usual}) => MealLog(
     );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   test('groups spending by day, week and month', () {
     final spending = Spending(
         [_meal(0, 100), _meal(2, 200), _meal(3, 400), _meal(40, 800)], _now);

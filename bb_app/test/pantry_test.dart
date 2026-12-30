@@ -8,7 +8,6 @@ import 'package:bb_app/v2/services/pantry_service.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:image_picker/image_picker.dart';
@@ -34,8 +33,6 @@ PantryService _service({Object? photo, http.Response? product}) =>
     );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   test('matches product names to ingredients', () {
     for (final (text, id) in [
       ("Bush's Black Beans 15 oz", 'black_beans'),

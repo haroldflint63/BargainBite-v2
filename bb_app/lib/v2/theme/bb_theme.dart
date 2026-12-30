@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// BargainByte design tokens. Status colors are dark enough to read as text on
 /// white; [BBColors] has lighter ones for the dark theme.
@@ -142,65 +141,77 @@ class BBColors {
   );
 }
 
-/// Typographic scale — Plus Jakarta Sans for headings, Inter for the rest.
+/// Type sizes: Plus Jakarta Sans for headings, Inter for the rest. The fonts
+/// ship with the app, so text never changes size after the first frame.
 class BBText {
   BBText._();
 
-  static TextStyle get display => GoogleFonts.plusJakartaSans(
-        fontSize: 44,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -1.4,
-        height: 1.05,
-      );
+  static const _heading = 'PlusJakartaSans';
+  static const _text = 'Inter';
 
-  static TextStyle get h1 => GoogleFonts.plusJakartaSans(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.6,
-        height: 1.15,
-      );
+  static const display = TextStyle(
+    fontFamily: _heading,
+    fontSize: 44,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -1.4,
+    height: 1.05,
+  );
 
-  static TextStyle get h2 => GoogleFonts.plusJakartaSans(
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
-        height: 1.2,
-      );
+  static const h1 = TextStyle(
+    fontFamily: _heading,
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.6,
+    height: 1.15,
+  );
 
-  static TextStyle get h3 => GoogleFonts.inter(
-        fontSize: 17,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.1,
-        height: 1.25,
-      );
+  static const h2 = TextStyle(
+    fontFamily: _heading,
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
+    height: 1.2,
+  );
 
-  static TextStyle get body => GoogleFonts.inter(
-        fontSize: 15,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0,
-        height: 1.4,
-      );
+  static const h3 = TextStyle(
+    fontFamily: _text,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.1,
+    height: 1.25,
+  );
 
-  static TextStyle get bodyStrong => GoogleFonts.inter(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-        height: 1.4,
-      );
+  static const body = TextStyle(
+    fontFamily: _text,
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+    height: 1.4,
+  );
 
-  static TextStyle get caption => GoogleFonts.inter(
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-        letterSpacing: 0,
-        height: 1.3,
-      );
+  static const bodyStrong = TextStyle(
+    fontFamily: _text,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+    height: 1.4,
+  );
 
-  static TextStyle get overline => GoogleFonts.inter(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.2,
-        height: 1.2,
-      );
+  static const caption = TextStyle(
+    fontFamily: _text,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0,
+    height: 1.3,
+  );
+
+  static const overline = TextStyle(
+    fontFamily: _text,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.2,
+    height: 1.2,
+  );
 }
 
 /// App-wide [ThemeData] for BargainByte v2.

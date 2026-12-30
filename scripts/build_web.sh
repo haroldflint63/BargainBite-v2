@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the web bundle and place the AI proxy next to it, ready to deploy.
+# Build the web bundle, the recipe pages and the AI proxy, ready to deploy.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,4 +10,5 @@ flutter build web --release ${DEFINES[@]+"${DEFINES[@]}"}
 
 mkdir -p build/web/api
 cp -R "$ROOT_DIR/api/." build/web/api/
+python3 "$ROOT_DIR/tools/recipes/pages.py" build/web
 echo "[build_web.sh] Output: $ROOT_DIR/bb_app/build/web"

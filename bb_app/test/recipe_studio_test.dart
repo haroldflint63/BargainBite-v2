@@ -12,7 +12,6 @@ import 'package:bb_app/v2/screens/recipes_screen.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'support/pump_page.dart';
 
@@ -28,7 +27,6 @@ Forecast _weather({required int feels, int rain = 0}) => Forecast(
     );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => debugNetworkImageHttpClientProvider = onePixelImages);
   Future<void> close(WidgetTester tester) async {
     debugNetworkImageHttpClientProvider = null;

@@ -1,1 +1,2 @@
 requests>=2.32
+fonttools>=4.60

@@ -63,10 +63,12 @@ createServer(async (request, response) => {
       response.writeHead(result.status, Object.fromEntries(result.headers));
       return response.end(await result.text());
     }
-    // Pages of the app, which web/vercel.json also sends to index.html.
-    const page = extname(pathname) === '';
-    const path = page ? '/index.html' : decodeURIComponent(pathname);
-    const file = join(web, normalize(path));
+    // A page of the app gets its own index.html if it has one, like a recipe,
+    // and the main one otherwise. web/vercel.json does the same.
+    const path = normalize(decodeURIComponent(pathname));
+    const own = join(web, path, 'index.html');
+    const file =
+      extname(path) !== '' ? join(web, path) : existsSync(own) ? own : join(web, 'index.html');
     if (!file.startsWith(web) || !existsSync(file) || !statSync(file).isFile()) {
       return response.writeHead(404).end();
     }

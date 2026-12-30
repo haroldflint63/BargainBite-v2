@@ -13,7 +13,6 @@ import 'package:bb_app/v2/services/open_data.dart';
 import 'package:bb_app/v2/theme/bb_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
@@ -34,8 +33,6 @@ Future<void> _pump(WidgetTester tester, Widget screen, {double width = 390}) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   testWidgets('every demo step runs offline and gives the same result twice',
       (tester) async {
     Future<List<String>> run() async {
