@@ -7,7 +7,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brotliCompressSync, constants } from 'node:zlib';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
 import { route } from '../api/_routes.mjs';
 
@@ -24,16 +24,19 @@ if (existsSync(envFile)) {
   }
 }
 
-// The same security headers as on Vercel, so that the browser tests notice when
-// one of them blocks something.
-const settings = join(web, 'vercel.json');
-const security = existsSync(settings)
-  ? Object.fromEntries(
-      JSON.parse(readFileSync(settings, 'utf8'))
-        .headers.flatMap(({ headers }) => headers)
-        .map(({ key, value }) => [key, value]),
-    )
-  : {};
+/**
+ * The same security headers as on Vercel, so that the browser tests notice when
+ * one of them blocks something. Read each time, because they name the scripts
+ * of one build.
+ */
+function securityHeaders() {
+  const settings = join(web, 'vercel.json');
+  if (!existsSync(settings)) return {};
+  const { headers } = JSON.parse(readFileSync(settings, 'utf8'));
+  return Object.fromEntries(
+    headers.flatMap((rule) => rule.headers).map(({ key, value }) => [key, value]),
+  );
+}
 
 const types = {
   '.html': 'text/html',
@@ -49,15 +52,19 @@ const types = {
 };
 const small = new Set(['.jpg', '.png', '.webp']); // Compressed already.
 
-const compressed = new Map();
+const packers = {
+  br: (data) => brotliCompressSync(data, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }),
+  gzip: gzipSync, // Safari asks for br only over https.
+};
+const packed = new Map();
 
 /** The file as Vercel would send it. Each version is compressed once. */
-function brotli(file, tag) {
-  if (compressed.get(file)?.tag !== tag) {
-    const params = { [constants.BROTLI_PARAM_QUALITY]: 4 };
-    compressed.set(file, { tag, body: brotliCompressSync(readFileSync(file), { params }) });
+function pack(file, tag, encoding) {
+  const key = `${encoding} ${file}`;
+  if (packed.get(key)?.tag !== tag) {
+    packed.set(key, { tag, body: packers[encoding](readFileSync(file)) });
   }
-  return compressed.get(file).body;
+  return packed.get(key).body;
 }
 
 /**
@@ -112,7 +119,7 @@ function page(pathname, request, response) {
   // The browser asks each time, and gets the file only if it is a new one.
   const tag = `"${found.size}-${found.mtimeMs}"`;
   const headers = {
-    ...security,
+    ...securityHeaders(),
     'cache-control': 'public, max-age=0, must-revalidate',
     etag: tag,
     vary: 'accept-encoding',
@@ -123,10 +130,11 @@ function page(pathname, request, response) {
   }
   const kind = extname(file);
   headers['content-type'] = types[kind] ?? 'application/octet-stream';
-  const pack = !small.has(kind) && /\bbr\b/.test(request.headers['accept-encoding']);
-  if (pack) headers['content-encoding'] = 'br';
+  const accepted = request.headers['accept-encoding'] ?? '';
+  const encoding = !small.has(kind) && Object.keys(packers).find((name) => accepted.includes(name));
+  if (encoding) headers['content-encoding'] = encoding;
   response.writeHead(200, headers);
-  response.end(pack ? brotli(file, tag) : readFileSync(file));
+  response.end(encoding ? pack(file, tag, encoding) : readFileSync(file));
 }
 
 const server = createServer(async (request, response) => {

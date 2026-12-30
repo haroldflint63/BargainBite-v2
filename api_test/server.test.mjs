@@ -1,7 +1,14 @@
 // The server that runs the built site locally and in the container.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -50,6 +57,13 @@ test('pages have the security headers of the live site', async () => {
   // Neither any script nor any address: that would make the policy useless.
   assert.doesNotMatch(allowed('script-src'), /'unsafe-(inline|eval)'|https:/);
   assert.doesNotMatch(allowed('connect-src'), / (https:|\*)( |$)/);
+
+  // A new build names its own scripts. Nobody should have to restart for that.
+  const settings = join(web, 'vercel.json');
+  const built = readFileSync(settings, 'utf8').replace('script-src', "script-src 'sha256-new'");
+  writeFileSync(settings, built);
+  const next = await fetch(`${address}/plan`);
+  assert.match(next.headers.get('content-security-policy'), /'sha256-new'/);
 });
 
 test('files are compressed for browsers that ask for it', async () => {
@@ -64,6 +78,7 @@ test('files are compressed for browsers that ask for it', async () => {
     });
   assert.equal(await length('identity'), 5500);
   assert.ok((await length('gzip, br')) < 100);
+  assert.ok((await length('gzip, deflate')) < 200);
   assert.equal((await text('/main.dart.js')).length, 5500);
 });
 
