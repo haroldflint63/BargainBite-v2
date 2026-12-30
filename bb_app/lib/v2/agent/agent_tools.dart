@@ -52,12 +52,10 @@ class ToolOutcome {
 /// comes from here. Field names end in their unit, such as `price_usd` and
 /// `protein_grams`, because the guardrails use them to check the answer.
 class AgentTools {
-  AgentTools(this._state, {DateTime Function()? clock, RecipeRetriever? search})
-      : _now = clock ?? _state.now,
-        _search = search ?? RecipeRetriever();
+  AgentTools(this._state, {RecipeRetriever? search})
+      : _search = search ?? RecipeRetriever();
 
   final BBAppState _state;
-  final DateTime Function() _now;
   final RecipeRetriever _search;
   WalkPlanner? _walks;
 
@@ -146,7 +144,7 @@ class AgentTools {
   }
 
   ToolOutcome _findOpenVenues(ToolArgs args) {
-    final now = _now().hour;
+    final now = _state.now().hour;
     final hour = args.hour('hour') ?? now;
     final near = args['near'] == null ? null : args.building('near');
     // CSUN's own status only says what is open now.
@@ -231,7 +229,7 @@ class AgentTools {
   ToolOutcome _weekPlan(ToolArgs args) {
     final plan = _state.weekPlan;
     final only = args.day;
-    final now = _now();
+    final now = _state.now();
     return ToolOutcome(
       data: {
         'today': WeekPlan.dayNames[now.weekday - 1],
@@ -289,7 +287,7 @@ class AgentTools {
 
   ToolOutcome _conditions(ToolArgs args) {
     final asked = args.hour('hour');
-    final now = _now();
+    final now = _state.now();
     final forecast = _state.forecast;
     final conditions = _state.conditions;
     final advice = _state.outdoorAt(asked ?? now.hour);
@@ -351,8 +349,8 @@ class AgentTools {
         : args.place('from');
     final to = args.place('to');
     final walks = _walks ??= WalkPlanner(await CampusMap.load());
-    final routes = walks.routes(_state, from.at, to.at, _now());
-    final advice = _state.outdoorAt(_now().hour);
+    final routes = walks.routes(_state, from.at, to.at, _state.now());
+    final advice = _state.outdoorAt(_state.now().hour);
     return ToolOutcome(
       data: {
         'from': from.label,
@@ -572,7 +570,7 @@ class AgentTools {
       'Add $label on ${WeekPlan.dayNames[day]}, '
       '${formatHour(start)}-${formatHour(end)}, ${building.label}',
       () => _state.addClass(ClassBlock(
-        id: 'agent-${_now().microsecondsSinceEpoch}',
+        id: 'agent-${_state.now().microsecondsSinceEpoch}',
         label: label,
         day: day,
         startHour: start,
@@ -614,12 +612,12 @@ class AgentTools {
       'Log $name for \$${paid.toStringAsFixed(2)}'
       '${dining ? ' in dining dollars' : ''}',
       () => _state.logMeal(MealLog(
-        id: 'agent-${_now().microsecondsSinceEpoch}',
+        id: 'agent-${_state.now().microsecondsSinceEpoch}',
         name: name,
         cents: (paid * 100).round(),
         usualCents: usual == null ? null : (usual * 100).round(),
         diningDollars: dining,
-        at: _now(),
+        at: _state.now(),
         recipeId: _recipeNamed(name)?.id,
       )),
     );

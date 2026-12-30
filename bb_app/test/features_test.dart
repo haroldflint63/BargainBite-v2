@@ -89,8 +89,9 @@ void main() {
       expect(forecast.temperature, 58);
       expect(forecast.condition, 'Rain');
 
-      final state = BBAppState(forecast: service);
-      final tools = AgentTools(state, clock: () => DateTime(2026, 9, 14, 20));
+      final state =
+          BBAppState(forecast: service, clock: () => DateTime(2026, 9, 14, 20));
+      final tools = AgentTools(state);
       expect((await tools.run('get_conditions', {})).data,
           containsPair('forecast', 'unavailable'));
       await state.refreshForecast();

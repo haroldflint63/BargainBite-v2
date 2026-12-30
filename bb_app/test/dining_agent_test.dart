@@ -31,7 +31,7 @@ Map<String, dynamic> _calls(String name, Map<String, dynamic> args) => {
 class _Harness {
   _Harness(List<Map<String, dynamic>> script) {
     agent = DiningAgent(
-      tools: AgentTools(state, clock: () => DateTime(2026, 9, 14, 12)),
+      tools: AgentTools(state),
       client: AiProxyClient(
         baseUrl: 'https://app.test/api/ai',
         client: MockClient((request) async {
@@ -48,7 +48,7 @@ class _Harness {
     );
   }
 
-  final state = BBAppState();
+  final state = BBAppState(clock: () => DateTime(2026, 9, 14, 12));
   final requests = <List<dynamic>>[];
   late final DiningAgent agent;
 
@@ -60,7 +60,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late AgentTools tools;
   setUp(() =>
-      tools = AgentTools(BBAppState(), clock: () => DateTime(2026, 9, 14, 6)));
+      tools = AgentTools(BBAppState(clock: () => DateTime(2026, 9, 14, 6))));
 
   group('agent', () {
     test('runs the tool the model asks for and attaches the meal', () async {
@@ -174,7 +174,7 @@ void main() {
       });
       final meals = found.meals;
       expect(meals, isNotEmpty);
-      // It is night, so the model is told that the places are closed.
+      // It is 6 AM, so the model is told that the places are closed.
       expect([
         for (final meal in found.data['meals'] as List)
           (meal as Map)['open_now']
