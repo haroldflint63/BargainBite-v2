@@ -206,6 +206,7 @@ void main() {
           'passed': passed,
           'median_ms': times[times.length ~/ 2],
           'slowest_ms': times.last,
+          'answered_by': answeredBy,
           'failed': failed,
         })}\n');
     // ignore: avoid_print

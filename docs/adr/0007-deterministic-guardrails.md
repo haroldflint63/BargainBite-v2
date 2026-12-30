@@ -30,4 +30,4 @@ Emergencies never reach the model.
 
 ## Validation
 
-377 sentences, each marked as fine or wrong, run with every change. 27 questions run against the real model by hand: see [Evaluation](../evaluation.md).
+377 sentences, each marked as fine or wrong, run with every change. 30 questions run against the real model by hand: see [Evaluation](../evaluation.md).

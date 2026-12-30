@@ -98,6 +98,7 @@ void main() {
           'shown': times.length - refused.length,
           'median_ms': times[times.length ~/ 2],
           'slowest_ms': times.last,
+          'answered_by': answeredBy,
           'not_shown': refused,
         })}\n');
   }, timeout: Timeout.none);

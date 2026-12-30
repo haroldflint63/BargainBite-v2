@@ -9,7 +9,7 @@ Measured results, copied from `bb_app/evals/results` by a script. None of them c
 | What | Result | Measured on |
 | --- | --- | --- |
 | Recipe search by meaning | 86% of the right recipes are in the first five, against 52% with keywords | 40 requests written by the developer |
-| Assistant | 27 of 27 questions passed, median 1.9 s | Questions written by the developer, one run each |
+| Assistant | 29 of 30 questions passed, median 1.6 s | Questions written by the developer, one run each. qwen3.8-27b gave 61 of the 63 replies |
 | Checks on AI answers | 377 of 377 cases handled correctly | 137 written and 240 generated sentences. The checks were tuned on them |
 | Grocery planner | Lowest possible bill in 19 of 19 plans, median 53 ms | 20 generated requests, compared with an exact solver |
 | Meal ranking | First guess right 22.1% of the time. Nearest first gets 20.6%, random order 8.1% | 1,440 choices of simulated students |

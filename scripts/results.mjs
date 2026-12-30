@@ -24,6 +24,12 @@ const two = (n) => n.toFixed(2);
 const percent = (share, digits = 1) => `${(share * 100).toFixed(digits)}%`;
 const seconds = (ms) => `${(ms / 1000).toFixed(1)} s`;
 const megabytes = (kb) => (kb === 0 ? 'Nothing' : `${(kb / 1024).toFixed(1)} MB`);
+/** Names the model that a score belongs to. */
+const mostReplies = (answeredBy) => {
+  const counts = Object.entries(answeredBy).sort((a, b) => b[1] - a[1]);
+  const total = counts.reduce((sum, [, n]) => sum + n, 0);
+  return `${counts[0][0].split('/').pop()} gave ${counts[0][1]} of the ${total} replies`;
+};
 /** Puts the row that describes the app in bold. */
 const mark = (cells, bold) => (bold ? cells.map((c) => `**${c}**`) : cells);
 
@@ -160,7 +166,7 @@ const tables = {
         [
           'Assistant',
           `${agent.passed} of ${agent.questions} questions passed, median ${seconds(agent.median_ms)}`,
-          'Questions written by the developer, one run each',
+          `Questions written by the developer, one run each. ${mostReplies(agent.answered_by)}`,
         ],
         [
           'Checks on AI answers',

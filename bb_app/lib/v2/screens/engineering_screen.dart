@@ -127,7 +127,8 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
             '${guard['generated']} were generated from the menu and recipes. '
             'The checks were improved on these cases, so expect new wording to '
             'do worse. The live questions ran once on ${agent['date']}, with a '
-            'median answer time of ${_seconds(agent['median_ms'])}.',
+            'median answer time of ${_seconds(agent['median_ms'])}. '
+            '${_mostReplies(agent['answered_by'] as _Json)}',
       ),
       _section(
         c,
@@ -282,6 +283,16 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
       (((visit as _Json)['kilobytes'] as num) / 1024).toStringAsFixed(1);
   static String _seconds(Object? ms) =>
       '${((ms as num) / 1000).toStringAsFixed(1)} s';
+
+  /// Names the model that a score belongs to.
+  static String _mostReplies(_Json answeredBy) {
+    final counts = answeredBy.cast<String, int>().entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final total = counts.fold(0, (sum, entry) => sum + entry.value);
+    final MapEntry(key: model, value: most) = counts.first;
+    return '${model.split('/').last} gave $most of the $total replies.';
+  }
+
   static String _duration(int ms) => ms < 1000 ? '$ms ms' : _seconds(ms);
 
   Widget _section(

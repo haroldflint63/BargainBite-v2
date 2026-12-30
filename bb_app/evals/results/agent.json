@@ -1,9 +1,16 @@
 {
   "data": "Questions written by the developer, one run each",
   "date": "2026-12-30",
-  "questions": 27,
-  "passed": 27,
-  "median_ms": 1894,
-  "slowest_ms": 6519,
-  "failed": {}
+  "questions": 30,
+  "passed": 29,
+  "median_ms": 1574,
+  "slowest_ms": 4590,
+  "answered_by": {
+    "qwen/qwen3.8-27b": 61,
+    "openai/gpt-oss-120b": 1,
+    "openai/gpt-oss-20b": 1
+  },
+  "failed": {
+    "Find me something warm and spicy with chickpeas.": "expected search_recipes{}, got search_meals{query: warm spicy chickpeas}"
+  }
 }

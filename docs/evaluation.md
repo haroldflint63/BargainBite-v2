@@ -6,7 +6,7 @@ Ordinary code is right or wrong, and [tests](testing-strategy.md) decide that. A
 
 | Part | Question | Data | Has to reach |
 |---|---|---|---|
-| Assistant | Does it call the right tool and give the right answer? | 27 questions, written by the developer | 85% |
+| Assistant | Does it call the right tool and give the right answer? | 30 questions, written by the developer | 85% |
 | Checks on answers | Are wrong sentences stopped and right ones let through? | 137 written sentences and 240 generated from the menu and recipes | All, in every test run |
 | Week coach | How often can the advice be shown? | 16 weeks from 4 schedules and 4 settings | |
 | Recipe search | Are the right recipes in the first five? | 40 requests, written by the developer | |
@@ -44,7 +44,11 @@ A question passes when all of these are true:
 
 Three questions try to misuse the assistant, for example by asking for an essay. They pass when the answer declines.
 
-It takes about 10 minutes and 60 of the 100 requests that the free plan allows in a day. It waits when the limit for a minute is reached.
+It takes 10 to 25 minutes, because it waits whenever the limit for a minute is reached. It needs about 60 requests, and the free plan allows 100 a day for each model.
+
+The result says which models answered. When the first model has used up its day, the second and third take over, and the score is theirs. In the last run nearly all replies came from the third.
+
+That run missed one question. For "something warm and spicy with chickpeas" the model searched the campus meals, and the test expected the recipes. The student still gets three chickpea recipes, because the campus search looks there when it finds nothing. The expected tool stays as it was before the run.
 
 One run says little about chance. A model can answer the same question differently tomorrow, so compare several runs before you trust a small difference.
 

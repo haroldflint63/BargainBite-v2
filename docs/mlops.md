@@ -6,7 +6,7 @@ This page describes how a change to a model, a prompt or a search index reaches 
 |---|---|---|---|---|
 | Ranking weights | `ranking_weights.g.dart` | `tools/ml/train.py` | Training again gives the same weights and scores | Compare `ranking.json` before and after |
 | Recipe vectors | `api/_recipe_index.mjs` | `tools/search/build_index.mjs` | A hash proves that they belong to today's recipes | Search evaluation, 40 requests |
-| Prompts and tools | `api/_agent.mjs`, `api/_text.mjs` | Edited by hand | 377 fixed sentences, and imitated conversations | Assistant evaluation, 27 questions, and 16 weeks for the coach |
+| Prompts and tools | `api/_agent.mjs`, `api/_text.mjs` | Edited by hand | 377 fixed sentences, and imitated conversations | Assistant evaluation, 30 questions, and 16 weeks for the coach |
 
 CI never calls a paid or limited AI service. The evaluations that do are run by hand before a release, and their results are committed. [Evaluation](evaluation.md) has the commands.
 

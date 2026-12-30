@@ -85,7 +85,7 @@ What remains is a wrong sentence on the student's own screen, and the checks abo
 | Test | Result | What it means |
 |---|---|---|
 | 377 fixed sentences, no model involved | 377 handled correctly | The patterns do what they should on these cases |
-| 27 questions to the real model, one run each | 27 passed | The whole path works, on questions the developer wrote |
+| 30 questions to the real model, one run each | 29 passed | The whole path works, on questions the developer wrote |
 
 <details>
 <summary>The 377 sentences by subject</summary>
