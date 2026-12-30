@@ -87,13 +87,13 @@ flowchart LR
     ai[Groq, Pinecone,<br/>Cohere, OCR.space]
     data[Weather, satellites,<br/>maps, recipes]
     csun[CSUN's app]
-    db[(PostgreSQL,<br/>optional)]
+    db[(PostgreSQL, optional)]
 
     agent --> proxy --> ai
     ui --> search --> ai
     rules --> dining --> csun
     rules --> data
-    rules -. own rows only .-> db
+    rules -.-> db
 ```
 
 | Part | In short | More |
