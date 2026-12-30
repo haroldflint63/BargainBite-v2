@@ -223,9 +223,19 @@ class BudgetPlanner {
     List<int>? best;
     var bestCents = 1 << 30;
     var mostProtein = 0;
+    void compare(List<int> picks) {
+      mostProtein = max(mostProtein, _protein);
+      if (_meetsNutrition && _cents < bestCents) {
+        bestCents = _cents;
+        best = [...picks];
+      }
+    }
+
     for (var restart = 0; restart < _restarts; restart++) {
       final picks = _start(choices, random);
       if (picks == null) break;
+      // With one recipe to choose from, no move changes this plan.
+      compare(picks);
       var score = _score;
       for (var move = 0; move < _movesPerRestart; move++) {
         final heat = 400 * pow(0.004, move / _movesPerRestart);
@@ -260,11 +270,7 @@ class BudgetPlanner {
             picks[s] = next;
           }
           score = changed;
-          mostProtein = max(mostProtein, _protein);
-          if (_meetsNutrition && _cents < bestCents) {
-            bestCents = _cents;
-            best = [...picks];
-          }
+          compare(picks);
         } else {
           _change(next, -changes.length);
           _change(old, changes.length);
@@ -272,14 +278,20 @@ class BudgetPlanner {
       }
       _changeAll(picks, -1);
     }
-    if (best == null) {
-      return NoBudgetPlan(
-          'No plan with these recipes reaches ${request.minProteinPerDay} g of '
-          'protein a day. The most found was '
-          '${mostProtein ~/ request.days} g. Lower the target or allow more '
-          'repeats.');
+    final found = best;
+    if (found == null) {
+      return NoBudgetPlan(mostProtein < _proteinNeeded
+          ? 'No plan with these recipes reaches ${request.minProteinPerDay} g '
+              'of protein a day. The most found was '
+              '${mostProtein ~/ request.days} g. Lower the target or allow '
+              'more repeats.'
+          : 'The recipes that fit your equipment, diet and allergens are too '
+              'light. A plan needs ${request.minCaloriesPerMeal} calories a '
+              'meal on average. Add another meal'
+              '${request.minProteinPerDay > 0 ? ', lower the protein target' : ''}'
+              ' or allow more repeats.');
     }
-    final plan = _build(best);
+    final plan = _build(found);
     return plan.checkoutCents <= request.budgetCents
         ? plan
         : NoBudgetPlan(

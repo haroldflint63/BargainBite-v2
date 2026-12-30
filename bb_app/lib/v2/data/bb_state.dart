@@ -413,7 +413,7 @@ class BBAppState extends ChangeNotifier {
   void setTextSize(double size) {
     if (!textSizes.contains(size)) return;
     _textSize = size;
-    notifyListeners();
+    _changed();
   }
 
   bool _darkMode = false;

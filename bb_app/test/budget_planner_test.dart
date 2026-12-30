@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bb_app/v2/data/recipe.dart';
+import 'package:bb_app/v2/data/recipes.dart';
 import 'package:bb_app/v2/data/student_data.dart';
 import 'package:bb_app/v2/planner/budget_planner.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,6 +105,17 @@ void main() {
     expect((result as NoBudgetPlan).reason, contains('400 g'));
   });
 
+  test('too few calories says so, and does not blame protein', () {
+    final result = BudgetPlanner(const BudgetRequest(
+      budgetCents: _anyBudget,
+      days: 1,
+      meals: ['breakfast'],
+      rules: FoodRules(equipment: {}, avoid: {Allergen.fish, Allergen.peanuts}),
+    )).plan();
+    expect((result as NoBudgetPlan).reason,
+        allOf(contains('350 calories'), isNot(contains('protein'))));
+  });
+
   test('too few recipes says so', () {
     final result = BudgetPlanner(const BudgetRequest(
       budgetCents: _anyBudget,
@@ -113,6 +125,20 @@ void main() {
           FoodRules(equipment: {}, diet: Diet.vegan, avoid: {Allergen.wheat}),
     )).plan();
     expect((result as NoBudgetPlan).reason, contains('equipment, diet'));
+  });
+
+  test('a single recipe that fits is a plan', () {
+    const request = BudgetRequest(
+      budgetCents: _anyBudget,
+      days: 2,
+      meals: ['lunch'],
+      rules: FoodRules(equipment: {}, avoid: {Allergen.fish, Allergen.wheat}),
+    );
+    final only = SampleRecipes.all
+        .where((r) => request.rules.allows(r) && r.meals.contains('lunch'))
+        .single;
+    final plan = BudgetPlanner(request).plan() as BudgetPlan;
+    expect([for (final d in plan.dishes) d.recipe], [only, only]);
   });
 
   test('the same request gives the same plan', () {

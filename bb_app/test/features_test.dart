@@ -6,6 +6,7 @@ import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/data/local_store.dart';
 import 'package:bb_app/v2/data/models.dart';
+import 'package:bb_app/v2/data/student_data.dart';
 import 'package:bb_app/v2/planner/calendar_export.dart';
 import 'package:bb_app/v2/screens/map/venue_pins.dart';
 import 'package:bb_app/v2/screens/meal_plan/import_schedule_sheet.dart';
@@ -65,6 +66,34 @@ void main() {
       expect(restarted.textSize, 1.5);
       expect(restarted.classes.map((c) => c.id), isNot(contains('c1')));
       expect(restarted.classes, hasLength(5));
+    });
+
+    test('are saved by their own change, not by the next one', () async {
+      final changes = <String, void Function(BBAppState)>{
+        'name': (s) => s.setName('Sam'),
+        'home': (s) => s.setHome(CampusBuilding.sierraHall),
+        'goal': (s) => s.setGoal(MealGoal.cheapest),
+        'dark': (s) => s.toggleDarkMode(),
+        'text_size': (s) => s.setTextSize(1.5),
+        'prefer_dorm': (s) => s.setPreferDormCooking(!s.preferDormCooking),
+        'dining_balance': (s) => s.setDiningBalance(120),
+        'weekly_budget': (s) => s.setWeeklyBudget(45),
+        'equipment': (s) => s.setRules(equipment: {}),
+        'diet': (s) => s.setRules(diet: Diet.vegan),
+        'avoid': (s) => s.setRules(avoid: {Allergen.milk}),
+        'favorites': (s) => s.toggleFavorite('r_mug_eggs'),
+        'keep_days': (s) => s.setKeepDays(30),
+      };
+      for (final MapEntry(key: name, value: change) in changes.entries) {
+        SharedPreferences.setMockInitialValues({});
+        final store = LocalStore(await SharedPreferences.getInstance());
+        final state = BBAppState(store: store);
+        final before = state.toJson()[name];
+        change(state);
+        final after = state.toJson()[name];
+        expect(after, isNot(before), reason: name);
+        expect(BBAppState(store: store).toJson()[name], after, reason: name);
+      }
     });
 
     test('built-in deals show before the network answers', () {
