@@ -151,6 +151,17 @@ flowchart TD
 | Browser storage | The app works, and forgets everything when it is closed |
 | One part of a page | A short message in its place. The rest of the page stays |
 
+## Security
+
+| What could go wrong | What stands in the way |
+|---|---|
+| A key leaks | Keys exist only on the server, in its settings. The app calls our `/api` and never sees one |
+| Someone uses our AI services for their own purpose | Prompts, tools and models are fixed on the server. Other websites are refused, and a visitor gets 120 requests a minute. A script can pretend to be the app, so set spending limits with the providers too |
+| A script gets into the page | The Content-Security-Policy in `bb_app/web/vercel.json` runs only our own scripts, and lets the page talk only to the services it needs. The build adds the fingerprint of each script inside the page |
+| A student reads someone else's classes | Row-level security in the database, tested with two accounts. [Database](database-schema.md) |
+| Text in a photo or recipe gives the model orders | It can reach little, and every change needs a confirmation. [AI guardrails](ai-guardrails.md#prompt-injection) |
+| A photo gives away where it was taken | The browser redraws it without place and camera details before it is sent. [Privacy](privacy.md) |
+
 ## Loading and offline use
 
 `web/service_worker.js` keeps the files of one release and serves them on the next visit. Pages come from the server first, so that a new release is noticed. [ADR 11](adr/0011-own-service-worker.md) explains why Flutter's own version was replaced.

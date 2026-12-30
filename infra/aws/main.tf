@@ -221,8 +221,47 @@ data "aws_cloudfront_origin_request_policy" "without_host" {
   name = "Managed-AllViewerExceptHostHeader"
 }
 
-data "aws_cloudfront_response_headers_policy" "security" {
-  name = "Managed-SecurityHeadersPolicy"
+# The same headers as on Vercel. The build adds the fingerprints of the scripts
+# in the page, so this reads the built file.
+locals {
+  headers = {
+    for header in jsondecode(file("${local.root}/${var.web_dir}/vercel.json")).headers[0].headers :
+    header.key => header.value
+  }
+}
+
+resource "aws_cloudfront_response_headers_policy" "security" {
+  name = "${local.name}-security"
+
+  security_headers_config {
+    content_security_policy {
+      content_security_policy = local.headers["Content-Security-Policy"]
+      override                = true
+    }
+    content_type_options {
+      override = true
+    }
+    frame_options {
+      frame_option = local.headers["X-Frame-Options"]
+      override     = true
+    }
+    referrer_policy {
+      referrer_policy = local.headers["Referrer-Policy"]
+      override        = true
+    }
+    strict_transport_security {
+      access_control_max_age_sec = 31536000
+      override                   = true
+    }
+  }
+
+  custom_headers_config {
+    items {
+      header   = "Permissions-Policy"
+      value    = local.headers["Permissions-Policy"]
+      override = true
+    }
+  }
 }
 
 resource "aws_cloudfront_distribution" "site" {
@@ -256,7 +295,7 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods             = ["GET", "HEAD"]
     compress                   = true
     cache_policy_id            = data.aws_cloudfront_cache_policy.files.id
-    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.pages.arn
@@ -272,7 +311,7 @@ resource "aws_cloudfront_distribution" "site" {
     compress                   = true
     cache_policy_id            = aws_cloudfront_cache_policy.api.id
     origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.without_host.id
-    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.pages.arn

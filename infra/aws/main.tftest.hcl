@@ -26,6 +26,7 @@ mock_provider "aws" {
 
 variables {
   alert_email = "owner@example.com"
+  web_dir     = "bb_app/web" # The tests run without a build.
 }
 
 run "site" {
@@ -57,6 +58,14 @@ run "site" {
   assert {
     condition     = strcontains(aws_cloudfront_function.pages.code, "\"trail_mix\"")
     error_message = "The recipe list is missing from the page function."
+  }
+
+  assert {
+    condition = strcontains(
+      aws_cloudfront_response_headers_policy.security.security_headers_config[0].content_security_policy[0].content_security_policy,
+      "script-src 'self'",
+    )
+    error_message = "The security policy of the page is missing."
   }
 
   assert {

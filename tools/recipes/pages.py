@@ -7,9 +7,11 @@ that loads it. Each recipe gets a copy of that page with its own title, photo,
 ingredients and steps. The app then opens the recipe as usual.
 
 All pages also name their release. web/service_worker.js uses it to keep the
-files of one release together.
+files of one release together. And the security policy in vercel.json gets the
+fingerprint of each script inside the pages, so that browsers run no other one.
 """
 
+import base64
 import hashlib
 import json
 import re
@@ -23,10 +25,10 @@ SITE = "https://bargainbyte-csun.vercel.app"
 
 
 def replace(page, pattern, text):
-    """Replace the only match of `pattern`. Fail when index.html no longer has it."""
+    """Replace the only match of `pattern`. Fail when the page no longer has it."""
     page, count = re.subn(pattern, lambda _: text, page, flags=re.S)
     if count != 1:
-        raise SystemExit(f"index.html has {count} matches for {pattern!r}, expected 1")
+        raise SystemExit(f"Found {count} matches for {pattern!r}, expected 1")
     return page
 
 
@@ -135,6 +137,16 @@ def sitemap(recipes):
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
 
 
+def allow_scripts(policy, page):
+    """Let the security policy run the scripts that are written inside `page`."""
+    fingerprints = [
+        base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        for script in re.findall(r"<script>(.*?)</script>", page, flags=re.S)
+    ]
+    return replace(policy, r"(?<=script-src 'self' 'wasm-unsafe-eval')[^;]*",
+                   "".join(f" 'sha256-{f}'" for f in fingerprints))
+
+
 def release_name(site):
     """Changes when a file of the app changes. The pages themselves do not count."""
     digest = hashlib.sha256()
@@ -148,6 +160,8 @@ def main(site):
     recipes, _ = build.load_catalog()
     photos = build.read_json("photos.json")
     index = (site / "index.html").read_text(encoding="utf-8")
+    settings = site / "vercel.json"
+    settings.write_text(allow_scripts(settings.read_text(encoding="utf-8"), index), encoding="utf-8")
     index = replace(index, r'(?<=<meta name="release" content=")[^"]*', release_name(site))
     (site / "index.html").write_text(index, encoding="utf-8")
     for recipe in recipes:

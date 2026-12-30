@@ -23,6 +23,7 @@ check() {
 check 'The app opens' '<title>BargainByte' "$site/"
 check 'A page of the app opens by its address' '<title>BargainByte' "$site/plan"
 check 'A recipe has its own page' '<title>Microwave Mug Eggs' "$site/recipes/r_mug_eggs"
+check 'The page allows only its own scripts' "script-src 'self'" --head "$site/"
 check 'The API answers' '"status":"ok"' "$site/api/health"
 check 'Other websites cannot use the API' 'forbidden_origin' \
   --request POST --header 'Origin: https://example.com' "$site/api/ai/agent"

@@ -13,8 +13,10 @@ export const test = base.extend({
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
-      // Flutter prints an error in a widget. It does not throw it.
-      if (/exception/i.test(message.text()) && !blocked.test(message.text())) {
+      // Flutter prints an error in a widget. It does not throw it. Chrome does
+      // the same when the security policy in vercel.json blocks something.
+      const wrong = /exception|Content Security Policy/i;
+      if (wrong.test(message.text()) && !blocked.test(message.text())) {
         errors.push(message.text());
       }
     });

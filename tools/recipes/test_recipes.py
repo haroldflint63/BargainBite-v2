@@ -120,6 +120,18 @@ class RecipePages(unittest.TestCase):
         with self.assertRaises(SystemExit):
             pages.recipe_page(self.index.replace("og:title", "og:name"), self.recipes[0], {})
 
+    def test_security_policy_allows_the_scripts_of_a_page_and_no_other(self):
+        source = (build.ROOT / "bb_app/web/vercel.json").read_text()
+        policy = pages.allow_scripts(source, self.index)
+        # Known answer: the SHA-256 of "alert(1)", as browsers calculate it.
+        known = pages.allow_scripts(source, "<script>alert(1)</script>")
+        self.assertIn("'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='", known)
+        scripts = self.index.count("<script>")
+        self.assertEqual(policy.count("'sha256-"), scripts)
+        self.assertGreater(scripts, 0)
+        self.assertNotIn("'unsafe-inline'", policy.split("script-src")[1].split(";")[0])
+        self.assertEqual(pages.allow_scripts(policy, self.index), policy)
+
 
 if __name__ == "__main__":
     unittest.main()

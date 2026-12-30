@@ -1,7 +1,7 @@
 // The server that runs the built site locally and in the container.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,6 +18,10 @@ before(async () => {
   writeFileSync(join(web, 'main.dart.js'), 'let a = 1;\n'.repeat(500));
   mkdirSync(join(web, 'recipes/oats'), { recursive: true });
   writeFileSync(join(web, 'recipes/oats/index.html'), 'the recipe');
+  copyFileSync(
+    fileURLToPath(new URL('../bb_app/web/vercel.json', import.meta.url)),
+    join(web, 'vercel.json'),
+  );
   server = spawn(process.execPath, [script], { env: { ...process.env, WEB_DIR: web, PORT: '0' } });
   address = await new Promise((resolve) => {
     server.stdout.once('data', (line) => resolve(`${line}`.trim()));
@@ -35,6 +39,17 @@ test('an address without a file opens the app, and a recipe its own page', async
   assert.equal(await text('/plan'), 'the app');
   assert.equal(await text('/recipes/oats'), 'the recipe');
   assert.equal((await fetch(`${address}/missing.js`)).status, 404);
+});
+
+test('pages have the security headers of the live site', async () => {
+  const { headers } = await fetch(`${address}/plan`);
+  assert.equal(headers.get('x-content-type-options'), 'nosniff');
+  const policy = headers.get('content-security-policy');
+  const allowed = (kind) => policy.split('; ').find((rule) => rule.startsWith(`${kind} `));
+  assert.match(allowed('frame-ancestors'), /'none'/);
+  // Neither any script nor any address: that would make the policy useless.
+  assert.doesNotMatch(allowed('script-src'), /'unsafe-(inline|eval)'|https:/);
+  assert.doesNotMatch(allowed('connect-src'), / (https:|\*)( |$)/);
 });
 
 test('files are compressed for browsers that ask for it', async () => {

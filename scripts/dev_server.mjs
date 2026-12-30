@@ -24,6 +24,17 @@ if (existsSync(envFile)) {
   }
 }
 
+// The same security headers as on Vercel, so that the browser tests notice when
+// one of them blocks something.
+const settings = join(web, 'vercel.json');
+const security = existsSync(settings)
+  ? Object.fromEntries(
+      JSON.parse(readFileSync(settings, 'utf8'))
+        .headers.flatMap(({ headers }) => headers)
+        .map(({ key, value }) => [key, value]),
+    )
+  : {};
+
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -101,6 +112,7 @@ function page(pathname, request, response) {
   // The browser asks each time, and gets the file only if it is a new one.
   const tag = `"${found.size}-${found.mtimeMs}"`;
   const headers = {
+    ...security,
     'cache-control': 'public, max-age=0, must-revalidate',
     etag: tag,
     vary: 'accept-encoding',

@@ -4,6 +4,12 @@ variable "region" {
   default     = "us-west-2"
 }
 
+variable "web_dir" {
+  description = "The built site, seen from the root of the repository"
+  type        = string
+  default     = "bb_app/build/web"
+}
+
 variable "alert_email" {
   description = "Who hears about spending"
   type        = string
