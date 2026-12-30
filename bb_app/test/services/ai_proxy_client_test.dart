@@ -15,7 +15,7 @@ void main() {
       client: MockClient(
           (_) async => http.Response('{"ok":true}', statuses.removeAt(0))),
     );
-    expect(await client.post('groq', {}), {'ok': true});
+    expect(await client.post('coach', {}), {'ok': true});
     expect(statuses, isEmpty);
   });
 
@@ -28,7 +28,7 @@ void main() {
         client: MockClient((_) async => ++calls == 1
             ? http.Response('{}', 429, headers: {'retry-after': retryAfter})
             : http.Response('{"ok":true}', 200)),
-      ).post('groq', {});
+      ).post('coach', {});
       return (calls, clock.elapsed);
     }
 
@@ -51,7 +51,7 @@ void main() {
           return response;
         }),
       );
-      expect(await client.post('groq', {}), isNull);
+      expect(await client.post('coach', {}), isNull);
       expect(calls, 1);
     }
   });
@@ -61,16 +61,19 @@ void main() {
       baseUrl: '',
       client: MockClient((_) async => fail('should not be called')),
     );
-    expect(await client.post('groq', {}), isNull);
+    expect(await client.post('coach', {}), isNull);
   });
 
-  test('reads Groq and Cohere replies and ignores empty ones', () async {
+  test('reads advice and receipt lines, and ignores empty answers', () async {
+    final sent = <(String, String)>[];
     AiProxyClient replying(Object body) => AiProxyClient(
           baseUrl: _url,
-          client: MockClient((_) async =>
-              http.Response.bytes(utf8.encode(jsonEncode(body)), 200)),
+          client: MockClient((request) async {
+            sent.add((request.url.path, request.body));
+            return http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
+          }),
         );
-    Map<String, Object> groq(String text) => {
+    Map<String, Object> advice(String text) => {
           'choices': [
             {
               'message': {'content': text}
@@ -78,12 +81,10 @@ void main() {
           ]
         };
 
-    Future<String?> askGroq(Object body) =>
-        replying(body).groqChat([], temperature: 0, maxTokens: 1);
-
-    expect(await askGroq(groq(' Café ☕ ')), 'Café ☕');
-    expect(await askGroq(groq('  ')), isNull);
-    expect(await askGroq({'choices': <Object>[]}), isNull);
+    expect(
+        await replying(advice(' Café ☕ ')).coach('Goal: cheapest.'), 'Café ☕');
+    expect(await replying(advice('  ')).coach('-'), isNull);
+    expect(await replying({'choices': <Object>[]}).coach('-'), isNull);
     expect(
       await replying({
         'message': {
@@ -91,8 +92,10 @@ void main() {
             {'text': 'Hi'}
           ]
         }
-      }).cohereChat([], temperature: 0, maxTokens: 1),
+      }).receipt(['BNNA']),
       'Hi',
     );
+    expect(sent.first, ('/api/ai/coach', '{"facts":"Goal: cheapest."}'));
+    expect(sent.last, ('/api/ai/receipt', '{"lines":["BNNA"]}'));
   });
 }

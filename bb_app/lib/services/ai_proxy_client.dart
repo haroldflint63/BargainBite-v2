@@ -23,53 +23,21 @@ class AiProxyClient {
 
   bool get isConfigured => _baseUrl.isNotEmpty;
 
-  /// Returns the assistant's reply from Cohere.
-  Future<String?> cohereChat(
-    List<Map<String, String>> messages, {
-    required double temperature,
-    required int maxTokens,
-    bool json = false,
-    int retries = AppConfig.aiMaxRetries,
-  }) async {
-    final body = await post(
-      'cohere',
-      {
-        'messages': messages,
-        'temperature': temperature,
-        'max_tokens': maxTokens,
-        if (json) 'response_format': {'type': 'json_object'},
-      },
-      retries: retries,
-    );
-    return switch (body) {
-      {'message': {'content': [{'text': final String text}, ...]}} =>
-        _nonEmpty(text),
-      _ => null,
-    };
-  }
+  /// Turns [facts] about the student's week into advice.
+  Future<String?> coach(String facts) async =>
+      switch (await post('coach', {'facts': facts}, retries: 0)) {
+        {'choices': [{'message': {'content': final String text}}, ...]} =>
+          _nonEmpty(text),
+        _ => null,
+      };
 
-  /// Returns the assistant's reply from Groq.
-  Future<String?> groqChat(
-    List<Map<String, String>> messages, {
-    required double temperature,
-    required int maxTokens,
-    int retries = AppConfig.aiMaxRetries,
-  }) async {
-    final body = await post(
-      'groq',
-      {
-        'messages': messages,
-        'temperature': temperature,
-        'max_tokens': maxTokens,
-      },
-      retries: retries,
-    );
-    return switch (body) {
-      {'choices': [{'message': {'content': final String text}}, ...]} =>
-        _nonEmpty(text),
-      _ => null,
-    };
-  }
+  /// Plain names and categories for the [lines] of a receipt, as JSON.
+  Future<String?> receipt(List<String> lines) async =>
+      switch (await post('receipt', {'lines': lines}, retries: 1)) {
+        {'message': {'content': [{'text': final String text}, ...]}} =>
+          _nonEmpty(text),
+        _ => null,
+      };
 
   /// Turns recorded speech into text. Returns null when nothing was heard.
   Future<String?> transcribe(Uint8List audio,

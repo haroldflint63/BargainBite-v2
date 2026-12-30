@@ -1,8 +1,8 @@
 // Server-side proxy for the AI providers.
 //
 // Provider keys live only in the host's environment variables. The Flutter
-// client calls /api/ai/<provider> and never sees a key. Models and token
-// limits are fixed here so a caller cannot use the proxy as a general LLM API.
+// client calls /api/ai/<name> and never sees a key. Models, prompts and token
+// limits are fixed here, so nobody can use this as a general language model.
 
 import { agentPayload, validAgentRequest } from '../_agent.mjs';
 import recipeIndex from '../_recipe_index.mjs';
@@ -17,53 +17,33 @@ import {
   transcriptionForm,
   validImage,
 } from '../_media.mjs';
+import {
+  coachPayload,
+  receiptPayload,
+  validFacts,
+  validLines,
+} from '../_text.mjs';
 
 const MAX_JSON_BYTES = 64 * 1024;
-const MAX_TOKENS = 600;
 
 const env = (name) => process.env[name] ?? '';
 
-const chatFields = (body) => ({
-  messages: body.messages,
-  temperature: Math.min(Math.max(Number(body.temperature) || 0, 0), 1),
-  max_tokens: Math.min(Math.max(Number(body.max_tokens) || 200, 1), MAX_TOKENS),
-});
-
-const hasMessages = (body) =>
-  Array.isArray(body.messages) &&
-  body.messages.length > 0 &&
-  body.messages.length <= 20;
-
 const jsonProviders = {
-  cohere: {
+  receipt: {
     keyName: 'COHERE_API_KEY',
     url: 'https://api.cohere.com/v2/chat',
     auth: (key) => ({ Authorization: `Bearer ${key}` }),
-    valid: hasMessages,
-    payload: (body) => ({
-      model: env('COHERE_MODEL') || 'command-r7b-12-2024',
-      ...chatFields(body),
-      ...(body.response_format?.type === 'json_object'
-        ? { response_format: { type: 'json_object' } }
-        : {}),
-    }),
+    valid: validLines,
+    payload: (body) =>
+      receiptPayload(body, env('COHERE_MODEL') || 'command-r7b-12-2024'),
   },
-  groq: {
+  coach: {
     keyName: 'GROQ_API_KEY',
     url: 'https://api.groq.com/openai/v1/chat/completions',
     auth: (key) => ({ Authorization: `Bearer ${key}` }),
-    valid: hasMessages,
-    payload: (body) => {
-      const model = env('GROQ_MODEL') || 'openai/gpt-oss-20b';
-      return {
-        model,
-        ...chatFields(body),
-        // Reasoning counts against max_tokens, so keep it short for UI hints.
-        ...(model.startsWith('openai/gpt-oss')
-          ? { reasoning_effort: 'low' }
-          : {}),
-      };
-    },
+    valid: validFacts,
+    payload: (body) =>
+      coachPayload(body, env('GROQ_MODEL') || 'openai/gpt-oss-20b'),
   },
   agent: {
     keyName: 'GROQ_API_KEY',

@@ -48,7 +48,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
   late int _expandedDay = context.read<BBAppState>().now().weekday - 1;
 
   String? _coachText;
-  String? _coachPrompt;
+  String? _coachFacts;
   bool _coachIsAi = false;
   bool _coachLoading = false;
 
@@ -116,33 +116,22 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
     if (!mounted || _pane != _Pane.coach) return;
     final state = context.read<BBAppState>();
     final plan = state.weekPlan;
-    final pacing = plan.diningPacing(state.diningBalance);
-    final classes = state.classes
-        .map((c) => '${c.label} day ${c.day + 1} ${c.timeLabel}')
-        .join('; ');
-
-    final prompt =
-        'Dining-dollar fact, already calculated, do not contradict it: '
-        '$pacing\n'
-        'Classes this week (day 1 is Monday): $classes\n'
-        'Meal plan:\n${plan.toText()}\n'
-        'Goal: ${state.goal.label}. '
-        'Weekly food budget: \$${state.weeklyBudget.toStringAsFixed(0)}, '
-        'planned: \$${plan.totalCost.toStringAsFixed(2)}.\n'
-        'Give 3 short bullets: 1 restating the dining-dollar fact, 1 on an '
-        '"eat at" meal from the plan with its day and time (or a "cook" meal '
-        'if there are none), 1 prep tip for a "cook" meal in the plan. '
-        'Use only the facts above.';
-    if (_coachLoading || (!force && prompt == _coachPrompt)) return;
+    final facts = weekFacts(
+      plan,
+      diningBalance: state.diningBalance,
+      weeklyBudget: state.weeklyBudget,
+      goal: state.goal.label,
+    );
+    if (_coachLoading || (!force && facts == _coachFacts)) return;
     setState(() => _coachLoading = true);
 
-    final fallback = _tips(plan, pacing);
-    final text = await _coach.coach(prompt: prompt, fallback: fallback);
+    final advice = await _coach.advise(plan, facts);
     if (!mounted) return;
     setState(() {
-      _coachText = text;
-      _coachIsAi = text != fallback;
-      _coachPrompt = prompt;
+      _coachText =
+          advice ?? _tips(plan, plan.diningPacing(state.diningBalance));
+      _coachIsAi = advice != null;
+      _coachFacts = facts;
       _coachLoading = false;
     });
   }

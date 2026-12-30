@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bb_app/v2/data/bb_state.dart';
@@ -128,6 +129,13 @@ void main() {
       ('Soap', 'Household', 200),
     ]);
     expect(receipt.lines.first.printed, 'CHKN BRST');
+  });
+
+  test('the server asks the model for the categories the app knows', () {
+    final server = File('../api/_text.mjs').readAsStringSync();
+    final list = RegExp(r'receiptCategories = \[([^\]]*)\]').firstMatch(server);
+    expect(RegExp("'([^']+)'").allMatches(list![1]!).map((m) => m[1]),
+        ReceiptService.categories);
   });
 
   test('rules sort the lines when the model does not answer', () async {

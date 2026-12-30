@@ -38,6 +38,18 @@ final _known = [
     if (food.packCents > 0) (food: food, words: _words(food.label).toSet()),
 ];
 
+/// The labels of all ingredients named in the sentences of [text].
+Set<String> foodsIn(String text) {
+  final words = _words(text);
+  return {
+    for (var length = 1; length <= 3; length++)
+      for (var start = 0; start + length <= words.length; start++)
+        if (foodNamed(words.sublist(start, start + length).join(' '))
+            case final food?)
+          food.label,
+  };
+}
+
 /// The ingredient that [text] names, such as "Bush's Black Beans 15 oz", or
 /// null when nothing fits well.
 Food? foodNamed(String text) {

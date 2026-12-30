@@ -1,0 +1,767 @@
+openapi: 3.1.0
+info:
+  title: BargainByte API
+  version: 1.0.0
+  summary: The server functions behind the BargainByte web app.
+  description: |
+    These functions keep provider keys off the student's device and check every
+    request before it costs anything. Most of the app needs no server at all:
+    search filters, planning, routing and ranking run in the browser.
+
+    `docs/api-reference.md` explains who calls each function and when.
+    `api_test/contract.test.mjs` checks this file against the code.
+  license:
+    name: Not licensed for reuse
+    url: https://github.com/haroldflint63/BargainBite-v2#license-and-attribution
+servers:
+  - url: https://bargainbyte-csun.vercel.app
+    description: Production
+  - url: http://localhost:8080
+    description: Local server or container
+tags:
+  - name: Assistant
+    description: Answers in words.
+  - name: Reading
+    description: Turns photos and speech into text.
+  - name: Search
+    description: Finds recipes by meaning.
+  - name: Campus
+    description: Public campus data.
+  - name: Operations
+    description: Checks for the people who run the app.
+security: []
+
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      tags: [Operations]
+      summary: Says which services have a key
+      description: Calls no provider, so a check is free. Never shows a key.
+      responses:
+        '200':
+          description: The function runs.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+              example:
+                status: ok
+                configured:
+                  assistant: true
+                  recipe_search: true
+                  receipt_reader: true
+                  receipt_names: false
+        '405': { $ref: '#/components/responses/WrongMethod' }
+
+  /api/campus/dining:
+    get:
+      operationId: getDining
+      tags: [Campus]
+      summary: Which dining places are open now
+      description: |
+        Reads the public dining page of the CSUN app, which browsers cannot
+        read from another site. The host keeps the answer for 10 minutes and may
+        serve it for 10 more while it asks again.
+      responses:
+        '200':
+          description: The places in the order of the page.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: public, s-maxage=600, stale-while-revalidate=600
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dining' }
+              example:
+                source: https://m.csun.edu/student_redesigned_2024/mobile_redesign_student_2024/_/id_dining
+                checked_at: '2026-12-30T12:23:41.149Z'
+                venues:
+                  - name: Baba's Pizza
+                    open: false
+                    status: Closed
+                    menu_url: https://dineoncampus.com/csun/whats-on-the-menu/baba-s-pizza/2026-12-30/every-day
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '502':
+          description: The page did not answer in 8 seconds, or it changed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: source_unavailable }
+
+  /api/ai/agent:
+    post:
+      operationId: askAgent
+      tags: [Assistant]
+      summary: One step of a conversation with the assistant
+      description: |
+        The model answers, or asks the app to run one of 16 tools. The app runs
+        them on the device and sends the results as `tool` messages. The system
+        prompt, the tools, the model and the token limit are fixed on the
+        server, and a `system` message is refused.
+
+        If a model fails or is out of its limit, the next one is tried:
+        `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`.
+      requestBody:
+        required: true
+        description: At most 64 KB.
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AgentRequest' }
+            example:
+              messages:
+                - { role: user, content: What can I eat for under $5? }
+      responses:
+        '200':
+          description: The model's message, as the provider sent it.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Completion' }
+              example:
+                choices:
+                  - message:
+                      role: assistant
+                      content: ''
+                      tool_calls:
+                        - id: call_1
+                          type: function
+                          function:
+                            name: search_meals
+                            arguments: '{"max_price_usd": 5}'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/OtherSite' }
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '502': { $ref: '#/components/responses/Unreachable' }
+        '503': { $ref: '#/components/responses/NotAvailable' }
+        default: { $ref: '#/components/responses/ProviderError' }
+
+  /api/ai/coach:
+    post:
+      operationId: coachWeek
+      tags: [Assistant]
+      summary: Three lines of advice for the week
+      description: |
+        The app works out the facts and sends them as text. It leaves out the
+        student's classes, because the advice does not need them. Before the
+        app shows an answer, it checks every day, time, amount and food in it
+        against the facts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CoachRequest' }
+            example:
+              facts: |-
+                Goal: Cheapest.
+                Dining dollars: This week uses $15.50 in dining dollars and leaves $24.50.
+                Budget: The plan costs $41.20, $18.80 under the weekly budget of $60.00.
+                Most expensive meal: Fri 12:00 PM: eat at Matador Mercado, $9.50
+      responses:
+        '200':
+          description: The model's message, as the provider sent it.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Completion' }
+              example:
+                choices:
+                  - message:
+                      role: assistant
+                      content: • Your dining dollars and your budget cover this plan.
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/OtherSite' }
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '502': { $ref: '#/components/responses/Unreachable' }
+        '503': { $ref: '#/components/responses/NotAvailable' }
+        default: { $ref: '#/components/responses/ProviderError' }
+
+  /api/ai/receipt:
+    post:
+      operationId: nameReceiptLines
+      tags: [Reading]
+      summary: Plain names and categories for receipt lines
+      description: |
+        Used after a receipt was read. The app sends the printed names only,
+        without prices, dates or the store. An answer takes about a quarter of
+        a second for each line, so the app sorts lines after the 40th with its
+        own rules.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReceiptRequest' }
+            example: { lines: [BNNA ORG, CHKN BRST] }
+      responses:
+        '200':
+          description: |
+            The model's message, as the provider sent it. `text` is JSON with a
+            list called `items`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptAnswer' }
+              example:
+                message:
+                  role: assistant
+                  content:
+                    - type: text
+                      text: '{"items":[{"index":1,"name":"Organic banana","category":"Produce"},{"index":2,"name":"Chicken breast","category":"Meat and fish"}]}'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/OtherSite' }
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '502': { $ref: '#/components/responses/Unreachable' }
+        '503': { $ref: '#/components/responses/NotAvailable' }
+        default: { $ref: '#/components/responses/ProviderError' }
+
+  /api/ai/semantic:
+    post:
+      operationId: searchRecipes
+      tags: [Search]
+      summary: Recipes by meaning
+      description: |
+        Turns the text into a vector and compares it with the stored vector of
+        every recipe. Returns all recipes, closest first, so there are no pages.
+        The app then removes those that break the student's rules.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SearchRequest' }
+            example: { query: warm soup without a stove }
+      responses:
+        '200':
+          description: Every recipe with its score.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchAnswer' }
+              example:
+                results:
+                  - { id: mw_soup_beans_greens, score: 0.3499 }
+                  - { id: st_potato_soup, score: 0.346 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/OtherSite' }
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '502': { $ref: '#/components/responses/Unreachable' }
+        '503': { $ref: '#/components/responses/NotAvailable' }
+
+  /api/ai/schedule:
+    post:
+      operationId: readSchedule
+      tags: [Reading]
+      summary: Classes from a photo of a schedule
+      description: |
+        The model may only list classes. Text in the photo is treated as data,
+        and the student confirms the list before anything is saved.
+      requestBody: { $ref: '#/components/requestBodies/Photo' }
+      responses:
+        '200':
+          description: |
+            The model's message, as the provider sent it. `content` is JSON with
+            a list called `classes`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Completion' }
+              example:
+                choices:
+                  - message:
+                      role: assistant
+                      content: '{"classes":[{"label":"COMP 380","days":["Tue"],"start":"14:00","end":"15:15","building":"JD 1600"}]}'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/OtherSite' }
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '502': { $ref: '#/components/responses/Unreachable' }
+        '503': { $ref: '#/components/responses/NotAvailable' }
+        default: { $ref: '#/components/responses/ProviderError' }
+
+  /api/ai/pantry:
+    post:
+      operationId: readPantry
+      tags: [Reading]
+      summary: Foods from a photo of groceries, a shelf or a receipt
+      description: |
+        The model may only list foods, 30 at most. The student confirms them
+        before anything is saved.
+      requestBody: { $ref: '#/components/requestBodies/Photo' }
+      responses:
+        '200':
+          description: |
+            The model's message, as the provider sent it. `content` is JSON with
+            a list called `items`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Completion' }
+              example:
+                choices:
+                  - message:
+                      role: assistant
+                      content: '{"items":["black beans","eggs"]}'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/OtherSite' }
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '502': { $ref: '#/components/responses/Unreachable' }
+        '503': { $ref: '#/components/responses/NotAvailable' }
+        default: { $ref: '#/components/responses/ProviderError' }
+
+  /api/ai/ocr:
+    post:
+      operationId: readReceipt
+      tags: [Reading]
+      summary: Text from a photo of a receipt
+      description: |
+        Passes the form on to OCR.space. The app makes the photo smaller and
+        removes its metadata, such as the place, before sending it.
+      requestBody:
+        required: true
+        description: At most 4 MB. The fields are those of the OCR.space API.
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, contentMediaType: image/jpeg }
+                OCREngine: { type: string }
+                isTable: { type: string }
+      responses:
+        '200':
+          description: The provider's answer.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReceiptText' }
+              example:
+                ParsedResults:
+                  - ParsedText: "TRADER JOE'S\nBANANAS\t0.95"
+        '403': { $ref: '#/components/responses/OtherSite' }
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '502': { $ref: '#/components/responses/Unreachable' }
+        '503': { $ref: '#/components/responses/NotAvailable' }
+        default: { $ref: '#/components/responses/ProviderError' }
+
+  /api/ai/transcribe:
+    post:
+      operationId: transcribeQuestion
+      tags: [Reading]
+      summary: Text from a spoken question
+      description: Always read as English. The recording is not kept.
+      requestBody:
+        required: true
+        description: The recording itself, at most 4 MB.
+        content:
+          audio/wav: {}
+          audio/webm: {}
+          audio/mp4: {}
+          audio/ogg: {}
+      responses:
+        '200':
+          description: What was said.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transcript' }
+              example: { text: What is open near Jacaranda Hall? }
+        '403': { $ref: '#/components/responses/OtherSite' }
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415':
+          description: Another kind of file.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: unsupported_audio }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '502': { $ref: '#/components/responses/Unreachable' }
+        '503': { $ref: '#/components/responses/NotAvailable' }
+        default: { $ref: '#/components/responses/ProviderError' }
+
+  /api/ai/rerank:
+    post:
+      operationId: rerank
+      tags: [Search]
+      summary: Order texts by how well they fit a question
+      description: |
+        Only the search evaluation uses this. It made the results worse, so the
+        app does not call it.
+      requestBody:
+        required: true
+        description: At most 64 KB.
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RerankRequest' }
+            example:
+              query: spicy noodles
+              documents:
+                - { text: Spicy Peanut Noodles }
+                - { text: Yogurt Parfait }
+      responses:
+        '200':
+          description: The provider's answer, best first.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RerankAnswer' }
+              example:
+                data:
+                  - { index: 0, score: 0.93 }
+                  - { index: 1, score: 0.01 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/OtherSite' }
+        '405': { $ref: '#/components/responses/WrongMethod' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '502': { $ref: '#/components/responses/Unreachable' }
+        '503': { $ref: '#/components/responses/NotAvailable' }
+        default: { $ref: '#/components/responses/ProviderError' }
+
+components:
+  requestBodies:
+    Photo:
+      required: true
+      description: At most 4 MB. The app removes the photo's metadata first.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/PhotoRequest' }
+          example:
+            image: data:image/jpeg;base64,/9j/4AAQSkZJRg==
+
+  responses:
+    BadRequest:
+      description: The body is not JSON, or it breaks a rule of its schema.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: invalid_request }
+    OtherSite:
+      description: The request does not come from a page of this site.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: forbidden_origin }
+    WrongMethod:
+      description: This address needs another method.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: method_not_allowed }
+    TooLarge:
+      description: The body is over the limit.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: too_large }
+    TooMany:
+      description: |
+        Over 120 requests a minute from one address (`too_many_requests`), or
+        the provider's own limit (`provider_error`).
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: too_many_requests }
+    Unreachable:
+      description: The provider did not answer in time.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: provider_unreachable }
+    NotAvailable:
+      description: |
+        No key is set (`not_configured`), the provider refused our key
+        (`provider_auth_failed`), or it failed three times in a row and is left
+        alone for a while (`provider_paused`).
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: not_configured }
+    ProviderError:
+      description: The provider's own status. Its text is not passed on.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: provider_error }
+
+  headers:
+    RetryAfter:
+      description: Seconds to wait before the next try, if it is known.
+      schema: { type: integer, minimum: 1 }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: string
+          enum:
+            - forbidden_origin
+            - invalid_json
+            - invalid_request
+            - method_not_allowed
+            - not_configured
+            - not_found
+            - provider_auth_failed
+            - provider_error
+            - provider_paused
+            - provider_unreachable
+            - source_unavailable
+            - too_large
+            - too_many_requests
+            - unknown_provider
+            - unknown_resource
+            - unsupported_audio
+
+    Health:
+      type: object
+      required: [status, configured]
+      additionalProperties: false
+      properties:
+        status: { type: string, const: ok }
+        configured:
+          description: Whether each service has a key. It may still be wrong.
+          type: object
+          required: [assistant, recipe_search, receipt_reader, receipt_names]
+          additionalProperties: false
+          properties:
+            assistant: { type: boolean }
+            recipe_search: { type: boolean }
+            receipt_reader: { type: boolean }
+            receipt_names: { type: boolean }
+
+    Dining:
+      type: object
+      required: [source, checked_at, venues]
+      additionalProperties: false
+      properties:
+        source: { type: string, format: uri }
+        checked_at: { type: string, format: date-time }
+        venues:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [name, open, status, menu_url]
+            additionalProperties: false
+            properties:
+              name: { type: string, maxLength: 80 }
+              open:
+                description: Null when the page says neither open nor closed.
+                type: [boolean, 'null']
+              status:
+                description: The words on the page.
+                type: string
+                maxLength: 120
+              menu_url: { type: [string, 'null'] }
+
+    AgentRequest:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/UserMessage'
+              - $ref: '#/components/schemas/ToolMessage'
+              - $ref: '#/components/schemas/AssistantMessage'
+    UserMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role: { const: user }
+        content: { type: string, maxLength: 8000 }
+    ToolMessage:
+      description: What a tool returned on the device.
+      type: object
+      required: [role, content, tool_call_id]
+      properties:
+        role: { const: tool }
+        content: { type: string, maxLength: 8000 }
+        tool_call_id: { type: string, maxLength: 8000 }
+    AssistantMessage:
+      description: An earlier message of the model. Text, or up to 8 tool calls.
+      type: object
+      required: [role]
+      anyOf:
+        - required: [content]
+          properties:
+            content: { type: string }
+        - required: [tool_calls]
+          properties:
+            tool_calls: { type: array }
+      properties:
+        role: { const: assistant }
+        content: { type: [string, 'null'], maxLength: 8000 }
+        tool_calls:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items: { $ref: '#/components/schemas/ToolCall' }
+    ToolCall:
+      type: object
+      required: [id, function]
+      properties:
+        id: { type: string, maxLength: 8000 }
+        type: { type: string }
+        function:
+          type: object
+          required: [name, arguments]
+          properties:
+            name: { type: string, maxLength: 8000 }
+            arguments:
+              description: JSON as text.
+              type: string
+              maxLength: 8000
+
+    CoachRequest:
+      type: object
+      required: [facts]
+      properties:
+        facts: { type: string, minLength: 1, maxLength: 8000, pattern: '\S' }
+
+    ReceiptRequest:
+      type: object
+      required: [lines]
+      properties:
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 40
+          items: { type: string, minLength: 1, maxLength: 200, pattern: '\S' }
+
+    Completion:
+      description: |
+        A chat completion of the provider. Only the fields that the app reads
+        are listed.
+      type: object
+      required: [choices]
+      properties:
+        choices:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [message]
+            properties:
+              message:
+                type: object
+                required: [role]
+                properties:
+                  role: { const: assistant }
+                  content: { type: [string, 'null'] }
+                  tool_calls:
+                    type: array
+                    items: { $ref: '#/components/schemas/ToolCall' }
+
+    ReceiptAnswer:
+      description: Only the fields that the app reads are listed.
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: object
+          required: [content]
+          properties:
+            role: { const: assistant }
+            content:
+              type: array
+              items:
+                type: object
+                properties:
+                  type: { type: string }
+                  text: { type: string }
+
+    SearchRequest:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string, minLength: 1, maxLength: 300, pattern: '\S' }
+    SearchAnswer:
+      type: object
+      required: [results]
+      additionalProperties: false
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            required: [id, score]
+            additionalProperties: false
+            properties:
+              id:
+                description: The recipe's address is `/recipes/<id>`.
+                type: string
+              score:
+                description: Cosine similarity.
+                type: number
+                minimum: -1
+                maximum: 1
+
+    PhotoRequest:
+      type: object
+      required: [image]
+      properties:
+        image:
+          description: A data URL.
+          type: string
+          pattern: '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'
+
+    ReceiptText:
+      description: Only the fields that the app reads are listed.
+      type: object
+      properties:
+        ParsedResults:
+          type: array
+          items:
+            type: object
+            properties:
+              ParsedText: { type: string }
+
+    Transcript:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+
+    RerankRequest:
+      type: object
+      required: [query, documents]
+      properties:
+        query: { type: string }
+        documents:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [text]
+            properties:
+              text: { type: string }
+    RerankAnswer:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required: [index, score]
+            properties:
+              index: { type: integer }
+              score: { type: number }
