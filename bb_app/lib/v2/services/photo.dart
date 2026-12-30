@@ -9,6 +9,9 @@ class UnusablePhoto implements Exception {
   const UnusablePhoto(this.message);
 
   final String message;
+
+  static const _cannotOpen = UnusablePhoto('This browser cannot open that '
+      'photo. Try a JPEG, a PNG or a screenshot.');
 }
 
 /// A photo that may be sent to be read. Services take only this, so no other
@@ -23,8 +26,7 @@ class Photo {
       [0x89, 0x50, 0x4E, 0x47, ...] => 'image/png',
       [0x52, 0x49, 0x46, 0x46, _, _, _, _, 0x57, 0x45, 0x42, 0x50, ...] =>
         'image/webp',
-      _ => throw const UnusablePhoto('This browser cannot open that photo. '
-          'Try a JPEG, a PNG or a screenshot.'),
+      _ => throw UnusablePhoto._cannotOpen,
     };
     if (file.length > _mostBytes) {
       throw const UnusablePhoto(
@@ -43,7 +45,14 @@ class Photo {
       {double maxHeight = 1600}) async {
     final file = await ImagePicker().pickImage(
         source: source, imageQuality: 85, maxWidth: 1600, maxHeight: maxHeight);
-    return file == null ? null : Photo(await file.readAsBytes());
+    if (file == null) return null;
+    final Uint8List bytes;
+    try {
+      bytes = await file.readAsBytes();
+    } catch (_) {
+      throw UnusablePhoto._cannotOpen;
+    }
+    return Photo(bytes);
   }
 
   /// As text inside JSON, 3 MB become 4, the most that the server takes.

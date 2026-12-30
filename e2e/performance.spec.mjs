@@ -2,8 +2,13 @@
 // scripts/measure_page_load.mjs.
 import { expect, test } from '@playwright/test';
 
-test('the first visit downloads less than 3.6 MB', async ({ page }) => {
-  await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
+import { elsewhere } from './app.mjs';
+
+// Safari needs a larger version of Flutter's drawing engine.
+const most = { chromium: 3.6, webkit: 4.4 };
+
+test('the first visit stays small', async ({ page, browserName }) => {
+  await page.route(elsewhere, (route) => route.abort());
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   const files = await page.evaluate(() =>
@@ -14,5 +19,5 @@ test('the first visit downloads less than 3.6 MB', async ({ page }) => {
   const megabytes = files.reduce((sum, file) => sum + file.transferSize, 0) / 1e6;
   expect(files.length).toBeGreaterThan(10);
   expect(megabytes).toBeGreaterThan(2);
-  expect(megabytes).toBeLessThan(3.6);
+  expect(megabytes).toBeLessThan(most[browserName]);
 });

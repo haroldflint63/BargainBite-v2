@@ -6,7 +6,10 @@ import { test as base, expect } from '@playwright/test';
 export { expect };
 
 /** What the app logs about services that these tests keep away from it. */
-const blocked = /^\[\w+\] |^ClientException: Failed to fetch|service worker/;
+const blocked = /^\[\w+\] |^ClientException: (Failed to fetch|Load failed)|service worker/;
+
+/** Another computer. A blob: address is a file that the page itself holds. */
+export const elsewhere = (url) => url.hostname !== 'localhost' && url.protocol !== 'blob:';
 
 export const test = base.extend({
   page: async ({ page }, use) => {
@@ -21,10 +24,7 @@ export const test = base.extend({
       }
     });
     await page.clock.setFixedTime(new Date('2026-09-14T10:00:00-07:00'));
-    await page.route(
-      (url) => url.hostname !== 'localhost',
-      (route) => route.abort(),
-    );
+    await page.route(elsewhere, (route) => route.abort());
     // These ask the university and NOAA from the server.
     await page.route('**/api/campus/**', (route) => route.fulfill({ status: 503 }));
     await use(page);
@@ -40,7 +40,7 @@ export async function open(page, address) {
 
 /** Types into a field like a person does. */
 export async function type(page, field, text) {
-  await page.getByRole('textbox', { name: field }).click();
+  await press(page.getByRole('textbox', { name: field }));
   await page.keyboard.type(text);
 }
 
@@ -53,17 +53,43 @@ export const text = (page, words) => page.getByRole('main').getByText(words);
 /** The short message at the bottom of the window. */
 export const notice = (page, words) => page.getByRole('group', { name: words });
 
-/** Scrolls down until [target] shows. Flutter builds what is near the window. */
-export async function scrollTo(page, target) {
+/** Turns the mouse wheel. Playwright cannot do that on its iPhone. */
+const turnWheel = (page, event) =>
+  page.evaluate((event) => {
+    const wheel = new WheelEvent('wheel', { bubbles: true, ...event });
+    document.querySelector('flutter-view').dispatchEvent(wheel);
+  }, event);
+
+/**
+ * Scrolls like a person until all of [target] shows. Flutter builds only what
+ * is near the window. When a browser scrolls to something by itself, Flutter
+ * turns that into a jump of most of a page.
+ */
+export async function scrollTo(target) {
+  const page = target.page();
+  const { width, height } = page.viewportSize();
+  const shows = (timeout) => expect(target).toBeInViewport({ ratio: 0.95, timeout });
+  let sideways = true;
   await expect(async () => {
-    if (await target.isVisible()) return;
-    const { width, height } = page.viewportSize();
-    await page.mouse.move(width * 0.6, height / 2);
-    await page.mouse.wheel(0, height / 2);
-    await expect(target).toBeVisible({ timeout: 300 });
-  }).toPass();
+    if (await shows(300).then(() => true, () => false)) return;
+    const box = (await target.count()) ? await target.boundingBox() : null;
+    // What is not built yet is further down.
+    const x = box ? box.x + box.width / 2 : width / 2;
+    const y = box ? box.y + box.height / 2 : height;
+    sideways = !sideways;
+    await turnWheel(
+      page,
+      sideways
+        ? { clientX: width / 2, clientY: y, deltaX: x - width / 2 }
+        : { clientX: width / 2, clientY: height / 2, deltaY: y - height / 2 },
+    );
+    await shows(500);
+  }).toPass({ intervals: [50] });
   return target;
 }
+
+/** Selects [target], also when it is further down. */
+export const press = async (target) => (await scrollTo(target)).click();
 
 /**
  * Plays the part of the AI service: it gives [messages] one after the other.

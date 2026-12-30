@@ -43,7 +43,7 @@ Find what you see, then try the steps in order.
 | "The recipe catalog is out of date" | Run `python3 tools/recipes/build.py`, then `dart format` on the file it wrote |
 | The search index belongs to other recipes | Run `node tools/search/build_index.mjs`. It needs `PINECONE_API_KEY` |
 | `looks_test.dart` fails | Look at the pictures in `bb_app/test/failures`. If the change is wanted, run it with `--update-goldens` |
-| Playwright cannot find Chrome | Install [Chrome](https://www.google.com/chrome/), or run `npx playwright install chrome` |
+| Playwright cannot find Chrome or WebKit | Install [Chrome](https://www.google.com/chrome/), and run `npx playwright install webkit` once |
 | Browser tests see an old page | They test the last build. Run `./scripts/build_web.sh` first |
 | LightGBM does not load on a Mac | Run `brew install libomp` |
 | An evaluation says that the free quota is used up | Groq allows 100 requests a day for each model. Continue tomorrow |

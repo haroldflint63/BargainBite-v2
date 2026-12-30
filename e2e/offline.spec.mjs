@@ -6,13 +6,11 @@ import { join } from 'node:path';
 
 import { test } from '@playwright/test';
 
-import { expect, open } from './app.mjs';
+import { elsewhere, expect, open, press } from './app.mjs';
 
 test.use({ serviceWorkers: 'allow' });
 
-test.beforeEach(({ page }) =>
-  page.route((url) => url.hostname !== 'localhost', (route) => route.abort()),
-);
+test.beforeEach(({ page }) => page.route(elsewhere, (route) => route.abort()));
 
 /** The stores of the service worker, once the last visit has filled them. */
 const stores = (page) =>
@@ -32,7 +30,7 @@ test('after one visit, the app opens without a connection', async ({ page, conte
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Meal plan');
   await open(page, '/map');
   // Routes need the campus file, which Home does not load.
-  await page.getByRole('button', { name: /^The Arbor Grill, / }).click();
+  await press(page.getByRole('button', { name: /^The Arbor Grill, / }));
   await expect(page.getByRole('heading', { name: 'Walk from University Library' })).toBeVisible();
   await open(page, '/engineering');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Under the hood');

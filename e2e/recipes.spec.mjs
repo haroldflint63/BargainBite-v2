@@ -1,5 +1,5 @@
 // Finding a recipe, opening it from a link, cooking it and shopping for it.
-import { expect, open, scrollTo, test, text, type } from './app.mjs';
+import { expect, open, press, scrollTo, test, text, type } from './app.mjs';
 
 const oats = 'Overnight Protein Oats';
 
@@ -7,11 +7,11 @@ test('search and filters narrow the list, and Back returns to it', async ({ page
   await open(page, '/recipes');
   await expect(text(page, '100 recipes')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Under $2', exact: true }).click();
+  await press(page.getByRole('button', { name: 'Under $2', exact: true }));
   await type(page, 'Search by dish or ingredient', 'oats');
   await expect(text(page, '100 recipes')).toBeHidden();
 
-  await page.getByRole('button', { name: new RegExp(`^${oats}`) }).first().click();
+  await press(page.getByRole('button', { name: new RegExp(`^${oats}`) }).first());
   await expect(page).toHaveURL(/\/recipes\/r_overnight_oats$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(oats);
 
@@ -25,7 +25,7 @@ test('search and filters narrow the list, and Back returns to it', async ({ page
 
 test('a recipe can be saved, and stays saved', async ({ page }) => {
   await open(page, '/recipes/r_overnight_oats');
-  await page.getByRole('button', { name: `Save ${oats}` }).click();
+  await press(page.getByRole('button', { name: `Save ${oats}` }));
   await expect(page.getByRole('button', { name: `Remove ${oats} from saved recipes` })).toBeVisible();
 
   await open(page, '/recipes/saved');
@@ -34,33 +34,32 @@ test('a recipe can be saved, and stays saved', async ({ page }) => {
 
 test('the cooking page goes through every step', async ({ page }) => {
   await open(page, '/recipes/r_overnight_oats');
-  await page.getByRole('button', { name: 'Start cooking' }).click();
+  await press(page.getByRole('button', { name: 'Start cooking' }));
   await expect(page).toHaveURL(/\/recipes\/r_overnight_oats\/cook$/);
   await expect(page.getByRole('heading', { name: 'Gather your ingredients' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Start step 1' }).click();
+  await press(page.getByRole('button', { name: 'Start step 1' }));
   for (let step = 1; step < 5; step++) {
     await expect(text(page, `Step ${step} of 5`)).toBeVisible();
-    await page.getByRole('button', { name: 'Next step' }).click();
+    await press(page.getByRole('button', { name: 'Next step' }));
   }
   await expect(text(page, 'Step 5 of 5')).toBeVisible();
-  await page.getByRole('button', { name: 'Finish' }).click();
+  await press(page.getByRole('button', { name: 'Finish' }));
   await expect(page.getByRole('heading', { name: 'Ready to eat' })).toBeVisible();
 });
 
 test('a budget plan keeps to the budget, and its grocery list is kept', async ({ page }) => {
   await open(page, '/recipes/budget');
-  await page.getByRole('button', { name: 'Make a plan' }).click();
+  await press(page.getByRole('button', { name: 'Make a plan' }));
   const result = page.getByRole('heading', { name: /^\d+ meals for \$/ });
   await expect(result).toBeVisible();
   const [, meals, dollars] = (await result.textContent()).match(/^(\d+) meals for \$([\d.]+)$/);
   expect(Number(meals)).toBe(15);
   expect(Number(dollars)).toBeLessThanOrEqual(60);
 
-  const add = page.getByRole('button', { name: 'Add to my grocery list' });
-  await (await scrollTo(page, add)).click();
+  await press(page.getByRole('button', { name: 'Add to my grocery list' }));
   await page.goto('/recipes/pantry');
-  await expect(text(page, /^About \$[\d.]+ left to buy$/)).toBeVisible();
+  await scrollTo(text(page, /^About \$[\d.]+ left to buy$/));
 });
 
 test('each recipe has its own page for search engines', async ({ request }) => {

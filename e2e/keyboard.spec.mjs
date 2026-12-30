@@ -1,5 +1,5 @@
 // Moving around without a mouse, and where a screen reader is after each move.
-import { checkAccess, expect, open, test } from './app.mjs';
+import { checkAccess, expect, open, press, test } from './app.mjs';
 
 test('the first Tab offers to skip the menu', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones have no side menu');
@@ -46,7 +46,7 @@ for (const [address, button, title] of panels) {
   test(`the panel "${title}" is named, passes axe and gives the focus back`, async ({ page }) => {
     await open(page, address);
     const opener = page.getByRole('button', { name: button }).first();
-    await opener.click();
+    await press(opener);
     const panel = page.getByRole('dialog', { name: title });
     await expect(panel).toBeVisible();
     // On its title, or in its first field.

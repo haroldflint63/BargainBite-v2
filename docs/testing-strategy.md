@@ -21,7 +21,7 @@ What is tested, with which kind of test, and what is not. Models and prompts are
 | Server | `api_test` | `npm test` | Limits, errors, fallbacks, and no secret in an answer |
 | API contract | `api_test/contract.test.mjs` | `npm test` | Every answer matches the OpenAPI file, and the reference page is complete |
 | Database | `db_test` | `npm test` | Migrations can run twice, and a student reaches only their own rows. Uses a real PostgreSQL in memory |
-| Browser | `e2e` | `npm run e2e` | Whole tasks in the built site, on a desktop and a phone size, with [axe](https://github.com/dequelabs/axe-core) |
+| Browser | `e2e` | `npm run e2e` | Whole tasks in the built site, with [axe](https://github.com/dequelabs/axe-core). In Chrome on a desktop and a phone size, and in WebKit, the engine of Safari, on the size of an iPhone |
 | Data scripts | `tools/*/test_*.py` | `python3 -m unittest discover -s tools/recipes` | Recipes, map, plant index, solver and training are sound |
 | Hosting | `infra/aws/main.tftest.hcl` | `terraform test` | The AWS definition is private and limited. AWS is imitated |
 | Documents | `docs`, `README.md` | `node scripts/check_docs.mjs` | Links, spelling, style, and numbers that match the measurements |
@@ -79,7 +79,7 @@ A deployment starts only when all seven have passed on `main`. A smoke test then
 ## Not tested
 
 - **Real services in CI.** The tests use saved answers. The daily limits of the free plans would make them fail at random. `node scripts/check_docs.mjs --online` and `tools/recipes/check_videos.py` check outside links by hand.
-- **Safari and Firefox.** Playwright runs Chrome only.
+- **Firefox, and Safari itself.** Playwright brings its own build of WebKit, which is close to the Safari on an iPhone, but not the same.
 - **Real phones.** Tests imitate the size and touch of a phone, not its speed or its keyboard.
 - **Many students at once.** There was no load test. [Deployment](deployment.md#growing) says which limits come first.
 - **Real screen readers**, as [Accessibility](accessibility.md) explains.

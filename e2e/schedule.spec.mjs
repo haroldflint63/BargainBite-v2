@@ -1,20 +1,20 @@
 // Adding a class by hand and through the assistant.
-import { call, expect, imitateModel, open, scrollTo, test, text, type } from './app.mjs';
+import { call, expect, imitateModel, open, press, scrollTo, test, text, type } from './app.mjs';
 
 test('a class is added, survives a reload and can be removed', async ({ page }) => {
   await open(page, '/plan');
-  await page.getByRole('button', { name: 'Add class' }).click();
+  await press(page.getByRole('button', { name: 'Add class' }));
   await type(page, 'Course number', 'COMP 490');
-  await page.getByRole('button', { name: 'Fri', exact: true }).click();
-  await page.getByRole('button', { name: 'Save class' }).click();
+  await press(page.getByRole('button', { name: 'Fri', exact: true }));
+  await press(page.getByRole('button', { name: 'Save class' }));
 
   const friday = page.getByRole('button', { name: /^Friday.*COMP 490/s });
-  await scrollTo(page, friday);
+  await scrollTo(friday);
   await page.reload();
-  await scrollTo(page, friday);
+  await scrollTo(friday);
 
-  await friday.click();
-  await page.getByRole('button', { name: 'Remove COMP 490' }).click();
+  await press(friday);
+  await press(page.getByRole('button', { name: 'Remove COMP 490' }));
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await expect(friday).toBeHidden();
 });
@@ -35,19 +35,19 @@ test('the assistant proposes a class, and only Confirm adds it', async ({ page }
   const tuesday = page.getByRole('button', { name: /^Tuesday.*COMP 380/s });
 
   await open(page, '/ask');
-  await page.getByRole('button', { name: /^Add COMP 380/ }).click();
+  await press(page.getByRole('button', { name: /^Add COMP 380/ }));
   await expect(text(page, 'AI answer. Prices and numbers checked.')).toBeVisible();
   await expect(confirm).toBeVisible();
   expect(asked).toHaveLength(2);
 
   await open(page, '/plan');
-  await scrollTo(page, page.getByRole('button', { name: /^Tuesday/ }));
+  await scrollTo(page.getByRole('button', { name: /^Tuesday/ }));
   await expect(tuesday).toBeHidden();
 
   asked.length = 0;
   await open(page, '/ask');
-  await page.getByRole('button', { name: /^Add COMP 380/ }).click();
-  await confirm.click();
+  await press(page.getByRole('button', { name: /^Add COMP 380/ }));
+  await press(confirm);
   await open(page, '/plan');
-  await scrollTo(page, tuesday);
+  await scrollTo(tuesday);
 });

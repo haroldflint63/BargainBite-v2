@@ -13,7 +13,7 @@ Run these in the root folder, unless the table says otherwise.
 | Format and check the Dart code, in `bb_app` | `dart format lib test evals && flutter analyze` |
 | Test the app, in `bb_app` | `flutter test` |
 | Test the server and the database rules | `npm test` |
-| Test in a real browser, after a build | `npm run e2e` |
+| Test in Chrome and WebKit, after a build | `npm run e2e`. Before the first time, `npx playwright install webkit` |
 | Test the data scripts | `python3 -m unittest discover -s tools/recipes`, and the other folders in `tools` |
 | Check the documents | `node scripts/check_docs.mjs && node scripts/results.mjs --check` |
 

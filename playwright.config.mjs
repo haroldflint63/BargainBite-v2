@@ -1,10 +1,13 @@
-// Browser tests of the built site. Build it first:
+// Browser tests of the built site, in Chrome and in the engine of Safari:
 //
+//   npx playwright install webkit   (once)
 //   ./scripts/build_web.sh && npm run e2e
 import { defineConfig, devices } from '@playwright/test';
 
 const ci = Boolean(process.env.CI);
 const address = 'http://localhost:8097';
+// The Chrome that is installed. In CI, the browser that Playwright brings.
+const channel = ci ? undefined : 'chrome';
 
 export default defineConfig({
   testDir: 'e2e',
@@ -17,15 +20,15 @@ export default defineConfig({
   reporter: ci ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: address,
-    // The Chrome that is installed. In CI, the browser that Playwright brings.
-    channel: ci ? undefined : 'chrome',
     timezoneId: 'America/Los_Angeles',
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
-    { name: 'phone', use: { ...devices['Pixel 7'], deviceScaleFactor: 1 } },
+    { name: 'desktop', use: { channel, viewport: { width: 1280, height: 800 } } },
+    { name: 'phone', use: { ...devices['Pixel 7'], channel, deviceScaleFactor: 1 } },
+    // WebKit, the engine of every browser on an iPhone.
+    { name: 'iphone', use: { ...devices['iPhone 15'], deviceScaleFactor: 1 } },
   ],
   webServer: {
     command: 'node scripts/dev_server.mjs',

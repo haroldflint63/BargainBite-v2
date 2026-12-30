@@ -1,5 +1,5 @@
 // A phone writes the place into a photo. No request may contain it.
-import { expect, open, test } from './app.mjs';
+import { expect, open, press, test } from './app.mjs';
 
 /** One red pixel. */
 const picture = Buffer.from(
@@ -47,9 +47,9 @@ const photo = Buffer.concat([picture.subarray(0, 2), placeAndCamera(), picture.s
 
 async function choosePantryPhoto(page, file) {
   await open(page, '/recipes/pantry');
-  await page.getByRole('button', { name: 'Add from a photo or barcode' }).click();
+  await press(page.getByRole('button', { name: 'Add from a photo or barcode' }));
   const asked = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Choose a photo' }).click();
+  await press(page.getByRole('button', { name: 'Choose a photo' }));
   await (await asked).setFiles(file);
 }
 
@@ -87,4 +87,12 @@ test('a format that the browser cannot redraw is not sent', async ({ page }) => 
   });
   await expect(page.getByText(/This browser cannot open that photo\./).first()).toBeVisible();
   expect(sent).toBe(0);
+});
+
+test('a photo that is gone gets the same answer', async ({ page }) => {
+  await page.addInitScript(() => {
+    URL.createObjectURL = () => 'blob:http://localhost/gone';
+  });
+  await choosePantryPhoto(page, { name: 'IMG_0003.jpg', mimeType: 'image/jpeg', buffer: photo });
+  await expect(page.getByText(/This browser cannot open that photo\./).first()).toBeVisible();
 });

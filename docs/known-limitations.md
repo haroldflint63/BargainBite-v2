@@ -19,7 +19,7 @@ The limits that matter most, in one place. Each line links to the page with the 
 
 ## Technical limits
 
-- **The first visit is slow on a slow connection**, about 18 seconds on an imitated phone, because Flutter downloads 3.4 MB before it can draw. [Benchmarks](benchmarks.md#opening-the-app)
+- **The first visit is slow on a slow connection**, about 18 seconds on an imitated phone, because Flutter downloads 3.4 MB before it can draw, and 4.2 MB on an iPhone. [Benchmarks](benchmarks.md#opening-the-app)
 - **The assistant runs out after 100 to 150 questions a day**, for all students together. The free plan allows 100 requests for each of three models, and a question takes two or three. After that the app answers from its own data, and the line below the answer says "From the app, not AI." [Deployment](deployment.md#growing)
 - **An answer can be wrong without a number in it.** The checks find wrong prices, times and promises, not every wrong statement. [AI guardrails](ai-guardrails.md#what-the-checks-miss)
 - **Data stays in one browser.** Only classes have a copy on the server, and even they cannot move to a second device, because there is no login. [Privacy](privacy.md)
@@ -27,7 +27,7 @@ The limits that matter most, in one place. Each line links to the page with the 
 - **The search box can misread "no" or "without"**, for example when the food after it has a typo. The line under the number of recipes says what was left out. [Recipe search](rag-pipeline.md#requests-that-rule-something-out)
 - **Request limits are approximate**, because each copy of the server counts for itself. [Deployment](deployment.md#growing)
 - **Nobody is told when something breaks in a browser.** There is no error reporting service. [Observability](observability.md#what-cannot-be-seen)
-- **English only**, and tested in Chrome only. [Testing](testing-strategy.md#not-tested)
+- **English only**, and not tested in Firefox or on a real phone. [Testing](testing-strategy.md#not-tested)
 
 ## Left out on purpose
 

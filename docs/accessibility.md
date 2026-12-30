@@ -22,7 +22,7 @@ BargainByte aims for [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA. This p
 
 | Check | Covers | Runs |
 |---|---|---|
-| [axe](https://github.com/dequelabs/axe-core) in Chrome, `e2e/pages.spec.mjs` | 18 addresses, on a phone and a desktop size | In CI |
+| [axe](https://github.com/dequelabs/axe-core) in Chrome and WebKit, `e2e/pages.spec.mjs` | 18 addresses, on a phone and a desktop size | In CI |
 | axe on open panels, `e2e/keyboard.spec.mjs` | 8 panels: name, focus inside, Esc, focus returns | In CI |
 | Contrast, `accessibility_test.dart` | Text on every page and panel, in both themes | In CI |
 | Target size | Every control on every page and panel, 44 by 44 pixels | In CI |
@@ -41,6 +41,7 @@ axe finds two problems, both caused by Flutter, and the tests leave them out:
 - **Pinch zoom does not work**, because Flutter draws the page itself.
 - **Links to other websites are announced as buttons.** Their names say that they open in a new tab.
 - **Long pages are built while scrolling.** A screen reader's list of headings is complete only after the page was scrolled once.
+- **The page jumps when a screen reader moves to something outside the window.** Flutter 3.29 moves by most of a window at a time instead of exactly to that place.
 - **Some hints are Flutter's own**, such as "double tap to expand" on a computer.
 - **Short messages at the bottom of the window** are announced, but are not inside a landmark.
 - **The course of a walking route is only drawn on the map.** The text gives its time, distance, shade and stairs, but no directions from turn to turn. Everything else on the map is also in the list of places.

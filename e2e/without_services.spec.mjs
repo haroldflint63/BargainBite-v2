@@ -1,12 +1,12 @@
 // Every outside service is blocked in these tests. The app must say what is
 // missing and keep working.
-import { expect, notice, open, test, text, type } from './app.mjs';
+import { expect, notice, open, press, scrollTo, test, text, type } from './app.mjs';
 
 test('weather, satellites and alerts are reported as missing', async ({ page }) => {
   await open(page, '/campus-intelligence');
   await expect(text(page, /Check weather\.gov for official alerts/)).toBeVisible();
   await expect(text(page, 'Sunlight data is not available right now.')).toBeVisible();
-  await expect(page.getByRole('img', { name: /^Map of plant life/ })).toBeVisible();
+  await scrollTo(page.getByRole('img', { name: /^Map of plant life/ }));
 });
 
 test('the recipe search compares words, and says so', async ({ page }) => {
@@ -20,7 +20,7 @@ test('walking routes work without a location', async ({ page }) => {
   await open(page, '/map');
   await page.getByRole('button', { name: 'Start routes from my location' }).click();
   await expect(notice(page, /^Your location is not available\./)).toBeVisible();
-  await page.getByRole('button', { name: /^The Arbor Grill/ }).first().click();
+  await press(page.getByRole('button', { name: /^The Arbor Grill/ }).first());
   await expect(text(page, /^\d+ min/).first()).toBeVisible();
 });
 
@@ -34,13 +34,13 @@ test('a location far from campus is not used', async ({ page, context }) => {
 
 test('the tour runs all its steps on the real code', async ({ page }) => {
   await open(page, '/demo');
-  await page.getByRole('button', { name: 'Step through it myself' }).click();
+  await press(page.getByRole('button', { name: 'Step through it myself' }));
   for (let step = 1; step <= 14; step++) {
     await expect(text(page, `Step ${step} of 14`)).toBeVisible();
     await expect(text(page, 'This step could not run.')).toBeHidden();
-    if (step < 14) await page.getByRole('button', { name: 'Next' }).click();
+    if (step < 14) await press(page.getByRole('button', { name: 'Next' }));
   }
-  await page.getByRole('button', { name: 'See all results' }).click();
+  await press(page.getByRole('button', { name: 'See all results' }));
   await expect(page).toHaveURL(/\/engineering$/);
 });
 
