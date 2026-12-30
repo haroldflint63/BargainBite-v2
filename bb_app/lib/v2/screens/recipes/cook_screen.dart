@@ -44,6 +44,10 @@ class _CookScreenState extends State<CookScreen> {
 
   /// 0 is the ingredient checklist. The steps follow, then the finish page.
   int _page = 0;
+
+  /// The page that is sliding in. Counting from here lets a quick second press
+  /// go two steps.
+  int? _next;
   final _gathered = <int>{};
 
   int _textSize = 0;
@@ -80,25 +84,28 @@ class _CookScreenState extends State<CookScreen> {
 
   // ---- Moving through the steps ----
 
-  void _go(int page) {
+  Future<void> _go(int page) async {
     final target = page.clamp(0, _last);
-    if (target == _page) return;
+    if (target == (_next ?? _page)) return;
     if (MediaQuery.disableAnimationsOf(context)) {
-      _pages.jumpToPage(target);
-    } else {
-      _pages.animateToPage(target,
-          duration: BBTokens.med, curve: Curves.easeOutCubic);
+      return _pages.jumpToPage(target);
     }
+    _next = target;
+    await _pages.animateToPage(target,
+        duration: BBTokens.med, curve: Curves.easeOutCubic);
+    if (_next == target) _next = null;
   }
+
+  Future<void> _move(int steps) => _go((_next ?? _page) + steps);
 
   /// Follows a button. Browsers leave the focus on a clicked button, where the
   /// space bar would press it again instead of starting the timer. Someone who
   /// pressed it with a key keeps their place.
-  void _press(int page) {
+  void _press(int steps) {
     if (HardwareKeyboard.instance.logicalKeysPressed.isEmpty) {
       _focus.requestFocus();
     }
-    _go(page);
+    _move(steps);
   }
 
   void _arrived(int page) {
@@ -139,9 +146,9 @@ class _CookScreenState extends State<CookScreen> {
     final step = _step;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowRight:
-        _go(_page + 1);
+        _move(1);
       case LogicalKeyboardKey.arrowLeft:
-        _go(_page - 1);
+        _move(-1);
       // On a button, the space bar presses that button.
       case LogicalKeyboardKey.space
           when node.hasPrimaryFocus && step != null && _steps[step].seconds > 0:
@@ -156,9 +163,9 @@ class _CookScreenState extends State<CookScreen> {
     final step = _step;
     switch (commandIn(words)) {
       case CookCommand.next:
-        _go(_page + 1);
+        _move(1);
       case CookCommand.back:
-        _go(_page - 1);
+        _move(-1);
       case CookCommand.repeat:
         _device.speak(_spoken);
       case CookCommand.startTimer when step != null:
@@ -339,16 +346,15 @@ class _CookScreenState extends State<CookScreen> {
       height: 60,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-        onPressed: _page == 0 ? null : () => _press(_page - 1),
+        onPressed: _page == 0 ? null : () => _press(-1),
         child: const Text('Previous'),
       ),
     );
     final next = SizedBox(
       height: 60,
       child: FilledButton(
-        onPressed: _page == _last
-            ? () => Navigator.pop(context)
-            : () => _press(_page + 1),
+        onPressed:
+            _page == _last ? () => Navigator.pop(context) : () => _press(1),
         child: Text(_page == 0
             ? 'Start step 1'
             : _page == _last

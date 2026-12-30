@@ -7,12 +7,13 @@ import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/data/local_store.dart';
 import 'package:bb_app/v2/data/models.dart';
 import 'package:bb_app/v2/planner/calendar_export.dart';
-import 'package:bb_app/v2/screens/map/pin_layout.dart';
+import 'package:bb_app/v2/screens/map/venue_pins.dart';
 import 'package:bb_app/v2/screens/meal_plan/import_schedule_sheet.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
 import 'package:bb_app/v2/services/schedule_import_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart' show Epsg3857;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -238,16 +239,20 @@ void main() {
   });
 
   test('map pins are spread apart but stay near their building', () {
-    final real = [for (final v in CsunDining.venues) LatLng(v.lat, v.lng)];
-    final pins = spreadPins([...real, real.first], gapMeters: 36);
-    const distance = Distance(roundResult: false);
-    for (var i = 0; i < pins.length; i++) {
-      for (var j = i + 1; j < pins.length; j++) {
-        expect(distance(pins[i], pins[j]), greaterThan(34));
+    for (final zoom in [16.0, 17.0, 18.0]) {
+      final real = [
+        for (final v in CsunDining.venues)
+          const Epsg3857().latLngToOffset(LatLng(v.lat, v.lng), zoom),
+      ];
+      final pins = spreadPins([...real, real.first], gap: 44);
+      for (final (i, pin) in pins.indexed) {
+        for (final other in pins.skip(i + 1)) {
+          expect((pin - other).distance, greaterThan(43));
+        }
       }
-    }
-    for (var i = 0; i < real.length; i++) {
-      expect(distance(pins[i], real[i]), lessThan(60));
+      for (final (i, place) in real.indexed) {
+        expect((pins[i] - place).distance, lessThan(80));
+      }
     }
   });
 }

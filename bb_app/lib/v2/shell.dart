@@ -95,6 +95,20 @@ class _BBV2ShellState extends State<BBV2Shell> {
         AppPage.satelliteLab => const SatelliteLabScreen(),
       };
 
+  /// The old page fades out behind the new one. It must not be read or tapped
+  /// any more.
+  static Widget _fade(Widget page, Animation<double> shown) => AnimatedBuilder(
+        animation: shown,
+        builder: (_, page) {
+          final leaving = shown.status == AnimationStatus.reverse;
+          return ExcludeSemantics(
+            excluding: leaving,
+            child: IgnorePointer(ignoring: leaving, child: page),
+          );
+        },
+        child: FadeTransition(opacity: shown, child: page),
+      );
+
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
@@ -102,6 +116,7 @@ class _BBV2ShellState extends State<BBV2Shell> {
     final nav = context.watch<AppNav>();
     final body = AnimatedSwitcher(
       duration: BBTokens.fast,
+      transitionBuilder: _fade,
       child: PageRegion(
         key: ValueKey(nav.page),
         title: nav.page.label,
@@ -363,10 +378,13 @@ class _BottomBar extends StatelessWidget {
       onDestinationSelected: (i) =>
           i < _pages.length ? onSelect(_pages[i]) : _more(context),
       destinations: [
-        for (final page in _pages)
-          NavigationDestination(icon: Icon(page.icon), label: page.label),
-        const NavigationDestination(
-            icon: Icon(Icons.more_horiz_rounded), label: 'More'),
+        for (final (icon, label) in [
+          for (final page in _pages) (page.icon, page.label),
+          (Icons.more_horiz_rounded, 'More'),
+        ])
+          // The label always shows. A tooltip would only repeat it, and turn
+          // the button into a group for a screen reader.
+          NavigationDestination(icon: Icon(icon), label: label, tooltip: ''),
       ],
     );
   }

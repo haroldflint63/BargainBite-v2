@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/bb_state.dart';
@@ -6,6 +7,7 @@ import '../../data/models.dart';
 import '../../nav.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
+import '../../widgets/read_together.dart';
 import '../../widgets/responsive_grid.dart';
 import 'recipe_image.dart';
 
@@ -46,48 +48,57 @@ class RecipeCard extends StatelessWidget {
     final c = BBColors.of(context);
     final cost = recipe.estimatedCost;
     final protein = recipe.proteinGrams;
-    return Stack(children: [
-      GlassCard(
-        onTap: onTap,
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(aspectRatio: 16 / 9, child: RecipeImage(recipe)),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(recipe.name, style: BBText.h3.copyWith(color: c.ink)),
+    final card = GlassCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(aspectRatio: 16 / 9, child: RecipeImage(recipe)),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(recipe.name, style: BBText.h3.copyWith(color: c.ink)),
+                const SizedBox(height: 6),
+                Text(
+                  [
+                    if (cost != null) 'About \$${cost.toStringAsFixed(2)}',
+                    recipeTime(recipe),
+                    if (protein != null) '$protein g protein',
+                  ].join(' · '),
+                  style: BBText.caption.copyWith(color: c.muted),
+                ),
+                if (note case final text?) ...[
                   const SizedBox(height: 6),
-                  Text(
-                    [
-                      if (cost != null) 'About \$${cost.toStringAsFixed(2)}',
-                      recipeTime(recipe),
-                      if (protein != null) '$protein g protein',
-                    ].join(' · '),
-                    style: BBText.caption.copyWith(color: c.muted),
-                  ),
-                  if (note case final text?) ...[
-                    const SizedBox(height: 6),
-                    Text(text, style: BBText.caption.copyWith(color: c.ink)),
-                  ],
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    EquipmentBadge(recipe),
-                    if (recipe.videoUrl != null)
-                      const AIBadge(
-                          label: 'Video', icon: Icons.play_circle_outline),
-                  ]),
+                  Text(text, style: BBText.caption.copyWith(color: c.ink)),
                 ],
-              ),
+                const SizedBox(height: 10),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  EquipmentBadge(recipe),
+                  if (recipe.videoUrl != null)
+                    const AIBadge(
+                        label: 'Video', icon: Icons.play_circle_outline),
+                ]),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-      Positioned(right: 8, top: 8, child: FavoriteButton(recipe)),
-    ]);
+    );
+    // The button lies over the photo, but is read after the recipe.
+    return ReadTogether(
+      child: Stack(children: [
+        Semantics(sortKey: const OrdinalSortKey(0), child: card),
+        Positioned(
+          right: 8,
+          top: 8,
+          child: Semantics(
+              sortKey: const OrdinalSortKey(1), child: FavoriteButton(recipe)),
+        ),
+      ]),
+    );
   }
 }
 

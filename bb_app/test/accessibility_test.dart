@@ -1,4 +1,5 @@
 import 'package:bb_app/v2/data/bb_state.dart';
+import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/data/recipes.dart';
 import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/recommend/recommender.dart';
@@ -6,6 +7,7 @@ import 'package:bb_app/v2/recommend/why_panel.dart';
 import 'package:bb_app/v2/screens/ask/ask_recipe_panel.dart';
 import 'package:bb_app/v2/screens/home_screen.dart';
 import 'package:bb_app/v2/screens/map/map_layers.dart';
+import 'package:bb_app/v2/screens/map/venue_pins.dart';
 import 'package:bb_app/v2/screens/meal_plan/course_form.dart';
 import 'package:bb_app/v2/screens/meal_plan/import_schedule_sheet.dart';
 import 'package:bb_app/v2/screens/recipes/add_food_panel.dart';
@@ -196,6 +198,24 @@ void main() {
     }
   });
 
+  testWidgets('a page that is fading out is not read any more', (tester) async {
+    final handle = tester.ensureSemantics();
+    final app = await _open(tester, (_) {}, size: const Size(1280, 900));
+    app.nav.open(AppPage.savings);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+
+    expect(find.byType(HomeScreen), findsOneWidget, reason: 'still fading');
+    expect([
+      for (final node in _nodes(tester))
+        if (node.getSemanticsData().headingLevel == 1) node.label,
+    ], [
+      'Savings'
+    ]);
+    await _close(tester);
+    handle.dispose();
+  });
+
   group('text stands out from what is behind it, and buttons are big enough:',
       () {
     for (final MapEntry(key: name, value: open) in _pages.entries) {
@@ -212,6 +232,19 @@ void main() {
           handle.dispose();
         });
       }
+    }
+  });
+
+  testWidgets('each pin on the map can be tapped', (tester) async {
+    for (final size in const [Size(390, 844), Size(1280, 800)]) {
+      await _open(tester, (nav) => nav.open(AppPage.map), size: size);
+      final pins = find.descendant(
+          of: find.byType(VenuePins),
+          matching: find.byTooltip(RegExp(', (open|closed)')));
+      // All but the three in student housing, which is a long walk away.
+      expect(pins.hitTestable(), findsNWidgets(CsunDining.venues.length - 3),
+          reason: '$size');
+      await _close(tester);
     }
   });
 
@@ -395,6 +428,55 @@ void main() {
     expect(tester.getSemantics(find.byType(OutsideLink)),
         containsSemantics(label: 'Menu\nopens in a new tab', isButton: true));
     handle.dispose();
+  });
+
+  group('what is side by side is read one after the other:', () {
+    Future<List<String>> read(
+        WidgetTester tester, void Function(AppNav nav) open) async {
+      final handle = tester.ensureSemantics();
+      await _open(tester, open, size: const Size(1280, 4000));
+      final labels = [
+        for (final node in _nodes(tester))
+          if ('${node.label}${node.tooltip}' case final text
+              when text.isNotEmpty)
+            text,
+      ];
+      await _close(tester);
+      handle.dispose();
+      return labels;
+    }
+
+    testWidgets('the ingredients, then the steps', (tester) async {
+      final recipe = SampleRecipes.byId(_recipe)!;
+      final labels = await read(tester, (nav) => nav.openRecipe(_recipe));
+      final start = labels.indexOf('Ingredients');
+      final steps = labels.indexOf('Steps');
+      for (final item in recipe.ingredients) {
+        expect(labels.indexOf(item), inExclusiveRange(start, steps));
+      }
+      expect(labels.skip(steps + 1).take(recipe.steps.length), [
+        for (final (i, step) in recipe.steps.indexed) '${i + 1}\n$step',
+      ]);
+    });
+
+    testWidgets('each card on Savings', (tester) async {
+      final labels = await read(tester, (nav) => nav.open(AppPage.savings));
+      expect(labels[labels.indexOf('Saved so far') + 1], r'$0.00');
+      expect(labels[labels.indexOf('Left to spend this week') + 1], r'$60.00');
+    });
+
+    testWidgets('each recipe, then its save button', (tester) async {
+      final labels = await read(tester, (nav) => nav.open(AppPage.recipes));
+      final saves = [
+        for (final (i, label) in labels.indexed)
+          if (label.startsWith('Save ')) i,
+      ];
+      expect(saves, isNotEmpty);
+      for (final i in saves) {
+        final name = labels[i].substring('Save '.length);
+        expect(labels[i - 1], startsWith('$name\n'));
+      }
+    });
   });
 
   group('a window of 320 pixels needs no sideways scrolling:', () {

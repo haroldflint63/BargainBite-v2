@@ -214,21 +214,23 @@ class _DemoScreenState extends State<DemoScreen> {
             for (final (label, value) in result.lines)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: Text(label,
-                          style: BBText.body.copyWith(color: c.muted)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 3,
-                      child: Text(value,
-                          style: BBText.bodyStrong.copyWith(color: c.ink)),
-                    ),
-                  ],
+                child: MergeSemantics(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: Text(label,
+                            style: BBText.body.copyWith(color: c.muted)),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 3,
+                        child: Text(value,
+                            style: BBText.bodyStrong.copyWith(color: c.ink)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             if (step.showsPlants) ...[

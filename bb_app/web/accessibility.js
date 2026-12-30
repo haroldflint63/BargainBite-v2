@@ -10,15 +10,16 @@ const opened = new WeakSet();
 
 /**
  * Moves the reading position to the title of a page or panel that just opened.
- * Flutter picks its first part, which can be an unnamed scroll area, or nothing
- * while a panel is still sliding in.
+ * Flutter picks the first part it finds: an unnamed scroll area, the Back
+ * button, or nothing while a panel is still sliding in.
  */
 function startAtTitle(place) {
   const title = place.querySelector('h1, h2');
   if (!title || opened.has(place)) return;
   opened.add(place);
   const focused = document.activeElement;
-  if (place.contains(focused) && focused.getAttribute('role') !== 'group') return;
+  const chosenByFlutter = focused.role === 'group' || focused.textContent === 'Back';
+  if (place.contains(focused) && !chosenByFlutter) return;
   title.tabIndex = -1;
   title.focus({ preventScroll: true });
 }

@@ -318,17 +318,24 @@ class _SavingsScreenState extends State<SavingsScreen> {
   }) =>
       Row(children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(name, style: BBText.body.copyWith(color: c.ink)),
-              Text(detail, style: BBText.caption.copyWith(color: c.muted)),
-            ],
+          child: MergeSemantics(
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: BBText.body.copyWith(color: c.ink)),
+                    Text(detail,
+                        style: BBText.caption.copyWith(color: c.muted)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(formatCents(cents),
+                  style: BBText.bodyStrong.copyWith(color: c.ink)),
+            ]),
           ),
         ),
-        const SizedBox(width: 12),
-        Text(formatCents(cents),
-            style: BBText.bodyStrong.copyWith(color: c.ink)),
         IconButton(
           tooltip: 'Delete $name',
           icon: Icon(Icons.delete_outline_rounded, size: 20, color: c.muted),

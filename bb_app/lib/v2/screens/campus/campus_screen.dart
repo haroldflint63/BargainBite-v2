@@ -9,6 +9,7 @@ import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/line_chart.dart';
 import '../../widgets/outside_link.dart';
+import '../../widgets/read_together.dart';
 import '../../widgets/responsive_grid.dart';
 import 'about_data.dart';
 import 'satellite_view.dart';
@@ -66,8 +67,8 @@ class _CampusScreenState extends State<CampusScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 16,
                 children: [
-                  Expanded(flex: 3, child: sunlight),
-                  Expanded(flex: 2, child: walking),
+                  Expanded(flex: 3, child: ReadTogether(child: sunlight)),
+                  Expanded(flex: 2, child: ReadTogether(child: walking)),
                 ],
               )
             else ...[
@@ -81,8 +82,10 @@ class _CampusScreenState extends State<CampusScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 16,
                 children: [
-                  Expanded(flex: 3, child: SatelliteView()),
-                  Expanded(flex: 2, child: VegetationCard()),
+                  Expanded(
+                      flex: 3, child: ReadTogether(child: SatelliteView())),
+                  Expanded(
+                      flex: 2, child: ReadTogether(child: VegetationCard())),
                 ],
               )
             else ...const [
@@ -333,18 +336,21 @@ class _CampusScreenState extends State<CampusScreen> {
           : advice.reasons.join('. '),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(children: [
-          SizedBox(
-              width: 56,
-              child: Text(formatHour(hour),
-                  style: BBText.bodyStrong.copyWith(color: c.ink))),
-          Icon(icon, size: 18, color: color, semanticLabel: advice.level.label),
-          const SizedBox(width: 10),
-          Expanded(
-              child: Text('Feels like $feels°F',
-                  style: BBText.body.copyWith(color: c.ink))),
-          Text('$rain% rain', style: BBText.caption.copyWith(color: c.muted)),
-        ]),
+        child: MergeSemantics(
+          child: Row(children: [
+            SizedBox(
+                width: 56,
+                child: Text(formatHour(hour),
+                    style: BBText.bodyStrong.copyWith(color: c.ink))),
+            Icon(icon,
+                size: 18, color: color, semanticLabel: advice.level.label),
+            const SizedBox(width: 10),
+            Expanded(
+                child: Text('Feels like $feels°F',
+                    style: BBText.body.copyWith(color: c.ink))),
+            Text('$rain% rain', style: BBText.caption.copyWith(color: c.muted)),
+          ]),
+        ),
       ),
     );
   }

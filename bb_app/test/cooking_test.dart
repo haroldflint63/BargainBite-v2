@@ -176,6 +176,20 @@ void main() {
       expect(device.screenOn, isFalse);
     });
 
+    testWidgets('a quick second press moves on another step', (tester) async {
+      await open(tester);
+      await tester.tap(find.text('Start step 1'));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pumpAndSettle();
+      expect(find.text(recipe.steps[1]), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(find.text('Gather your ingredients'), findsOneWidget);
+    });
+
     testWidgets('a clicked button leaves the space bar to the timer',
         (tester) async {
       final device = await open(tester);

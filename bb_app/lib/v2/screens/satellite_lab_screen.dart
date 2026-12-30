@@ -180,21 +180,24 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
               for (final pass in _passes)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(_when(pass.time),
-                              style: BBText.bodyStrong.copyWith(color: c.ink)),
-                          Text(pass.satellite.label,
-                              style: BBText.caption.copyWith(color: c.muted)),
-                        ],
+                  child: MergeSemantics(
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_when(pass.time),
+                                style:
+                                    BBText.bodyStrong.copyWith(color: c.ink)),
+                            Text(pass.satellite.label,
+                                style: BBText.caption.copyWith(color: c.muted)),
+                          ],
+                        ),
                       ),
-                    ),
-                    Text('${pass.offsetKm.round()} km from campus',
-                        style: BBText.body.copyWith(color: c.ink)),
-                  ]),
+                      Text('${pass.offsetKm.round()} km from campus',
+                          style: BBText.body.copyWith(color: c.ink)),
+                    ]),
+                  ),
                 ),
             ]),
           ),
@@ -241,13 +244,15 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
               ])
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(children: [
-                    Expanded(
-                        child: Text(label,
-                            style: BBText.body.copyWith(color: c.ink))),
-                    Text('${_roundTripMs(height, 45).round()} ms',
-                        style: BBText.bodyStrong.copyWith(color: c.ink)),
-                  ]),
+                  child: MergeSemantics(
+                    child: Row(children: [
+                      Expanded(
+                          child: Text(label,
+                              style: BBText.body.copyWith(color: c.ink))),
+                      Text('${_roundTripMs(height, 45).round()} ms',
+                          style: BBText.bodyStrong.copyWith(color: c.ink)),
+                    ]),
+                  ),
                 ),
             ]),
           ),

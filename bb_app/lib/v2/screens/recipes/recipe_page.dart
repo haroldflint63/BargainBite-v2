@@ -12,6 +12,7 @@ import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/outside_link.dart';
 import '../../widgets/page_region.dart';
+import '../../widgets/read_together.dart';
 import '../ask/ask_recipe_panel.dart';
 import 'add_to_plan_panel.dart';
 import 'log_meal_panel.dart';
@@ -106,9 +107,9 @@ class _RecipePageState extends State<RecipePage> {
                 const SizedBox(height: 28),
                 if (wide)
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(flex: 2, child: ingredients),
+                    Expanded(flex: 2, child: ReadTogether(child: ingredients)),
                     const SizedBox(width: 32),
-                    Expanded(flex: 3, child: method),
+                    Expanded(flex: 3, child: ReadTogether(child: method)),
                   ])
                 else ...[
                   ingredients,
@@ -388,15 +389,17 @@ class _RecipePageState extends State<RecipePage> {
 
   static Widget _line(BBColors c, String label, String value) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: Row(children: [
-          Expanded(
-              child: Text(label, style: BBText.body.copyWith(color: c.ink))),
-          Flexible(
-            child: Text(value,
-                textAlign: TextAlign.end,
-                style: BBText.body.copyWith(color: c.muted)),
-          ),
-        ]),
+        child: MergeSemantics(
+          child: Row(children: [
+            Expanded(
+                child: Text(label, style: BBText.body.copyWith(color: c.ink))),
+            Flexible(
+              child: Text(value,
+                  textAlign: TextAlign.end,
+                  style: BBText.body.copyWith(color: c.muted)),
+            ),
+          ]),
+        ),
       );
 }
 
@@ -461,25 +464,28 @@ class _Ingredients extends StatelessWidget {
         for (final item in recipe.items)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(
-                pantry.contains(item.foodId)
-                    ? Icons.check_circle_rounded
-                    : Icons.circle_outlined,
-                size: 18,
-                color: pantry.contains(item.foodId) ? c.good : c.muted,
-                semanticLabel:
-                    pantry.contains(item.foodId) ? 'In your pantry' : null,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  '${scaleAmount(item.text, factor)}'
-                  '${item.optional ? ' (optional)' : ''}',
-                  style: BBText.body.copyWith(color: c.ink),
+            child: MergeSemantics(
+              child:
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(
+                  pantry.contains(item.foodId)
+                      ? Icons.check_circle_rounded
+                      : Icons.circle_outlined,
+                  size: 18,
+                  color: pantry.contains(item.foodId) ? c.good : c.muted,
+                  semanticLabel:
+                      pantry.contains(item.foodId) ? 'In your pantry' : null,
                 ),
-              ),
-            ]),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${scaleAmount(item.text, factor)}'
+                    '${item.optional ? ' (optional)' : ''}',
+                    style: BBText.body.copyWith(color: c.ink),
+                  ),
+                ),
+              ]),
+            ),
           ),
         const SizedBox(height: 20),
         _heading('Equipment'),
@@ -525,17 +531,20 @@ class _Method extends StatelessWidget {
         for (final (i, step) in recipe.method.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(
-                width: 28,
-                child:
-                    Text('${i + 1}', style: BBText.h3.copyWith(color: c.link)),
-              ),
-              Expanded(
-                child:
-                    Text(step.text, style: BBText.body.copyWith(color: c.ink)),
-              ),
-            ]),
+            child: MergeSemantics(
+              child:
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SizedBox(
+                  width: 28,
+                  child: Text('${i + 1}',
+                      style: BBText.h3.copyWith(color: c.link)),
+                ),
+                Expanded(
+                  child: Text(step.text,
+                      style: BBText.body.copyWith(color: c.ink)),
+                ),
+              ]),
+            ),
           ),
         for (final (label, text) in [
           ('Tip', recipe.tip),

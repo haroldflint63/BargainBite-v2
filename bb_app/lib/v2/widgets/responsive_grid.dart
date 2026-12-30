@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'motion.dart';
+import 'read_together.dart';
 
 /// Lays cards out in as many columns as fit: one on a phone, more on a desktop.
 /// Cards that have a key glide to their new place when the order changes.
@@ -41,7 +42,9 @@ class ResponsiveGrid extends StatelessWidget {
             // Rounded down so rounding error cannot push a card to a new row.
             GlideOnMove(
               key: child.key,
-              child: SizedBox(width: width.floorToDouble(), child: child),
+              child: SizedBox(
+                  width: width.floorToDouble(),
+                  child: ReadTogether(child: child)),
             ),
         ],
       );

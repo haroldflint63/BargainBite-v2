@@ -11,6 +11,7 @@ import '../../planner/budget_planner.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 import '../../widgets/choice_field.dart';
+import '../../widgets/read_together.dart';
 import '../../widgets/responsive_grid.dart';
 import 'grocery_list.dart';
 
@@ -245,9 +246,9 @@ class _BudgetPaneState extends State<BudgetPane> {
           final groceries = GroceryList(plan);
           return box.maxWidth >= 760
               ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(flex: 3, child: dishes),
+                  Expanded(flex: 3, child: ReadTogether(child: dishes)),
                   const SizedBox(width: 24),
-                  Expanded(flex: 2, child: groceries),
+                  Expanded(flex: 2, child: ReadTogether(child: groceries)),
                 ])
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -15,10 +15,10 @@ import '../widgets/bb_widgets.dart';
 import '../widgets/choice_field.dart';
 import '../widgets/outside_link.dart';
 import 'map/map_layers.dart';
-import 'map/pin_layout.dart';
 import 'map/place_details.dart';
 import 'map/place_list.dart';
 import 'map/venue_icon.dart';
+import 'map/venue_pins.dart';
 
 /// Places to eat, with walking routes along mapped campus paths.
 ///
@@ -36,11 +36,10 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen>
     with SingleTickerProviderStateMixin {
-  static const _center = LatLng(34.23990, -118.52920);
   static const _startZoom = 16.6;
 
-  /// About one pin's width at the starting zoom.
-  static const _pinGapMeters = 36.0;
+  /// About ten minutes on foot, in a straight line.
+  static const _shortWalk = 700.0;
 
   /// Farther away than this is off campus.
   static const _campusReach = 400.0;
@@ -49,8 +48,8 @@ class _MapScreenState extends State<MapScreen>
   final _search = TextEditingController();
   final _sheet = DraggableScrollableController();
   late final AnimationController _flight;
-  LatLng _flyFrom = _center, _flyEnd = _center;
-  double _zoomFrom = _startZoom, _zoomEnd = _startZoom;
+  late LatLng _flyFrom, _flyEnd;
+  late double _zoomFrom, _zoomEnd;
 
   final _filters = <PlaceFilter>{};
   final _layers = <MapLayer>{};
@@ -130,19 +129,34 @@ class _MapScreenState extends State<MapScreen>
   void _select(CsunVenue venue) {
     setState(() => _selected = venue);
     // Show both ends of the walk.
-    final start = _start(context.read<BBAppState>());
-    final end = LatLng(venue.lat, venue.lng);
+    _show([LatLng(venue.lat, venue.lng)], maxZoom: 18);
+  }
+
+  void _show(List<LatLng> places, {required double maxZoom}) {
     if (!widget.showMap) return;
-    final wide = BBBreakpoints.isWide(context);
-    final fit = CameraFit.bounds(
-      bounds: LatLngBounds.fromPoints([start, end]),
-      padding: wide
-          ? const EdgeInsets.all(90)
-          : EdgeInsets.fromLTRB(60, 90, 60,
-              MediaQuery.sizeOf(context).height * _sheetMiddle + 20),
-      maxZoom: 18,
-    ).fit(_map.camera);
-    _flyTo(fit.center, fit.zoom);
+    final view = _fit(places, maxZoom: maxZoom).fit(_map.camera);
+    _flyTo(view.center, view.zoom);
+  }
+
+  /// A view of [places] and the start, clear of the sheet and the buttons.
+  CameraFit _fit(List<LatLng> places, {required double maxZoom}) =>
+      CameraFit.coordinates(
+        coordinates: [_start(context.read<BBAppState>()), ...places],
+        padding: BBBreakpoints.isWide(context)
+            ? const EdgeInsets.all(90)
+            : EdgeInsets.fromLTRB(60, 90, 90,
+                MediaQuery.sizeOf(context).height * _sheetMiddle + 40),
+        maxZoom: maxZoom,
+      );
+
+  List<LatLng> _nearby() {
+    final start = _start(context.read<BBAppState>());
+    return [
+      for (final v in CsunDining.venues)
+        if (LatLng(v.lat, v.lng) case final place
+            when const Distance().distance(start, place) < _shortWalk)
+          place,
+    ];
   }
 
   Future<void> _locate() async {
@@ -344,8 +358,6 @@ class _MapScreenState extends State<MapScreen>
       ...places,
       if (_selected case final v? when !places.contains(v)) v,
     ];
-    final spots = spreadPins([for (final v in shown) LatLng(v.lat, v.lng)],
-        gapMeters: _pinGapMeters);
     final classes = {
       if (_layers.contains(MapLayer.classes))
         for (final b in state.classes)
@@ -363,8 +375,7 @@ class _MapScreenState extends State<MapScreen>
             onMapReady: () {
               if (_selected case final v?) _select(v);
             },
-            initialCenter: _center,
-            initialZoom: _startZoom,
+            initialCameraFit: _fit(_nearby(), maxZoom: _startZoom),
             minZoom: 14,
             maxZoom: 19,
             backgroundColor: c.divider,
@@ -433,11 +444,9 @@ class _MapScreenState extends State<MapScreen>
                   child: _dot(c.satellite, Icons.my_location_rounded),
                 ),
               ),
-              for (final (i, v) in shown.indexed)
-                if (v != _selected) _pin(state, c, v, spots[i]),
-              if (_selected case final v?)
-                _pin(state, c, v, LatLng(v.lat, v.lng)),
             ]),
+            VenuePins({for (final v in shown) v: _pin(state, c, v)},
+                selected: _selected),
           ],
         ),
       ),
@@ -449,8 +458,8 @@ class _MapScreenState extends State<MapScreen>
               () => showLayerPanel(context, _layers, () => setState(() {}))),
           _button(c, Icons.add_rounded, 'Zoom in', () => _zoomBy(1)),
           _button(c, Icons.remove_rounded, 'Zoom out', () => _zoomBy(-1)),
-          _button(c, Icons.filter_center_focus_rounded, 'Show campus',
-              () => _flyTo(_center, _startZoom)),
+          _button(c, Icons.filter_center_focus_rounded, 'Show nearby places',
+              () => _show(_nearby(), maxZoom: _startZoom)),
         ]),
       ),
       Positioned(
@@ -537,7 +546,7 @@ class _MapScreenState extends State<MapScreen>
         child: Icon(icon, size: 14, color: color),
       );
 
-  Marker _pin(BBAppState state, BBColors c, CsunVenue v, LatLng spot) {
+  Widget _pin(BBAppState state, BBColors c, CsunVenue v) {
     final selected = v == _selected;
     final open = state.openNow(v).open;
     final prices = [
@@ -547,57 +556,67 @@ class _MapScreenState extends State<MapScreen>
           if (d.store.venueId == v.id) d.price,
     ]..sort();
     final ink = selected ? Colors.white : (open ? c.link : c.muted);
-    return Marker(
-      key: ValueKey(v.id),
-      point: spot,
-      width: 64,
-      height: 64,
-      child: Tooltip(
-        message: '${v.name}, ${open ? 'open' : 'closed'}',
+    final price =
+        prices.isEmpty ? null : '\$${prices.first.toStringAsFixed(2)}';
+    final label = [
+      v.name,
+      open ? 'open' : 'closed',
+      if (price != null) 'deals from $price',
+    ].join(', ');
+    return Stack(alignment: Alignment.center, children: [
+      Tooltip(
+        message: label,
+        excludeFromSemantics: true,
         child: Semantics(
           button: true,
           selected: selected,
-          label: v.name,
-          child: InkResponse(
-            onTap: () => _select(v),
-            radius: 28,
-            child: Stack(alignment: Alignment.center, children: [
-              Container(
-                width: selected ? 44 : 36,
-                height: selected ? 44 : 36,
-                decoration: BoxDecoration(
-                  color: selected ? c.brand : c.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                      color: selected ? Colors.white : ink, width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1)),
-                  ],
-                ),
-                child: Icon(venueIcon(v.kind), size: 18, color: ink),
-              ),
-              if (prices.isNotEmpty)
-                Positioned(
-                  bottom: 2,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: c.ink,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text('\$${prices.first.toStringAsFixed(2)}',
-                        style: BBText.overline.copyWith(color: c.surface)),
+          label: label,
+          child: SizedBox.square(
+            dimension: VenuePins.size,
+            child: InkResponse(
+              onTap: () => _select(v),
+              radius: 28,
+              child: Center(
+                child: Container(
+                  width: selected ? 44 : 36,
+                  height: selected ? 44 : 36,
+                  decoration: BoxDecoration(
+                    color: selected ? c.brand : c.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                        color: selected ? Colors.white : ink, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.2),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1)),
+                    ],
                   ),
+                  child: Icon(venueIcon(v.kind), size: 18, color: ink),
                 ),
-            ]),
+              ),
+            ),
           ),
         ),
       ),
-    );
+      if (price != null)
+        Positioned(
+          bottom: 2,
+          child: IgnorePointer(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: c.ink,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: ExcludeSemantics(
+                child: Text(price,
+                    style: BBText.overline.copyWith(color: c.surface)),
+              ),
+            ),
+          ),
+        ),
+    ]);
   }
 
   Widget _button(

@@ -29,10 +29,12 @@ class GroceryList extends StatelessWidget {
     final c = BBColors.of(context);
     Widget row(String label, int cents, TextStyle style) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(children: [
-            Expanded(child: Text(label, style: style.copyWith(color: c.ink))),
-            Text(formatCents(cents), style: style.copyWith(color: c.ink)),
-          ]),
+          child: MergeSemantics(
+            child: Row(children: [
+              Expanded(child: Text(label, style: style.copyWith(color: c.ink))),
+              Text(formatCents(cents), style: style.copyWith(color: c.ink)),
+            ]),
+          ),
         );
     return GlassCard(
       padding: const EdgeInsets.all(20),
