@@ -25,14 +25,14 @@ flowchart LR
         weather[Weather, satellites,<br/>maps, recipes]
         dining[CSUN dining status]
     end
-    db[(Supabase<br/>PostgreSQL)]
+    db[(Supabase PostgreSQL,<br/>optional)]
 
     files --> app
     app -- same site only --> api
     api -- key added here --> keyed
     api --> dining
     app --> weather
-    app -. optional, row-level security .-> db
+    app -.-> db
 ```
 
 Everything inside the browser can be read and changed by its user. That is why keys and prompts are on the server, and why the database checks each row itself. Every service outside the browser may fail. The app then uses the fallback in the next table.

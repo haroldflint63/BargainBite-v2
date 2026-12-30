@@ -71,6 +71,10 @@ One rule holds this together: **screens use rules and data, never the other way 
 
 ```mermaid
 flowchart TD
+    chat([AskController<br/>the conversation]) --> loop[DiningAgent] --> tools[AgentTools] --> state([BBAppState<br/>what the student entered])
+    state --> store[(LocalStore and<br/>SupabaseService)]
+    state --> open[ConditionsService<br/>and OpenData]
+
     main[main.dart<br/>creates and connects everything] --> frame[AppFrame<br/>theme, text size, focus ring]
     frame --> router[AppRouterDelegate<br/>turns the address into pages]
     router --> shell[BBV2Shell<br/>menu and the open page]
@@ -78,13 +82,8 @@ flowchart TD
     shell --> screens[12 pages]
 
     nav([AppNav<br/>what is open]) -.-> router
-    state([BBAppState<br/>what the student entered]) -.-> screens
-    chat([AskController<br/>the conversation]) -.-> screens
-
-    chat --> loop[DiningAgent] --> tools[AgentTools] --> state
-    state --> store[(LocalStore)]
-    state --> supabase[(SupabaseService)]
-    state --> open[ConditionsService and OpenData]
+    state -.-> screens
+    chat -.-> screens
 ```
 
 Dotted lines are state that screens listen to. There are three such objects, provided by the `provider` package:

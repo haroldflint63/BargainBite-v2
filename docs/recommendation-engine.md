@@ -5,11 +5,11 @@
 ## Two steps, in this order
 
 ```mermaid
-flowchart LR
+flowchart TD
+    TASTE[("Taste<br>on this device")] --> SCORE["Score: 13 numbers<br>times 13 weights"]
     ALL["All campus deals<br>and 100 recipes"] --> LIMITS{"Limits"}
     LIMITS -- "breaks one" --> OUT["Left out and counted"]
-    LIMITS -- "fits" --> SCORE["Score: 13 numbers<br>times 13 weights"]
-    TASTE[("Taste<br>on this device")] --> SCORE
+    LIMITS -- "fits" --> SCORE
     SCORE --> SHOW["Ranked, with reasons"]
     SHOW -- "More or less like this" --> TASTE
 ```
