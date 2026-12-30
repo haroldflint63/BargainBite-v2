@@ -2,6 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:bb_app/v2/agent/agent_tools.dart';
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/data/local_store.dart';
@@ -97,6 +98,26 @@ void main() {
     if (wait) await pumpEventQueue();
     return state;
   }
+
+  test('no tool gives the assistant the name of the student', () async {
+    final state = await open()
+      ..setName('Xiomara');
+    final tools = AgentTools(state);
+    addTearDown(tools.dispose);
+    final asked = <String, Map<String, dynamic>>{
+      for (final name in tools.names)
+        if (!name.startsWith('propose_')) name: {},
+      'get_recipe': {'name': 'Microwave Mug Eggs'},
+      'get_walking_route': {'from': 'library', 'to': 'Panda'},
+      'plan_groceries': {'budget_usd': 30},
+      'search_recipes': {'query': 'soup'},
+    };
+    for (final MapEntry(key: tool, value: args) in asked.entries) {
+      final answer = jsonEncode((await tools.run(tool, args)).data);
+      expect(answer, isNot(contains('"error"')), reason: tool);
+      expect(answer, isNot(contains('Xiomara')), reason: tool);
+    }
+  });
 
   group('The copy of the schedule on the server', () {
     test('has the columns that the database tests write', () {

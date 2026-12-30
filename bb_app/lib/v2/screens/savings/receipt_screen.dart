@@ -179,8 +179,9 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
               children: [
                 Text(
-                  'The photo is sent to OCR.space to be read. BargainByte does '
-                  'not keep it, and nothing is saved until you check the result.',
+                  'The photo is sent to OCR.space to be read, and the lines '
+                  'on it to Cohere to be sorted. BargainByte does not keep '
+                  'it, and nothing is saved until you check the result.',
                   style: BBText.body.copyWith(color: c.muted),
                 ),
                 const SizedBox(height: 16),

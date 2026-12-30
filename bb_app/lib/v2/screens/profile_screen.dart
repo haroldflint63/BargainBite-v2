@@ -239,10 +239,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Text(
                   'Your settings, classes, meals and pantry are kept in this '
                   'browser. If you add classes, they are also saved to the '
-                  'BargainByte server under an anonymous ID. Your location is used only when you '
-                  'ask for it on the map, and it is never saved. Your data is '
-                  'not used to train any model. There is no tracking: the '
-                  'counts on the "Under the hood" page stay in this browser too.',
+                  'BargainByte server under an anonymous ID. Questions, '
+                  'recipe searches, voice and photos are sent to the outside '
+                  'services that answer or read them.\n\n'
+                  'Your location is used only when you ask for it on the map, '
+                  'and it is never saved. BargainByte does not train any '
+                  'model on your data. There is no tracking: the counts on '
+                  'the "Under the hood" page stay in this browser too.',
                   style: BBText.body.copyWith(color: c.muted)),
               const SizedBox(height: 14),
               ChoiceField(
