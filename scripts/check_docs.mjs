@@ -1,5 +1,6 @@
 // Checks the documents: links, headings that links point to, pictures, and the
-// file names in `code` marks. With --online it also asks every web address.
+// file names in `code` marks. With --online it also asks every web address, in
+// the documents and in the app.
 //
 //   node scripts/check_docs.mjs [--online]
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -90,6 +91,17 @@ for (const file of files) {
 }
 
 if (process.argv.includes('--online')) {
+  // Photos, sources and menus. YouTube has a page for deleted videos too, so
+  // tools/recipes/check_videos.py asks about those.
+  for (const folder of ['bb_app/lib/v2/data', 'bb_app/lib/v2/screens']) {
+    for (const name of readdirSync(join(root, folder), { recursive: true })) {
+      if (!name.endsWith('.dart')) continue;
+      const code = readFileSync(join(root, folder, name), 'utf8');
+      for (const [, url] of code.matchAll(/'(https:\/\/[^'$\s{}]+)'/g)) {
+        if (!url.startsWith('https://www.youtube.com/')) web.set(url, join(folder, name));
+      }
+    }
+  }
   for (const [url, file] of web) {
     const problem = await fetch(url, {
       headers: { 'user-agent': 'Mozilla/5.0 (link check)' },

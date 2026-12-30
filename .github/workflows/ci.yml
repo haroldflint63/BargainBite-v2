@@ -121,6 +121,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/check_docs.mjs
+      - run: ./scripts/check_diagrams.sh
       - run: node scripts/results.mjs --check
       - run: npx --yes markdownlint-cli2@0.25.0
       - run: npx --yes cspell@10.7.0 lint --no-progress --dot

@@ -130,12 +130,12 @@ flowchart TD
     need[A page needs outside data] --> fresh{Is the saved<br/>copy fresh?}
     fresh -- yes --> show[Show it]
     fresh -- no --> paused{Did it fail in<br/>the last minute?}
-    paused -- no --> call[Ask, 8 seconds at most]
-    call -- answer --> save[Save a copy] --> show
-    call -- busy, broken or slow --> retry[Once more after 1 second]
+    paused -- no --> ask[Ask, 8 seconds at most]
+    ask -- answer --> save[Save a copy] --> show
+    ask -- busy, broken or slow --> retry[Once more after 1 second]
     retry -- answer --> save
     retry -- nothing --> old{Is the copy<br/>still usable?}
-    call -- refused --> old
+    ask -- refused --> old
     paused -- yes --> old
     old -- yes --> cached[Show it with its time,<br/>marked Cached]
     old -- no --> gone[Say what is missing<br/>and what to do instead]

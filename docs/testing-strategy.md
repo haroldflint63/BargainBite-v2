@@ -24,7 +24,7 @@ What is tested, with which kind of test, and what is not. Models and prompts are
 | Browser | `e2e` | `npm run e2e` | Whole tasks in the built site, with [axe](https://github.com/dequelabs/axe-core). In Chrome on a desktop and a phone size, and in WebKit, the engine of Safari, on the size of an iPhone |
 | Data scripts | `tools/*/test_*.py` | `python3 -m unittest discover -s tools/recipes` | Recipes, map, plant index, solver and training are sound |
 | Hosting | `infra/aws/main.tftest.hcl` | `terraform test` | The AWS definition is private and limited. AWS is imitated |
-| Documents | `docs`, `README.md` | `node scripts/check_docs.mjs` | Links, spelling, style, and numbers that match the measurements |
+| Documents | `docs`, `README.md` | `node scripts/check_docs.mjs`, `scripts/check_diagrams.sh` | Links, diagrams, spelling, style, and numbers that match the measurements |
 
 ## Which test for which change
 
@@ -69,7 +69,7 @@ Seven jobs run for each pull request and again on `main`:
 | Server and database | `npm test`, and a check of the OpenAPI file |
 | Browser | A full build, then all Playwright tests |
 | Data and models | Recipe catalog up to date, all Python tests |
-| Documents | Links, numbers, Markdown style and spelling |
+| Documents | Links, diagrams, numbers, Markdown style and spelling |
 | Container and AWS definition | Builds the container and waits until it is healthy, validates and tests Terraform |
 
 A failed browser test leaves a recording of every step, and a failed picture test leaves the difference. Both can be downloaded from the run.
@@ -78,7 +78,7 @@ A deployment starts only when all seven have passed on `main`. A smoke test then
 
 ## Not tested
 
-- **Real services in CI.** The tests use saved answers. The daily limits of the free plans would make them fail at random. `node scripts/check_docs.mjs --online` and `tools/recipes/check_videos.py` check outside links by hand.
+- **Real services in CI.** The tests use saved answers. The daily limits of the free plans would make them fail at random. Before a release, run `node scripts/check_docs.mjs --online` for links and photos, and `python tools/recipes/check_videos.py` for videos.
 - **Firefox, and Safari itself.** Playwright brings its own build of WebKit, which is close to the Safari on an iPhone, but not the same.
 - **Real phones.** Tests imitate the size and touch of a phone, not its speed or its keyboard.
 - **Many students at once.** There was no load test. [Deployment](deployment.md#growing) says which limits come first.
