@@ -38,10 +38,17 @@ export async function open(page, address) {
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 }
 
-/** Types into a field like a person does. */
+/**
+ * Types into a field. After a click, Flutter connects the field with its next
+ * frame, and what was typed before that is lost. Until then, the field has
+ * autocomplete turned off.
+ */
 export async function type(page, field, text) {
-  await press(page.getByRole('textbox', { name: field }));
+  const box = page.getByRole('textbox', { name: field });
+  await press(box);
+  await expect(box).toHaveAttribute('autocomplete', 'on');
   await page.keyboard.type(text);
+  await expect(box).toHaveValue(text);
 }
 
 /**
