@@ -33,7 +33,7 @@ Measured on an Apple M2 laptop with files from the same computer, five runs each
 
 The first visit on a slow connection is the weakest number of the project. Flutter draws the page itself and has to download its drawing engine and the whole app first, about 3.4 MB. A bar shows the progress. From the second visit on, nothing is downloaded again until there is a new release. [ADR 1](adr/0001-flutter-for-the-web.md) weighs this cost.
 
-A browser test keeps the first download below 3.6 MB.
+Safari needs a larger drawing engine: a first visit in its engine, WebKit, downloads 4.2 MB. Browser tests keep the first download below 3.6 MB in Chrome and below 4.4 MB in WebKit.
 
 ## Details by subject
 

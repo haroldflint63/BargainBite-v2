@@ -10,7 +10,7 @@ Find what you see, then try the steps in order.
 
 | You see | Reason | Try this |
 |---|---|---|
-| A loading bar for a long time | The first visit downloads about 3.4 MB | Wait, or use campus Wi-Fi. Later visits are much faster |
+| A loading bar for a long time | The first visit downloads 3 to 4 MB | Wait, or use campus Wi-Fi. Later visits are much faster |
 | An older version of the app | The browser still has the last one | Load the page again. A new version shows on the next visit |
 | "This part could not be shown" | An error in one part of the page | Load the page again. If it stays, [report it](https://github.com/haroldflint63/BargainBite-v2/issues) |
 | "Nothing fits all your limits" on Home | Your equipment, diet, allergens or budget rule out every option | Check them on **Profile**. The app never loosens a limit by itself |

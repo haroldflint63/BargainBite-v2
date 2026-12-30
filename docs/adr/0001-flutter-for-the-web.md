@@ -33,4 +33,4 @@ Keep Flutter, and work on its weak points for the web one by one:
 
 ## Validation
 
-`scripts/measure_page_load.mjs` measures the first and the second visit: see [Benchmarks](../benchmarks.md#opening-the-app). `e2e/performance.spec.mjs` fails if the first download grows beyond 3.6 MB. axe checks every page in CI.
+`scripts/measure_page_load.mjs` measures the first and the second visit: see [Benchmarks](../benchmarks.md#opening-the-app). `e2e/performance.spec.mjs` fails if the first download grows beyond 3.6 MB in Chrome or 4.4 MB in WebKit. axe checks every page in CI.

@@ -31,6 +31,30 @@ test('unknown addresses and methods are refused', async () => {
   assert.equal((await get('/api/campus/dining', 'POST')).status, 405);
 });
 
+test('the privacy page names every service that the browser may contact', () => {
+  const names = {
+    '*.open-meteo.com': 'Open-Meteo',
+    '*.supabase.co': 'Supabase',
+    'api.weather.gov': 'National Weather Service',
+    'basemap.nationalmap.gov': 'U.S. Geological Survey',
+    'celestrak.org': 'CelesTrak',
+    'fonts.gstatic.com': 'Google',
+    'gibs.earthdata.nasa.gov': 'NASA',
+    'images.unsplash.com': 'Unsplash',
+    'img.youtube.com': 'YouTube',
+    'tile.openstreetmap.org': 'OpenStreetMap',
+    'world.openfoodfacts.org': 'Open Food Facts',
+    'www.themealdb.com': 'TheMealDB',
+    'www.youtube-nocookie.com': 'YouTube',
+  };
+  const headers = JSON.parse(read('bb_app/web/vercel.json')).headers.flatMap((rule) => rule.headers);
+  const policy = headers.find(({ key }) => key === 'Content-Security-Policy').value;
+  const hosts = [...new Set(policy.match(/(?<=https:\/\/)[^\s;]+/g))].sort();
+  assert.deepEqual(hosts, Object.keys(names).sort());
+  const page = read('docs/privacy.md');
+  for (const host of hosts) assert.ok(page.includes(names[host]), `docs/privacy.md: ${host}`);
+});
+
 // What API Gateway sends after infra/aws/pages.js.tftpl has run.
 const event = (path, body, more = {}) => ({
   rawPath: path,

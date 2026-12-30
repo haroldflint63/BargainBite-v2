@@ -4,11 +4,12 @@
 Edit the text files, never the generated ones.
 
 ```bash
-pip install -r tools/requirements.txt
-python tools/recipes/build.py          # write the catalog
+python3 tools/recipes/build.py          # write the catalog
 dart format bb_app/lib/v2/data/recipe_catalog.g.dart
-python tools/recipes/build.py --check  # fail if the catalog is out of date
-python tools/recipes/check_videos.py   # fail if a linked video is gone
+python3 tools/recipes/build.py --check  # fail if the catalog is out of date
+
+pip install -r tools/requirements.txt   # once, for the scripts that go online
+python3 tools/recipes/check_videos.py   # fail if a linked video is gone
 ```
 
 After a change to a recipe, the search index is out of date too. See [Building the index](../../docs/rag-pipeline.md#building-the-index).

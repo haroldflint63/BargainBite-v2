@@ -52,11 +52,11 @@ Some data comes straight from its source. Like any website, that source sees you
 
 - Weather and air: Open-Meteo and the National Weather Service
 - Satellite images: NASA. Satellite orbits: CelesTrak
-- Map images: OpenStreetMap
+- Map images: OpenStreetMap, and the U.S. Geological Survey for the aerial photo
 - Photos and videos: Unsplash and YouTube. YouTube's player loads only after you press play, from its address without cookies
 - Recipes from other cooks: TheMealDB
 
-Fonts and the drawing engine come from BargainByte's own site, so opening a page does not contact Google.
+Fonts and the drawing engine come from BargainByte's own site, so opening a page does not contact Google. The exception is a character that our fonts lack, such as an emoji or a Chinese character. The browser then downloads a font for it from Google.
 
 ## Your controls
 

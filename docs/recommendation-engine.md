@@ -21,7 +21,7 @@ flowchart LR
 | Diet, allergens, equipment | It breaks a [food rule](equipment-matching.md). Menu items list neither diet nor allergens, so a student with such a rule gets none of them |
 | Meal | It is a recipe for another meal of the day |
 | Budget | It costs more than what is left this week, or its price is unknown |
-| Opening hours | The venue is closed |
+| Opening hours | The place is closed |
 | Time | Making or collecting it, plus the walk, takes longer than the time before class |
 
 If every option is out, Home says so and links to the profile. It never loosens a limit on its own.
