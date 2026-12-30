@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:bb_app/services/ai_proxy_client.dart';
 import 'package:bb_app/v2/agent/agent_tools.dart';
 import 'package:bb_app/v2/agent/dining_agent.dart';
+import 'package:bb_app/v2/agent/plain_text.dart';
 import 'package:bb_app/v2/agent/tool_args.dart';
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/csun_data.dart';
@@ -85,6 +86,15 @@ void main() {
       final answer = await h.ask('coffee?');
       expect(answer.meals.single.name, 'Drip Coffee 16 oz');
       expect((await h.ask('sure?')).source, AnswerSource.fallback);
+    });
+
+    test('shows no marks for bold type, headings or empty list items', () {
+      expect(plainText('Try **Mug Mac and Cheese** (`\$0.70`).'),
+          'Try Mug Mac and Cheese (\$0.70).');
+      expect(plainText('# Dinner\n* Rice, 5 min\n- Eggs\n• \n•'),
+          'Dinner\n• Rice, 5 min\n• Eggs');
+      expect(plainText('A 5-minute meal - about 2 * \$3'),
+          'A 5-minute meal - about 2 * \$3');
     });
 
     test('keeps one answer when the model writes it twice', () async {
@@ -182,6 +192,28 @@ void main() {
       expect(meals.every((m) => m.price <= 9 && m.proteinGrams >= 20), isTrue);
       final protein = [for (final m in meals) m.proteinGrams];
       expect(protein, [...protein]..sort((a, b) => b - a));
+    });
+
+    test('offers something to cook when nothing on campus matches', () async {
+      final found = await tools.run('search_meals', {
+        'query': 'warm soup without a kettle',
+        'max_price_usd': 2,
+      });
+      expect(found.meals, isEmpty);
+      expect(found.recipes, isNotEmpty);
+      expect(found.data['total_matches'], 0);
+      expect(found.data['recipes_to_cook'], hasLength(found.recipes.length));
+      expect(found.data['left_out'],
+          startsWith('Leaves out recipes that need an electric kettle.'));
+      for (final r in found.recipes) {
+        expect(r.estimatedCost, lessThanOrEqualTo(2), reason: r.name);
+        expect(r.needs(Equipment.kettle), isFalse, reason: r.name);
+        expect(const FoodRules().allows(r), isTrue, reason: r.name);
+      }
+
+      final nothing = await tools.run('search_meals', {'max_price_usd': 0.1});
+      expect(nothing.recipes, isEmpty);
+      expect(nothing.data, isNot(contains('recipes_to_cook')));
     });
 
     test('venues default to the current hour and sort by walking time',

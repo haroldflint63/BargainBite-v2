@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import '../../services/ai_proxy_client.dart';
 import '../agent/facts.dart';
 import '../agent/guardrails.dart';
+import '../agent/plain_text.dart';
 import '../data/csun_data.dart';
 import '../data/food_names.dart';
 import '../planner/week_planner.dart';
@@ -17,8 +18,8 @@ class WeekCoachService {
 
   /// Null when the model does not answer or its advice does not fit [plan].
   Future<String?> advise(WeekPlan plan, String facts) async {
-    final advice = await _ai.coach(facts);
-    return advice == null || problemsInAdvice(advice, plan, facts).isNotEmpty
+    final advice = plainText(await _ai.coach(facts) ?? '');
+    return advice.isEmpty || problemsInAdvice(advice, plan, facts).isNotEmpty
         ? null
         : advice;
   }

@@ -16,6 +16,7 @@ import '../planner/budget_planner.dart';
 import '../planner/week_planner.dart';
 import '../recommend/recommender.dart';
 import '../search/recipe_retriever.dart';
+import '../search/search_request.dart';
 import 'tool_args.dart';
 
 /// A change the agent wants to make. Nothing happens until [apply] is called,
@@ -62,7 +63,7 @@ class AgentTools {
   static const _maxResults = 5;
 
   late final _tools = <String, Future<ToolOutcome> Function(ToolArgs)>{
-    'search_meals': (args) async => searchMeals(args),
+    'search_meals': _searchMeals,
     'find_open_venues': (args) async => _findOpenVenues(args),
     'suggest_next_meal': (_) async => _recommend(),
     'get_week_plan': (args) async => _weekPlan(args),
@@ -123,9 +124,7 @@ class AgentTools {
         'total_matches': found.length,
         'note': '${SampleData.notice} Allergens are not listed. When '
             'open_now is false, say that the place is closed now.',
-        if (found.isEmpty)
-          'next': 'Nothing on campus matches. Try search_recipes for something '
-              'to cook, or fewer words.',
+        if (found.isEmpty) 'next': 'Nothing on campus matches. Say so.',
         'meals': [
           for (final d in top)
             {
@@ -140,6 +139,30 @@ class AgentTools {
       },
       summary: 'Searched meals: ${_count(found.length, 'match', 'matches')}',
       meals: top,
+    );
+  }
+
+  /// Looks for something to cook when nothing on campus matches. Asking the
+  /// model to do that was not enough: it often gave up.
+  Future<ToolOutcome> _searchMeals(ToolArgs args) async {
+    final onCampus = searchMeals(args);
+    if (onCampus.meals.isNotEmpty) return onCampus;
+    final recipes = await _findRecipes(
+      query: args.textOrNull('query'),
+      maxCost: args.number('max_price_usd'),
+      minProtein: args.number('min_protein_grams'),
+    );
+    if (recipes.isEmpty) return onCampus;
+    return ToolOutcome(
+      data: {
+        ...onCampus.data,
+        'next': 'Nothing on campus matches. Say so, then name up to 3 of '
+            'recipes_to_cook with their cost.',
+        ..._leftOut(args.textOrNull('query')),
+        'recipes_to_cook': _describeRecipes(recipes),
+      },
+      summary: 'No campus meal matched, so searched recipes',
+      recipes: recipes,
     );
   }
 
@@ -388,35 +411,59 @@ class AgentTools {
 
   // ---- Cooking ----
 
-  Future<ToolOutcome> _searchRecipes(ToolArgs args) async {
-    final query = args.textOrNull('query');
-    final maxMinutes = args.number('max_minutes');
-    final maxCost = args.number('max_cost_usd');
+  /// The closest recipes that fit the student's kitchen, diet and allergens.
+  /// Without a [query], the cheapest ones.
+  Future<List<Recipe>> _findRecipes({
+    String? query,
+    num? maxMinutes,
+    num? maxCost,
+    num? minProtein,
+  }) async {
     bool allow(Recipe r) =>
         _state.rules.allows(r) &&
         (maxMinutes == null || (r.totalMinutes ?? 9999) <= maxMinutes) &&
-        (maxCost == null || (r.estimatedCost ?? 9999) <= maxCost);
+        (maxCost == null || (r.estimatedCost ?? 9999) <= maxCost) &&
+        (minProtein == null || (r.proteinGrams ?? 0) >= minProtein);
     final found = query == null
         ? (SampleRecipes.all.where(allow).toList()
           ..sort((a, b) => a.estimatedCost!.compareTo(b.estimatedCost!)))
         : (await _search.search(query, allow: allow)).recipes;
-    final top = found.take(_maxResults).toList();
+    return found.take(_maxResults).toList();
+  }
+
+  /// What the request ruled out, in words that promise nothing.
+  static Map<String, String> _leftOut(String? query) => {
+        if (SearchRequest(query ?? '').note case final note?)
+          'left_out': '$note Write that these recipes "do not list" it, never '
+              'that they are free of it.',
+      };
+
+  static List<Map<String, Object?>> _describeRecipes(List<Recipe> recipes) => [
+        for (final r in recipes)
+          {
+            'name': r.name,
+            'minutes': r.totalMinutes,
+            'equipment': r.equipmentLabels,
+            'cost_usd': r.estimatedCost,
+            'protein_grams': r.proteinGrams,
+            'main_ingredients': r.ingredients.take(5).toList(),
+          },
+      ];
+
+  Future<ToolOutcome> _searchRecipes(ToolArgs args) async {
+    final query = args.textOrNull('query');
+    final top = await _findRecipes(
+      query: query,
+      maxMinutes: args.number('max_minutes'),
+      maxCost: args.number('max_cost_usd'),
+    );
     return ToolOutcome(
       data: {
         'note': "Closest first, and only recipes that fit the student's "
             'equipment, diet and allergens. If none is what they asked for, '
             'say so',
-        'recipes': [
-          for (final r in top)
-            {
-              'name': r.name,
-              'minutes': r.totalMinutes,
-              'equipment': r.equipmentLabels,
-              'cost_usd': r.estimatedCost,
-              'protein_grams': r.proteinGrams,
-              'main_ingredients': r.ingredients.take(5).toList(),
-            },
-        ],
+        ..._leftOut(query),
+        'recipes': _describeRecipes(top),
       },
       summary: top.isEmpty
           ? 'No recipe fits your profile and limits'

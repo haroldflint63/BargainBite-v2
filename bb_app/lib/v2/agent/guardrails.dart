@@ -245,7 +245,8 @@ final _link = RegExp(r'https?://|\bwww\.', caseSensitive: false);
 Iterable<String> _wrongClaims(String text, Facts facts) sync* {
   if (_claims(text, _allergenClaim)) {
     yield 'Do not say that food is free of an allergen or safe for someone. '
-        'Name the allergens the tool lists and say to check the label.';
+        'Write "does not list milk" instead of "milk-free", and say to check '
+        'the label.';
   }
   if (_claims(text, _promise)) {
     yield 'Do not promise anything, or call a route safe, shaded or '

@@ -122,6 +122,7 @@ class _Thing {
     this.foods = const {},
     this.diet = Diet.any,
     this.heat = false,
+    this.canBeOwned = false,
   });
 
   final Set<Equipment> equipment;
@@ -132,44 +133,46 @@ class _Thing {
   final Diet diet;
   final bool heat;
 
-  bool get isAppliance =>
-      allergens.isEmpty && foods.isEmpty && diet == Diet.any && !heat;
+  /// Whether a student can say "I only have" about it.
+  final bool canBeOwned;
 }
 
 const _milk = _Thing(allergens: {Allergen.milk});
 const _wheat = _Thing(allergens: {Allergen.wheat});
 const _vegetarian = _Thing(diet: Diet.vegetarian);
 
+const _appliances = {
+  'fridge': Equipment.fridge,
+  'mini fridge': Equipment.fridge,
+  'refrigerator': Equipment.fridge,
+  'microwave': Equipment.microwave,
+  'kettle': Equipment.kettle,
+  'electric kettle': Equipment.kettle,
+  'blender': Equipment.blender,
+  'rice cooker': Equipment.riceCooker,
+  'air fryer': Equipment.airFryer,
+  'stove': Equipment.stovetop,
+  'stovetop': Equipment.stovetop,
+  'hot plate': Equipment.stovetop,
+  'oven': Equipment.oven,
+  'toaster oven': Equipment.oven,
+};
+
+/// No recipe needs these. "Only a toaster" still says what is missing.
+const _otherAppliances = {
+  'toaster', 'waffle iron', 'waffle maker', 'slow cooker', 'crockpot', //
+  'instant pot', 'pressure cooker', 'food processor', 'sandwich maker',
+};
+
 /// What can follow "no". Every other food in the recipes counts as well.
 final _things = <String, _Thing>{
+  for (final MapEntry(key: name, value: e) in _appliances.entries)
+    name: _Thing(equipment: {e}, canBeOwned: true),
+  for (final name in _otherAppliances) name: const _Thing(canBeOwned: true),
   for (final (thing, names) in const [
-    (
-      _Thing(equipment: {Equipment.fridge}),
-      ['fridge', 'mini fridge', 'refrigerator'],
-    ),
-    (_Thing(equipment: {Equipment.microwave}), ['microwave']),
-    (_Thing(equipment: {Equipment.kettle}), ['kettle', 'electric kettle']),
-    (_Thing(equipment: {Equipment.blender}), ['blender']),
-    (_Thing(equipment: {Equipment.riceCooker}), ['rice cooker']),
-    (_Thing(equipment: {Equipment.airFryer}), ['air fryer']),
-    (
-      _Thing(equipment: {Equipment.stovetop}),
-      ['stove', 'stovetop', 'hot plate'],
-    ),
-    (
-      _Thing(equipment: {Equipment.oven}),
-      ['oven', 'toaster oven', 'bake', 'baking'],
-    ),
+    (_Thing(equipment: {Equipment.oven}), ['bake', 'baking']),
     (_Thing(equipment: {Equipment.stovetop, Equipment.oven}), ['kitchen']),
     (_Thing(equipment: {...Equipment.values}), ['appliance', 'equipment']),
-    // No recipe needs these. "Only a toaster" still says what is missing.
-    (
-      _Thing(),
-      [
-        'toaster', 'waffle iron', 'waffle maker', 'slow cooker', 'crockpot', //
-        'instant pot', 'pressure cooker', 'food processor', 'sandwich maker',
-      ],
-    ),
     (_Thing(heat: true), ['cook', 'cooking', 'heat', 'heating']),
     (_milk, ['milk', 'dairy', 'lactose', 'cheese']),
     (_wheat, ['wheat', 'gluten', 'flour']),
@@ -310,6 +313,9 @@ class _Reader {
   final _kept = <String>[];
   final _ruledOut = <_Thing>[];
 
+  /// The appliances after "only", or null without that word.
+  Set<Equipment>? _onlyHas;
+
   SearchRequest read() {
     for (var i = 0; i < _words.length;) {
       final next = _owned(i) ?? _without(i) ?? _oneWord(i);
@@ -321,6 +327,10 @@ class _Reader {
         _kept.removeLast();
       }
       i = _skip(next, _closing);
+    }
+    if (_onlyHas case final has?) {
+      has.addAll(_takeAppliances());
+      _ruledOut.add(_Thing(equipment: {...Equipment.values}.difference(has)));
     }
     if (_ruledOut.isEmpty) return SearchRequest._(_text, const []);
     final wanted =
@@ -383,10 +393,26 @@ class _Reader {
     if (found == null) return null;
     final (things, end) = found;
     if (start == null && _word(end) != 'only') return null;
-    if (!things.any((t) => t.isAppliance)) return null;
-    final owned = {for (final t in things) ...t.equipment};
-    _ruledOut.add(_Thing(equipment: {...Equipment.values}.difference(owned)));
+    final owned = things.where((t) => t.canBeOwned);
+    if (owned.isEmpty) return null;
+    (_onlyHas ??= {}).addAll(owned.expand((t) => t.equipment));
     return start == null ? end + 1 : end;
+  }
+
+  /// In "kettle only, fridge" the student has both. This takes appliances out
+  /// of the words that were kept.
+  Set<Equipment> _takeAppliances() {
+    final found = <Equipment>{};
+    for (var i = 0; i < _kept.length;) {
+      final here = _thingAt(i, _kept);
+      if (here == null || !here.$1.canBeOwned) {
+        i++;
+        continue;
+      }
+      found.addAll(here.$1.equipment);
+      _kept.removeRange(i, here.$2);
+    }
+    return found;
   }
 
   /// One thing, or several as in "milk, eggs or nuts".
@@ -425,10 +451,11 @@ class _Reader {
   }
 
   /// The longest known thing here, and the position after it.
-  (_Thing, int)? _thingAt(int i) {
+  (_Thing, int)? _thingAt(int i, [List<String>? from]) {
+    final all = from ?? _words;
     for (final length in const [3, 2, 1]) {
-      if (i + length > _words.length) continue;
-      final typed = _words.sublist(i, i + length);
+      if (i + length > all.length) continue;
+      final typed = all.sublist(i, i + length);
       final words = [for (final w in typed) ...Bm25.wordsIn(w)];
       if (words.length < length) continue;
       if (_things[words.join(' ')] case final thing?) {

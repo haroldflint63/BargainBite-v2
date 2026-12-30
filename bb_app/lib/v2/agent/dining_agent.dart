@@ -7,6 +7,7 @@ import '../planner/budget_planner.dart';
 import 'agent_tools.dart';
 import 'facts.dart';
 import 'guardrails.dart';
+import 'plain_text.dart';
 import 'tool_args.dart';
 
 /// Progress the screen can show while the agent works.
@@ -146,7 +147,7 @@ class DiningAgent {
         continue;
       }
 
-      final text = _plain(message['content'] as String? ?? '');
+      final text = _lastAnswer(message['content'] as String? ?? '');
       if (text.isEmpty) break;
       final wrong = problemsIn(text, facts);
       if (wrong.isNotEmpty) rejected.add('${wrong.join(' ')} Draft: $text');
@@ -247,17 +248,10 @@ class DiningAgent {
     );
   }
 
-  /// Swaps the no-break spaces and hyphens some models write for normal ones,
-  /// so that meal names and prices can be matched.
-  ///
-  /// Also keeps only the last answer when the model writes it twice, which
-  /// shows up as two sentences joined without a space: "covered.Yes, you".
-  static String _plain(String text) => text
-      .replaceAll(RegExp('[\u00a0\u202f\u2009]'), ' ')
-      .replaceAll('\u2011', '-')
-      .split(RegExp(r'(?<=[a-z)][.!?])(?=[A-Z])'))
-      .last
-      .trim();
+  /// Keeps only the last answer when the model writes it twice, which shows up
+  /// as two sentences joined without a space: "covered.Yes, you".
+  static String _lastAnswer(String text) =>
+      plainText(text).split(RegExp(r'(?<=[a-z)][.!?])(?=[A-Z])')).last.trim();
 
   static List<T> _mentioned<T>(
       String text, Iterable<T> items, String Function(T) name) {

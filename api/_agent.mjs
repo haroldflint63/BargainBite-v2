@@ -31,15 +31,19 @@ const tool = (name, description, properties = {}, required = []) => ({
 });
 
 export const agentTools = [
-  tool('search_meals', 'Search meals sold on campus, with prices and protein.', {
-    query: { type: 'string', description: 'Food or store name, if one was given' },
-    max_price_usd: { type: 'number' },
-    min_protein_grams: { type: 'integer' },
-    sort_by: {
-      type: 'string',
-      enum: ['price', 'protein', 'protein_per_dollar', 'calories'],
+  tool(
+    'search_meals',
+    'Search meals sold on campus, with prices and protein. For cooking, use search_recipes.',
+    {
+      query: { type: 'string', description: 'Food or store name, if one was given' },
+      max_price_usd: { type: 'number' },
+      min_protein_grams: { type: 'integer' },
+      sort_by: {
+        type: 'string',
+        enum: ['price', 'protein', 'protein_per_dollar', 'calories'],
+      },
     },
-  }),
+  ),
   tool('find_open_venues', 'List dining venues open at a given hour.', {
     hour: hour('Hour to check. Leave out for right now'),
     near: building('Sort by walking time from here'),
@@ -67,14 +71,19 @@ export const agentTools = [
     },
     ['to'],
   ),
-  tool('search_recipes', "Find recipes that fit the student's kitchen and diet.", {
-    query: {
-      type: 'string',
-      description: 'What they want, in their words, such as cold lunch with beans',
+  tool(
+    'search_recipes',
+    "Find recipes that fit the student's kitchen and diet. Use this when they name an appliance they have or lack, such as 'no stove'.",
+    {
+      query: {
+        type: 'string',
+        description:
+          "What they want and rule out, as a phrase, such as 'cold lunch without nuts' or 'dinner with only a kettle and a fridge'",
+      },
+      max_minutes: { type: 'integer' },
+      max_cost_usd: { type: 'number' },
     },
-    max_minutes: { type: 'integer' },
-    max_cost_usd: { type: 'number' },
-  }),
+  ),
   tool(
     'get_recipe',
     'Everything about one recipe: ingredients, steps, cost, nutrition, equipment and listed allergens. Use this when they name a dish.',
@@ -161,6 +170,7 @@ const systemPrompt = `You are BargainByte, a food assistant for students at Cali
 
 Rules:
 - Get every meal, price, venue, recipe, nutrition, weather, route and schedule fact from a tool. Never answer those from memory.
+- When they mention cooking, a kitchen or an appliance, even one they do not have, use search_recipes, not search_meals.
 - Copy numbers exactly as the tools give them. Do not add, subtract or estimate.
 - The plan covers this week only. Never say whether money will last longer than that.
 - If the tools return nothing suitable, say so and suggest loosening one limit. Never loosen a limit yourself.

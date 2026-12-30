@@ -31,6 +31,14 @@ void main() {
         '',
         'need more than a mini fridge and an electric kettle'
       ),
+      'vegan kettle only fridge': (
+        '',
+        'need more than a mini fridge and an electric kettle or are not vegan'
+      ),
+      'only a microwave, bake something': (
+        'bake something',
+        'need more than a microwave'
+      ),
       'dinner without cooking': ('dinner', 'are heated'),
       // Allergens
       'breakfast without eggs': ('breakfast', 'list egg'),
