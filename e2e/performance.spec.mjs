@@ -16,7 +16,9 @@ test('the first visit stays small', async ({ page, browserName }) => {
       .flatMap((type) => performance.getEntriesByType(type))
       .map(({ name, transferSize }) => ({ name, transferSize })),
   );
-  const megabytes = files.reduce((sum, file) => sum + file.transferSize, 0) / 1e6;
+  // Photos of recipes follow after the page. Which ones, depends on the hour.
+  const needed = files.filter(({ name }) => !name.includes('/assets/recipes/'));
+  const megabytes = needed.reduce((sum, file) => sum + file.transferSize, 0) / 1e6;
   expect(files.length).toBeGreaterThan(10);
   expect(megabytes).toBeGreaterThan(2);
   expect(megabytes).toBeLessThan(most[browserName]);

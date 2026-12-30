@@ -31,7 +31,7 @@ Measured results, copied from `bb_app/evals/results` by a script. None of them c
 
 Measured on an Apple M2 laptop with files from the same computer, five runs each. The slow phone is imitated.
 
-The first visit on a slow connection is the weakest number of the project. Flutter draws the page itself and has to download its drawing engine and the whole app first, about 3.4 MB. A bar shows the progress. From the second visit on, nothing is downloaded again until there is a new release. [ADR 1](adr/0001-flutter-for-the-web.md) weighs this cost.
+The first visit on a slow connection is the weakest number of the project. Flutter draws the page itself and has to download its drawing engine and the whole app first, about 3.4 MB. A bar shows the progress. The photos of the suggested recipes follow once the page is there, about 0.3 MB. From the second visit on, nothing is downloaded again until there is a new release. [ADR 1](adr/0001-flutter-for-the-web.md) weighs this cost.
 
 Safari needs a larger drawing engine: a first visit in its engine, WebKit, downloads 4.2 MB. Browser tests keep the first download below 3.6 MB in Chrome and below 4.4 MB in WebKit.
 
