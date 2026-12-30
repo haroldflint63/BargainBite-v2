@@ -24,7 +24,7 @@ test('the assistant proposes a class, and only Confirm adds it', async ({ page }
     page,
     call('propose_add_class', {
       label: 'COMP 380',
-      day: 1,
+      day: 'Tuesday',
       start_hour: 14,
       end_hour: 16,
       building: 'jacaranda',

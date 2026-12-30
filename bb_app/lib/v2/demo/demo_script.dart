@@ -106,7 +106,7 @@ class DemoScript {
       final before = _student.classes.length;
       final change = await _tools.run('propose_add_class', {
         'label': 'COMP 380',
-        'day': 1,
+        'day': 'Tuesday',
         'start_hour': 12,
         'end_hour': 14,
         'building': 'Jacaranda',

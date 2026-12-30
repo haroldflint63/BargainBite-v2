@@ -51,7 +51,11 @@ void main() {
     final first = (await tester.runAsync(run))!;
     expect(first, hasLength(14));
     expect(await tester.runAsync(run), first);
-    expect(first[1], contains('(Classes before confirming, 0)'));
+    expect(first.join(), isNot(contains('null')));
+    expect(
+        first[1],
+        allOf(contains('(Classes before confirming, 0)'),
+            contains('(Classes after confirming, 1)')));
     expect(first[8], contains('(Rejected drafts, 1)'));
   });
 
