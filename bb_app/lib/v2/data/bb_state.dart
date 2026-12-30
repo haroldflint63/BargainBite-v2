@@ -370,6 +370,12 @@ class BBAppState extends ChangeNotifier {
   final List<PantryItem> _pantry = [];
   List<PantryItem> get pantry => List.unmodifiable(_pantry);
 
+  /// Ids of the ingredients in the pantry that recipes know.
+  Set<String> get pantryFoods => {
+        for (final item in _pantry)
+          if (item.foodId case final id?) id,
+      };
+
   void addPantryItems(Iterable<PantryItem> items) {
     for (final item in items) {
       _pantry

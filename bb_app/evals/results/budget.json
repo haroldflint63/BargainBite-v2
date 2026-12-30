@@ -1,0 +1,13 @@
+{
+  "data": "generated requests, seed 20261229",
+  "requests": 20,
+  "impossible_and_reported_as_such": 1,
+  "possible_but_no_plan_found": 0,
+  "not_proven_by_solver": 0,
+  "compared": 19,
+  "exact_minimum_found": 19,
+  "mean_gap_percent": 0.0,
+  "worst_gap_percent": 0.0,
+  "median_ms": 53,
+  "slowest_ms": 77
+}

@@ -1,0 +1,62 @@
+{
+ "dorm, 5 days": {
+  "cents": 3010,
+  "best_found": 3010,
+  "proven": true
+ },
+ "dorm, 7 days, 60 g protein": {
+  "cents": 5045,
+  "best_found": 5045,
+  "proven": true
+ },
+ "dorm, 3 dinners": {
+  "cents": 650,
+  "best_found": 650,
+  "proven": true
+ },
+ "dorm, vegan, 5 days": {
+  "cents": 4214,
+  "best_found": 4214,
+  "proven": true
+ },
+ "dorm, no nuts or milk, 4 days": {
+  "cents": 4660,
+  "best_found": 4660,
+  "proven": true
+ },
+ "full kitchen, 7 days, 80 g protein": {
+  "cents": 7174,
+  "best_found": 7174,
+  "proven": true
+ },
+ "full kitchen, 3 days, no repeats": {
+  "cents": 4010,
+  "best_found": 4010,
+  "proven": true
+ },
+ "dorm, rice, beans and oats at home": {
+  "cents": 2070,
+  "best_found": 2070,
+  "proven": true
+ },
+ "new: dorm, 6 days, lunch and dinner": {
+  "cents": 2460,
+  "best_found": 2460,
+  "proven": true
+ },
+ "new: vegetarian, 5 days, 50 g protein": {
+  "cents": 3409,
+  "best_found": 3409,
+  "proven": true
+ },
+ "new: full kitchen, no wheat, 7 dinners": {
+  "cents": 1937,
+  "best_found": 1937,
+  "proven": true
+ },
+ "new: full kitchen, 5 days, twice at most": {
+  "cents": 3850,
+  "best_found": 3850,
+  "proven": true
+ }
+}

@@ -13,6 +13,7 @@ import '../search/recipe_retriever.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/responsive_grid.dart';
+import 'recipes/budget_pane.dart';
 import 'recipes/pantry_pane.dart';
 import 'recipes/recipe_card.dart';
 import 'recipes/recipe_sheet.dart';
@@ -20,7 +21,8 @@ import 'recipes/recipe_sheet.dart';
 enum _Pane {
   discover('Discover'),
   saved('Saved'),
-  pantry('My pantry');
+  pantry('Pantry'),
+  budget('Budget');
 
   const _Pane(this.label);
   final String label;
@@ -128,6 +130,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
               _Pane.discover => _discover(state),
               _Pane.saved => _saved(state),
               _Pane.pantry => const PantryPane(),
+              _Pane.budget => const BudgetPane(),
             },
           ],
         ),
