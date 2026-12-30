@@ -5,6 +5,8 @@
 // limits are fixed here so a caller cannot use the proxy as a general LLM API.
 
 import { agentPayload, validAgentRequest } from '../_agent.mjs';
+import recipeIndex from '../_recipe_index.mjs';
+import { embed, nearest, validQuery } from '../_search.mjs';
 import {
   audioExtension,
   MAX_MEDIA_BYTES,
@@ -174,6 +176,19 @@ export async function POST(request) {
       headers: { Authorization: `Bearer ${key}` },
       body: transcriptionForm(audio, extension),
     });
+  }
+
+  if (name === 'semantic') {
+    const key = env('PINECONE_API_KEY');
+    if (!key) return fail(503, 'not_configured');
+    const body = await request.json().catch(() => null);
+    if (!validQuery(body)) return fail(400, 'invalid_request');
+    try {
+      const [query] = await embed([body.query], 'query', key);
+      return Response.json({ results: nearest(query, recipeIndex) });
+    } catch {
+      return fail(502, 'provider_unreachable');
+    }
   }
 
   const provider = Object.hasOwn(jsonProviders, name)

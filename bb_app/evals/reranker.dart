@@ -1,13 +1,13 @@
 import 'package:http/http.dart' as http;
 
-import '../../services/ai_proxy_client.dart';
+import 'package:bb_app/services/ai_proxy_client.dart';
 
 /// Semantic ranking through Pinecone's hosted rerank API. No index is needed.
 ///
-/// Powers "Smart" search on Recipes, so "high-protein breakfast" finds the
-/// right recipes even when those words are not in the title.
-class PineconeService {
-  PineconeService({http.Client? client, String? proxyUrl})
+/// The app does not use it, because it made results worse. It is kept so that
+/// the comparison can be repeated.
+class Reranker {
+  Reranker({http.Client? client, String? proxyUrl})
       : _ai = AiProxyClient(client: client, baseUrl: proxyUrl);
 
   final AiProxyClient _ai;

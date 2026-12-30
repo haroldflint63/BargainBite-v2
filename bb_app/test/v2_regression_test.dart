@@ -4,7 +4,6 @@ import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/recipe.dart';
 import 'package:bb_app/v2/data/recipes.dart';
 import 'package:bb_app/v2/services/mealdb_service.dart';
-import 'package:bb_app/v2/services/pinecone_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -76,16 +75,5 @@ void main() {
     final service =
         MealDbService(client: MockClient((_) async => http.Response('', 500)));
     await expectLater(service.fetchCurated(), throwsException);
-  });
-
-  test('rerank orders by relevance and returns null on failure', () async {
-    Future<List<String>?> rank(http.Response response) => PineconeService(
-          proxyUrl: 'https://app.test/api/ai',
-          client: MockClient((_) async => response),
-        ).rerank(query: 'q', documents: ['a', 'b'], toText: (d) => d);
-
-    expect(await rank(http.Response('{"data":[{"index":1},{"index":0}]}', 200)),
-        ['b', 'a']);
-    expect(await rank(http.Response('', 503)), isNull);
   });
 }

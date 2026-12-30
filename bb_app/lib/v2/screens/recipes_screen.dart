@@ -9,7 +9,7 @@ import '../data/recipe_search.dart';
 import '../data/recipes.dart';
 import '../data/student_data.dart';
 import '../services/mealdb_service.dart';
-import '../services/pinecone_service.dart';
+import '../search/recipe_retriever.dart';
 import '../theme/bb_theme.dart';
 import '../widgets/bb_widgets.dart';
 import '../widgets/responsive_grid.dart';
@@ -46,7 +46,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
   final _search = TextEditingController();
 
   late Future<List<Recipe>> _external;
-  final _reranker = PineconeService();
+  final _retriever = RecipeRetriever();
 
   /// Recipe ids by relevance, best first, for each search already ranked.
   final Map<String, List<String>> _rankings = {};
@@ -61,7 +61,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
-    _reranker.dispose();
+    _retriever.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -76,20 +76,14 @@ class _RecipesScreenState extends State<RecipesScreen> {
   void _onSearch(String text) {
     _setQuery(_query.copyWith(text: text));
     _debounce?.cancel();
-    if (!_reranker.isAvailable || _searchKey.length < 3) return;
+    if (_searchKey.length < 3) return;
     _debounce = Timer(const Duration(milliseconds: 500), _rank);
   }
 
-  /// The reranker takes at most 100 documents, which is the whole catalog.
   Future<void> _rank() async {
     final key = _searchKey;
     if (_rankings.containsKey(key)) return;
-    final ranked = await _reranker.rerank<Recipe>(
-      query: key,
-      documents: SampleRecipes.all.take(100).toList(),
-      toText: (r) => '${r.name}. ${r.summary ?? ''} ${r.tags.join(', ')}. '
-          '${r.ingredients.take(8).join(', ')}. ${r.minutes} minutes.',
-    );
+    final ranked = await _retriever.rankByMeaning(key);
     if (ranked == null || !mounted) return;
     setState(() => _rankings[key] = [for (final r in ranked) r.id]);
   }

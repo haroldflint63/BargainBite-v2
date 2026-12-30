@@ -16,6 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 DART = ROOT / "bb_app/lib/v2/data/recipe_catalog.g.dart"
+SEARCH_DOCS = HERE.parent.parent / "api/_recipe_docs.json"
 UPDATED = "2026-12-29"
 
 EQUIPMENT = {"fridge", "microwave", "kettle", "blender", "riceCooker", "airFryer",
@@ -271,14 +272,30 @@ def load_catalog():
     return recipes, foods
 
 
+def search_text(recipe, foods):
+    """What search by meaning reads. See tools/search."""
+    tools = [" or ".join(re.sub("([A-Z])", r" \\1", e).lower() for e in g) for g in recipe["required"]]
+    return (f"{recipe['name']}. {recipe['summary']} For {' or '.join(recipe['meals'])}. "
+            f"Needs {' and '.join(tools) or 'no appliances'}. "
+            f"Ingredients: {', '.join(dict.fromkeys(foods[i['food']]['label'].lower() for i in recipe['ingredients']))}.")
+
+
+def layout_free(dart):
+    """The code without what `dart format` changes."""
+    return re.sub(r"[\s,]+", "", dart)
+
+
 def main():
     recipes, foods = load_catalog()
     text = to_dart(recipes, foods, read_json("photos.json"), read_json("videos.json"))
+    docs = json.dumps({r["id"]: search_text(r, foods) for r in recipes}, indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
-        if not DART.exists() or DART.read_text(encoding="utf-8") != text:
-            raise SystemExit("recipe_catalog.g.dart is out of date. Run tools/recipes/build.py.")
+        if not DART.exists() or layout_free(DART.read_text(encoding="utf-8")) != layout_free(text) \
+                or SEARCH_DOCS.read_text(encoding="utf-8") != docs:
+            raise SystemExit("The recipe catalog is out of date. Run tools/recipes/build.py.")
     else:
         DART.write_text(text, encoding="utf-8")
+        SEARCH_DOCS.write_text(docs, encoding="utf-8")
     print(f"{len(recipes)} recipes, {len(foods)} foods")
 
 

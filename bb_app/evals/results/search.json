@@ -1,0 +1,96 @@
+{
+  "data": "Requests and answers written by the developer, not real students",
+  "queries": 40,
+  "recipes": 100,
+  "results": {
+    "Every word must match (before)": {
+      "recall_at_5": 0.35,
+      "mrr": 0.35,
+      "ndcg_at_5": 0.35,
+      "median_ms": 0,
+      "found_nothing_right": [
+        "shakshuka",
+        "garbanzo beans",
+        "mashed spuds",
+        "daal",
+        "porridge",
+        "tabbouleh",
+        "french fries but healthier",
+        "veggie burger",
+        "milkshake",
+        "something sweet with chocolate",
+        "indian food",
+        "mexican dinner",
+        "italian comfort food",
+        "asian noodles",
+        "hot soup when I am sick",
+        "fish for dinner",
+        "breakfast I can make the night before",
+        "finger food to share while watching a game",
+        "eggs in the microwave",
+        "only have a kettle",
+        "big batch to feed roommates",
+        "red meat",
+        "baked dessert in a cup",
+        "use up canned black beans",
+        "crunchy snack without cooking",
+        "stir fry with chicken"
+      ]
+    },
+    "BM25 keywords (offline fallback)": {
+      "recall_at_5": 0.524,
+      "mrr": 0.541,
+      "ndcg_at_5": 0.516,
+      "median_ms": 0,
+      "found_nothing_right": [
+        "shakshuka",
+        "garbanzo beans",
+        "mashed spuds",
+        "daal",
+        "porridge",
+        "tabbouleh",
+        "french fries but healthier",
+        "veggie burger",
+        "milkshake",
+        "indian food",
+        "mexican dinner",
+        "italian comfort food",
+        "fish for dinner",
+        "finger food to share while watching a game",
+        "red meat",
+        "baked dessert in a cup"
+      ]
+    },
+    "Meaning (in the app)": {
+      "recall_at_5": 0.86,
+      "mrr": 0.922,
+      "ndcg_at_5": 0.842,
+      "median_ms": 130,
+      "found_nothing_right": []
+    },
+    "Meaning merged with keywords": {
+      "recall_at_5": 0.78,
+      "mrr": 0.801,
+      "ndcg_at_5": 0.749,
+      "median_ms": 0,
+      "found_nothing_right": [
+        "garbanzo beans",
+        "fish for dinner",
+        "red meat",
+        "baked dessert in a cup"
+      ]
+    },
+    "Merged, then reranked": {
+      "recall_at_5": 0.795,
+      "mrr": 0.755,
+      "ndcg_at_5": 0.737,
+      "median_ms": 152,
+      "found_nothing_right": [
+        "shakshuka",
+        "garbanzo beans",
+        "porridge",
+        "french fries but healthier"
+      ]
+    }
+  }
+}
