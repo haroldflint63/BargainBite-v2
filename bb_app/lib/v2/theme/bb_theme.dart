@@ -286,7 +286,8 @@ class BBTheme {
         shape: const StadiumBorder(),
         labelStyle: BBText.caption.copyWith(color: c.ink),
       ),
-      focusColor: c.brand.withValues(alpha: 0.18),
+      // FocusRing shows the focus. A tint would also stay after a click.
+      focusColor: Colors.transparent,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: c.brand,

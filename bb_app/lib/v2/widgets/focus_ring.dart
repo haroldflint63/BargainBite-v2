@@ -4,8 +4,9 @@ import 'package:flutter/services.dart';
 
 import '../theme/bb_theme.dart';
 
-/// Draws a ring around the control that a key press moved the focus to. Material
-/// only tints it, at a contrast of 1.4:1 or less, where WCAG asks for 3:1.
+/// Draws a ring around the control that a key press moved the focus to.
+/// Material would only tint it, at a contrast of 1.4:1 or less, where WCAG asks
+/// for 3:1.
 class FocusRing extends StatefulWidget {
   const FocusRing({super.key, required this.child});
 
