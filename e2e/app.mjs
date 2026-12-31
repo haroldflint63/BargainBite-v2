@@ -77,10 +77,11 @@ const turnWheel = (page, event) =>
 
 /**
  * Scrolls like a person until all of [target] shows. Flutter builds only what
- * is near the window. When a browser scrolls to something by itself, Flutter
- * turns that into a jump of most of a page.
+ * is near the window, so a test has to say when it is [above]. When a browser
+ * scrolls to something by itself, Flutter turns that into a jump of most of a
+ * page.
  */
-export async function scrollTo(target) {
+export async function scrollTo(target, { above = false } = {}) {
   const page = target.page();
   const { width, height } = page.viewportSize();
   const shows = (timeout) => expect(target).toBeInViewport({ ratio: 0.95, timeout });
@@ -88,9 +89,8 @@ export async function scrollTo(target) {
   await expect(async () => {
     if (await shows(300).then(() => true, () => false)) return;
     const box = (await target.count()) ? await target.boundingBox() : null;
-    // What is not built yet is further down.
     const x = box ? box.x + box.width / 2 : width / 2;
-    const y = box ? box.y + box.height / 2 : height;
+    const y = box ? box.y + box.height / 2 : above ? 0 : height;
     sideways = !sideways;
     await turnWheel(
       page,
