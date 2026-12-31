@@ -10,6 +10,8 @@ test('search and filters narrow the list, and Back returns to it', async ({ page
   await press(page.getByRole('button', { name: 'Under $2', exact: true }));
   await type(page, 'Search by dish or ingredient', 'oats');
   await expect(text(page, '100 recipes')).toBeHidden();
+  // Matches show at once. They move when the ranking is there, half a second later.
+  await expect(text(page, /only compared words/)).toBeVisible();
 
   await press(page.getByRole('button', { name: new RegExp(`^${oats}`) }).first());
   await expect(page).toHaveURL(/\/recipes\/r_overnight_oats$/);
@@ -17,10 +19,9 @@ test('search and filters narrow the list, and Back returns to it', async ({ page
 
   await page.goBack();
   await expect(page).toHaveURL(/\/recipes$/);
-  await expect(page.getByRole('button', { name: 'Under $2', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  // The list is where it was, so on a phone the filters are further up.
+  const filter = page.getByRole('button', { name: 'Under $2', exact: true });
+  await expect(await scrollTo(filter, { above: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('a recipe can be saved, and stays saved', async ({ page }) => {

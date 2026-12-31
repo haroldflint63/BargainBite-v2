@@ -113,7 +113,7 @@ function page(pathname, request, response) {
     extname(path) !== '' ? join(web, path) : existsSync(own) ? own : join(web, 'index.html');
   const found = file.startsWith(web) ? statSync(file, { throwIfNoEntry: false }) : undefined;
   if (!found?.isFile()) {
-    response.writeHead(404).end();
+    response.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
     return;
   }
   // The browser asks each time, and gets the file only if it is a new one.
