@@ -210,7 +210,7 @@ paths:
                   role: assistant
                   content:
                     - type: text
-                      text: '{"items":[{"index":1,"name":"Organic banana","category":"Produce"},{"index":2,"name":"Chicken breast","category":"Meat and fish"}]}'
+                      text: '{"items":[{"index":1,"name":"Organic bananas","category":"Produce"},{"index":2,"name":"Chicken breast","category":"Meat and fish"}]}'
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { $ref: '#/components/responses/OtherSite' }
         '405': { $ref: '#/components/responses/WrongMethod' }

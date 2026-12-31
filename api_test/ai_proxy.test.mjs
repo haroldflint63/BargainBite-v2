@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 
+import { receiptCategories } from '../api/_text.mjs';
 import { breaker, POST } from '../api/ai/[provider].mjs';
 
 const realFetch = globalThis.fetch;
@@ -59,8 +60,18 @@ test('receipt numbers the lines and accepts nothing but lines', async () => {
   process.env.COHERE_API_KEY = 'test-cohere';
   assert.equal((await call('receipt', { lines: ['BNNA', 'MLK'] })).status, 200);
   const sent = JSON.parse(calls[0].init.body);
-  assert.equal(sent.messages[1].content, '1. BNNA\n2. MLK');
-  assert.deepEqual(sent.response_format, { type: 'json_object' });
+  assert.deepEqual(sent.messages.at(-1), { role: 'user', content: '1. BNNA\n2. MLK' });
+  // The example is given as an earlier answer. The model copied names that
+  // were in the instructions.
+  const [instructions, ...example] = sent.messages.slice(0, -1);
+  assert.deepEqual(example.map(({ role }) => role), ['user', 'assistant']);
+  for (const { index, name, category } of JSON.parse(example[1].content).items) {
+    assert.ok(receiptCategories.includes(category), category);
+    assert.ok(!instructions.content.includes(name), name);
+    assert.equal(example[0].content.split('\n')[index - 1].startsWith(`${index}. `), true);
+  }
+  const { properties } = sent.response_format.schema.properties.items.items;
+  assert.deepEqual(properties.category.enum, receiptCategories);
 
   for (const lines of ['BNNA', [], [' '], [7], ['x'.repeat(201)], Array(41).fill('a')]) {
     assert.equal((await call('receipt', { lines })).status, 400);
