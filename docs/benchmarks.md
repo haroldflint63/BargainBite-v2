@@ -42,6 +42,7 @@ Safari needs a larger drawing engine: a first visit in its engine, WebKit, downl
 | Ways to search recipes, and embedding models | [Recipe search](rag-pipeline.md#what-was-tried) |
 | Ways to rank meals, with intervals | [Machine learning](machine-learning.md#what-was-compared) |
 | Advice for the week | [Evaluation](evaluation.md#week-coach) |
+| Short names on receipts | [Evaluation](evaluation.md#receipt-names) |
 | Sentences that the checks stopped or let through | [AI guardrails](ai-guardrails.md#what-was-measured) |
 | Lowest bill, and time to plan | [Grocery planning](budget-optimization.md#how-good-the-plans-are) |
 | Routes on the whole campus | [Walking routes](geospatial-routing.md#results-on-the-whole-campus) |

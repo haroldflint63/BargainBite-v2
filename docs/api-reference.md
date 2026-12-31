@@ -247,7 +247,7 @@ Its answer has `message.content[0].text`, which is JSON as text:
 ```json
 {
   "items": [
-    { "index": 1, "name": "Organic banana", "category": "Produce" },
+    { "index": 1, "name": "Organic bananas", "category": "Produce" },
     { "index": 2, "name": "Chicken breast", "category": "Meat and fish" }
   ]
 }

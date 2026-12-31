@@ -9,6 +9,7 @@ Ordinary code is right or wrong, and [tests](testing-strategy.md) decide that. A
 | Assistant | Does it call the right tool and give the right answer? | 30 questions, written by the developer | 85% |
 | Checks on answers | Are wrong sentences stopped and right ones let through? | 137 written sentences and 240 generated from the menu and recipes | All, in every test run |
 | Week coach | How often can the advice be shown? | 16 weeks from 4 schedules and 4 settings | |
+| Receipt names | Are the short names on a receipt written out correctly? | 60 lines, written by the developer | |
 | Recipe search | Are the right recipes in the first five? | 40 requests, written by the developer | |
 | Meal ranking | Does it guess what a student chose? | 1,440 choices of 120 simulated students | The same score as saved, when trained again |
 | Grocery planner | Is there a cheaper plan? | 20 generated requests, solved exactly | Within 3% of the lowest bill, on 12 other cases |
@@ -85,6 +86,30 @@ Two requests came after the free plan's daily limit. The app then shows its own 
 
 Reading the answers of this run showed two weak points. One said "(No recipe tips to list.)" instead of leaving the line out, and the app now removes such lines. Most of them name the most expensive meal but do not say what to do about it. A better prompt for that is the next thing to try.
 
+## Receipt names
+
+```bash
+flutter test evals/receipt_eval_test.dart
+```
+
+Stores shorten names: "BNNA ORG" stands for organic bananas. A name counts as right if it says what was bought, and as wrong if it says something else. The app keeps the printed name when the model gives none that it can use. The test starts with the text of a receipt, so it says nothing about reading a photo.
+
+<!-- results: receipt -->
+
+| Measure | Lines used to improve it | New lines |
+| --- | --- | --- |
+| Right name | 35 of 36 | 23 of 24 |
+| Kept as printed | 1 of 36 | 0 of 24 |
+| Wrong name | 0 of 36 | 1 of 24 |
+| Right category | 36 of 36 | 24 of 24 |
+| Time for 12 lines, median | 2.7 s |  |
+
+<!-- end results -->
+
+The first version had one example inside its instructions, a chicken burrito. A smaller model then turned "BNNA ORG" into a chicken burrito too, and got 8 of the 24 new names right. The example is now an earlier answer in the conversation, the form of the answer is fixed, and Cohere's Command A gives the names.
+
+The new lines were used only once this was finished. They still come from the same developer, so real receipts will be harder.
+
 ## Recipe search
 
 ```bash
@@ -120,6 +145,7 @@ The commands are in [Grocery planning](budget-optimization.md#how-good-the-plans
 |---|---|
 | The assistant's prompt, a tool or its description | Assistant |
 | The coach's prompt or the facts it gets | Week coach |
+| The receipt prompt or its model | Receipt names |
 | A pattern in `guardrails.dart` | Nothing extra. The tests cover it |
 | Recipe text, the embedding model or how requests are read | Recipe search |
 | Features, weights or the simulation | Meal ranking |

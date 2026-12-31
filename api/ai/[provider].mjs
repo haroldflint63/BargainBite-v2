@@ -35,7 +35,7 @@ const jsonProviders = {
     auth: (key) => ({ Authorization: `Bearer ${key}` }),
     valid: validLines,
     payload: (body) =>
-      receiptPayload(body, env('COHERE_MODEL') || 'command-r7b-12-2024'),
+      receiptPayload(body, env('COHERE_MODEL') || 'command-a-03-2025'),
   },
   coach: {
     keyName: 'GROQ_API_KEY',

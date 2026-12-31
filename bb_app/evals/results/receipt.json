@@ -1,0 +1,26 @@
+{
+  "data": "Lines written by the developer, one run",
+  "date": "2026-12-30",
+  "tried": {
+    "lines": 36,
+    "right": 35,
+    "kept_as_printed": 1,
+    "wrong": 0,
+    "right_category": 36,
+    "not_right": [
+      "GRND BF 80/20: Grnd bf 80/20, Meat and fish"
+    ]
+  },
+  "new": {
+    "lines": 24,
+    "right": 23,
+    "kept_as_printed": 0,
+    "wrong": 1,
+    "right_category": 24,
+    "not_right": [
+      "QRT XZL: Quart XZL, Other"
+    ]
+  },
+  "lines_on_receipt": 12,
+  "median_ms": 2735
+}

@@ -145,6 +145,24 @@ const tables = {
     );
   },
 
+  receipt: () => {
+    const { tried, new: unseen, median_ms, lines_on_receipt } = read('receipt');
+    const row = (label, key) => [
+      label,
+      ...[tried, unseen].map((part) => `${part[key]} of ${part.lines}`),
+    ];
+    return table(
+      ['Measure', 'Lines used to improve it', 'New lines'],
+      [
+        row('Right name', 'right'),
+        row('Kept as printed', 'kept_as_printed'),
+        row('Wrong name', 'wrong'),
+        row('Right category', 'right_category'),
+        [`Time for ${lines_on_receipt} lines, median`, seconds(median_ms), ''],
+      ],
+    );
+  },
+
   page_load: () =>
     table(
       ['Device', 'First visit', 'Downloaded', 'Later visits', 'Downloaded again'],
