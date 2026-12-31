@@ -23,6 +23,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'support/faint_text.dart';
 import 'support/pump_page.dart';
 
 const _recipe = 'r_overnight_oats';
@@ -154,7 +155,7 @@ Set<String> _cutTexts(WidgetTester tester) {
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await loadAppFonts();
+    await loadAppFiles();
   });
 
   group('each page has one title and separate controls:', () {
@@ -174,6 +175,8 @@ void main() {
             final data = node.getSemanticsData();
             expect(data.hasFlag(SemanticsFlag.isHeader), data.headingLevel > 0,
                 reason: '"${data.label}" is a page header, not a heading');
+            expect(data.label.isNotEmpty && data.label == data.tooltip, isFalse,
+                reason: '"${data.label}" is said twice');
           }
 
           void noButtonInside(SemanticsNode node, String? button) {
@@ -218,21 +221,73 @@ void main() {
 
   group('text stands out from what is behind it, and buttons are big enough:',
       () {
-    for (final MapEntry(key: name, value: open) in _pages.entries) {
-      for (final dark in [false, true]) {
-        testWidgets('$name, ${dark ? 'dark' : 'light'}', (tester) async {
-          final handle = tester.ensureSemantics();
-          await _open(tester, open, dark: dark);
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-          await expectLater(
-              tester,
-              meetsGuideline(const MinimumTapTargetGuideline(
-                  size: Size(44, 44), link: 'https://www.w3.org/TR/WCAG22/')));
-          await _close(tester);
-          handle.dispose();
-        });
+    // High enough for the whole page.
+    for (final size in const [Size(390, 6000), Size(1280, 4000)]) {
+      for (final MapEntry(key: name, value: open) in _pages.entries) {
+        for (final dark in [false, true]) {
+          testWidgets(
+              '$name at ${size.width.round()}, ${dark ? 'dark' : 'light'}',
+              (tester) async {
+            final handle = tester.ensureSemantics();
+            await _open(tester, open, size: size, dark: dark);
+            expect(await faintTexts(tester), isEmpty);
+            await expectLater(
+                tester,
+                meetsGuideline(const MinimumTapTargetGuideline(
+                    size: Size(44, 44),
+                    link: 'https://www.w3.org/TR/WCAG22/')));
+            await _close(tester);
+            handle.dispose();
+          });
+        }
       }
     }
+  });
+
+  testWidgets('a text or an icon that is hard to see is found', (tester) async {
+    const grey = Color(0xFF8A8A8A); // 3.45 on white.
+    const pale = Color(0xFFBBBBBB); // 1.92 on white.
+    await tester.pumpWidget(MaterialApp(
+      home: Material(
+        color: Colors.white,
+        child: Column(children: [
+          const Text('fine', style: TextStyle(color: Colors.black)),
+          const Text('small', style: TextStyle(color: grey, fontSize: 18)),
+          const Text('large', style: TextStyle(color: grey, fontSize: 24)),
+          const Text.rich(TextSpan(
+            text: 'one part ',
+            style: TextStyle(color: Colors.black),
+            children: [TextSpan(text: 'of it', style: TextStyle(color: grey))],
+          )),
+          const Opacity(
+            opacity: 0.4,
+            child: Text('faded', style: TextStyle(color: Colors.black)),
+          ),
+          const Opacity(opacity: 0, child: Text('hidden')),
+          const TextField(
+            decoration: InputDecoration(
+                hintText: 'hint', hintStyle: TextStyle(color: grey)),
+          ),
+          TextField(
+            controller: TextEditingController(text: 'typed'),
+            style: const TextStyle(color: grey),
+          ),
+          const FilledButton(onPressed: null, child: Text('inactive')),
+          const Icon(Icons.circle, color: grey),
+          const Icon(Icons.square, color: pale),
+        ]),
+      ),
+    ));
+    expect({
+      for (final text in await faintTexts(tester)) text.split(' has ').first,
+    }, {
+      '"small"',
+      '"of it"',
+      '"faded"',
+      '"hint"',
+      '"typed"',
+      'icon ${Icons.square.codePoint.toRadixString(16)}',
+    });
   });
 
   testWidgets('each pin on the map can be tapped', (tester) async {
@@ -275,8 +330,9 @@ void main() {
         testWidgets('has clear text and big buttons, dark $dark: $name',
             (tester) async {
           final handle = tester.ensureSemantics();
-          await _openPanel(tester, show, dark: dark);
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await _openPanel(tester, show,
+              size: const Size(390, 6000), dark: dark);
+          expect(await faintTexts(tester), isEmpty);
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await expectLater(
               tester,

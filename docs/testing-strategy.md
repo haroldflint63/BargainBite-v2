@@ -65,7 +65,7 @@ Seven jobs run for each pull request and again on `main`:
 | Job | Runs |
 |---|---|
 | App | Format, analysis and all Flutter tests |
-| Pictures of the pages | `looks_test.dart` on macOS, where the reference pictures were made |
+| Pictures of the pages | `looks_test.dart` on macOS, where the reference pictures were made. Each version of macOS draws the soft edges of letters in its own way, so only those may differ |
 | Server and database | `npm test`, and a check of the OpenAPI file |
 | Browser | A full build, then all Playwright tests |
 | Data and models | Recipe catalog up to date, all Python tests |
@@ -80,7 +80,7 @@ A deployment starts only when all seven have passed on `main`. A smoke test then
 
 - **Real services in CI.** The tests use saved answers. The daily limits of the free plans would make them fail at random. Before a release, run `node scripts/check_docs.mjs --online` for links and photos, and `python tools/recipes/check_videos.py` for videos.
 - **Firefox, and Safari itself.** Playwright brings its own build of WebKit, which is close to the Safari on an iPhone, but not the same.
-- **Real phones.** Tests imitate the size and touch of a phone, not its speed or its keyboard.
+- **Real phones.** Tests imitate the size, the touch and the system of a phone, not its speed or its keyboard.
 - **Many students at once.** There was no load test. [Deployment](deployment.md#growing) says which limits come first.
 - **Real screen readers**, as [Accessibility](accessibility.md) explains.
 - **The Android and iOS folders.** Only the web app is built.

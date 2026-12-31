@@ -8,7 +8,9 @@
 library;
 
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:bb_app/v2/app_frame.dart';
 import 'package:bb_app/v2/nav.dart';
@@ -33,27 +35,60 @@ final _pages = <String, (Size, bool, void Function(AppNav nav))>{
   'ask_phone_dark': (_phone, true, (nav) => nav.open(AppPage.ask)),
 };
 
-/// Lets a few pixels differ, such as the edge of a rounded corner.
-class _Tolerant extends LocalFileComparator {
-  _Tolerant(super.testFile);
+/// Lets the soft edges of letters differ, which each version of macOS draws in
+/// its own way. Those are thin and short. What nobody meant to change fills a
+/// square somewhere, or a line if it is a border.
+class _SameLook extends LocalFileComparator {
+  _SameLook(super.testFile);
 
-  static const _allowed = 0.0005;
+  static const _square = 3;
+  static const _line = 24;
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
     final result = await GoldenFileComparator.compareLists(
         imageBytes, await getGoldenBytes(golden));
-    if (result.passed || result.diffPercent < _allowed) return true;
+    if (result.passed) return true;
+    // Missing if the pictures do not have the same size.
+    final difference = result.diffs?['isolatedDiff'];
+    if (difference != null && !await _isChange(difference)) return true;
     throw FlutterError(await generateFailureOutput(result, golden, basedir));
+  }
+
+  /// Where the pictures are the same, [difference] is transparent.
+  static Future<bool> _isChange(ui.Image difference) async {
+    final pixels = (await difference.toByteData())!;
+    final width = difference.width;
+    // How far the difference reaches up from each pixel, and the side of the
+    // largest square that ends there.
+    final down = Uint32List(width);
+    var above = Uint32List(width + 1);
+    for (var y = 0; y < difference.height; y++) {
+      final squares = Uint32List(width + 1);
+      var across = 0;
+      for (var x = 0; x < width; x++) {
+        if (pixels.getUint8((y * width + x) * 4 + 3) == 0) {
+          across = down[x] = 0;
+          continue;
+        }
+        final square = 1 + min<int>(squares[x], min(above[x], above[x + 1]));
+        if (square == _square || ++across == _line || ++down[x] == _line) {
+          return true;
+        }
+        squares[x + 1] = square;
+      }
+      above = squares;
+    }
+    return false;
   }
 }
 
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await loadAppFonts();
+    await loadAppFiles();
     goldenFileComparator =
-        _Tolerant((goldenFileComparator as LocalFileComparator)
+        _SameLook((goldenFileComparator as LocalFileComparator)
             .basedir
             // The folder is taken from the name of a file in it.
             .resolve('looks_test.dart'));

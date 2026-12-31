@@ -24,7 +24,7 @@ BargainByte aims for [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA. This p
 |---|---|---|
 | [axe](https://github.com/dequelabs/axe-core) in Chrome and WebKit, `e2e/pages.spec.mjs` | 18 addresses, on a phone and a desktop size | In CI |
 | axe on open panels, `e2e/keyboard.spec.mjs` | 8 panels: name, focus inside, Esc, focus returns | In CI |
-| Contrast, `accessibility_test.dart` | Text on every page and panel, in both themes | In CI |
+| Contrast, `accessibility_test.dart` | Text and icons on every page, on a phone and a desktop size, and on every panel, in both themes | In CI |
 | Target size | Every control on every page and panel, 44 by 44 pixels | In CI |
 | Large text | Every page at 200% on a phone 390 pixels wide, and every panel at 320 pixels. No word is cut | In CI |
 | Reading order and headings | One main heading, no button inside a button, on every page | In CI |
@@ -50,7 +50,7 @@ axe finds two problems, both caused by Flutter, and the tests leave them out:
 
 ## For developers
 
-Flutter builds a hidden copy of each page for screen readers. In version 3.29 it calls every page a dialog and every active filter "selected". `bb_app/web/accessibility.js` corrects these roles and moves the reading position to the title of what just opened. After a Flutter upgrade, try the app without each part of that file, because newer versions may not need it.
+Flutter builds a hidden copy of each page for screen readers. In version 3.29 it calls every page a dialog and every active filter "selected". `bb_app/web/accessibility.js` corrects these roles and moves the reading position: to the title of what just opened, and back to the button when a panel closes. After a Flutter upgrade, try the app without each part of that file, because newer versions may not need it.
 
 When you add something:
 

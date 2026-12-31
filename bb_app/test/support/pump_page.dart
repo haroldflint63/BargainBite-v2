@@ -6,9 +6,11 @@ import 'package:bb_app/v2/agent/agent_tools.dart';
 import 'package:bb_app/v2/agent/ask_controller.dart';
 import 'package:bb_app/v2/agent/dining_agent.dart';
 import 'package:bb_app/v2/app_frame.dart';
+import 'package:bb_app/v2/campus/campus_map.dart';
 import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/nav.dart';
 import 'package:bb_app/v2/router.dart';
+import 'package:bb_app/v2/screens/map/map_layers.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
 import 'package:bb_app/v2/services/open_data.dart';
 import 'package:bb_app/v2/shell.dart';
@@ -69,6 +71,8 @@ class TestPage {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    // See [loadAppFiles].
+    rootBundle.clear();
     // The app opens what the address bar says.
     final address = nav.address;
     tester.platformDispatcher.defaultRouteNameTestValue = '$address';
@@ -102,8 +106,10 @@ class TestPage {
 }
 
 /// Loads the fonts the app ships with, so that text has its real size. Tests
-/// draw every letter as a square otherwise.
-Future<void> loadAppFonts() async {
+/// draw every letter as a square otherwise. Also loads the files that the app
+/// keeps: one that a test has loaded never arrives in the next test.
+Future<void> loadAppFiles() async {
+  await (CampusMap.load(), Vegetation.load()).wait;
   final families =
       jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
   for (final {'family': String family, 'fonts': List fonts}
