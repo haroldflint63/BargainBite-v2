@@ -169,6 +169,7 @@ Prepare a true story of your own for each. These are places in the project to st
 | Question | Where to look |
 |---|---|
 | A bug that was hard to find | The assistant's tests passed only at night, because its tools and the app used two different clocks. Now there is one, on campus time |
+| A test that failed only now and then | The offline test. The start page could be stored before the other files, and then the app never got past its loading screen without a connection. Now that page is stored last. [ADR 11](adr/0011-own-service-worker.md) |
 | Something that did not work | Satellite data in the ranking, hybrid search, WebAssembly (it did not start within two minutes) |
 | A decision you would change | Flutter for a public website: the first visit is slow. [ADR 1](adr/0001-flutter-for-the-web.md) |
 | How you handle security | Keys, prompts and limits are on the server. Photos lose their location before they are sent. The database checks every row |

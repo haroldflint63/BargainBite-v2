@@ -100,21 +100,17 @@
 
       // Only now, because the worker would slow the first page down.
       const worker = `${origin}/service_worker.js?release=${release}`;
-      if (serviceWorker.controller?.scriptURL === worker) return;
-      const takesOver = new Promise((resolve) => {
-        serviceWorker.addEventListener('controllerchange', resolve, { once: true });
-      });
-      await serviceWorker.register(worker);
-      await takesOver;
-      // These were loaded before.
+      if (serviceWorker.controller?.scriptURL !== worker) {
+        const takesOver = new Promise((resolve) => {
+          serviceWorker.addEventListener('controllerchange', resolve, { once: true });
+        });
+        await serviceWorker.register(worker);
+        await takesOver;
+      }
+      // Files that were loaded before the worker took over did not pass through it.
       const loaded = performance.getEntriesByType('resource').map((file) => file.name)
         .filter((url) => url.startsWith(origin) && !url.startsWith(`${origin}/api/`));
-      const store = await caches.open(`bargainbyte-${release}`);
-      const missing = [];
-      for (const url of ['/', ...new Set(loaded)]) {
-        if (!(await store.match(url))) missing.push(url);
-      }
-      await store.addAll(missing);
+      serviceWorker.controller.postMessage([...new Set(loaded)]);
     }, { once: true });
   </script>
   <script src="accessibility.js" async></script>

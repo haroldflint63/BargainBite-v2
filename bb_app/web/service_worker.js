@@ -40,6 +40,31 @@ async function takeOver() {
   await self.clients.claim();
 }
 
+/** Each visit names the files that the app has started with. */
+self.addEventListener('message', (event) => event.waitUntil(complete(event.data)));
+
+/**
+ * Stores the files that are missing, and the start page last. Once that page is
+ * there, the app opens without a connection, so nothing may be missing then.
+ * What a short visit leaves undone, the next one completes.
+ */
+async function complete(urls) {
+  const cache = await caches.open(store);
+  if (await cache.match('/')) return;
+  await Promise.all(
+    urls.map(async (url) => {
+      if (await cache.match(url)) return;
+      const answer = await fetch(url);
+      // The app has just started without a file that the server does not have.
+      if (answer.status === 404) return;
+      // The next visit tries again.
+      if (!answer.ok) throw new Error(`${url} answered ${answer.status}`);
+      await cache.put(url, answer);
+    }),
+  );
+  await cache.add('/');
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const { origin, pathname } = new URL(request.url);
@@ -52,14 +77,13 @@ async function page(request) {
   const answer = fetch(request);
   // Every address opens the same app.
   const kept = await caches.match('/');
-  if (!kept) return answer;
-
   const late = new Promise((resolve) => setTimeout(resolve, patience));
-  const fresh = await Promise.race([answer.catch(() => undefined), late]);
-  if (!fresh || fresh.status >= 500) return kept;
+  const fresh = await (kept ? Promise.race([answer.catch(() => undefined), late]) : answer);
+  if (kept && (!fresh || fresh.status >= 500)) return kept;
 
   const html = await fresh.clone().text();
-  if (!html.includes(`name="release" content="${release}"`)) await caches.delete(store);
+  const thisRelease = html.includes(`name="release" content="${release}"`);
+  if (fresh.ok && !thisRelease) await caches.delete(store);
   return fresh;
 }
 
