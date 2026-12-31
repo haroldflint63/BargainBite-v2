@@ -31,6 +31,16 @@ test('an opened page is read from its title', async ({ page }) => {
   ).toHaveAttribute('aria-current', 'page');
 });
 
+test('Back returns to the recipe that was opened', async ({ page }) => {
+  await open(page, '/recipes');
+  const card = page.getByRole('button', { name: /^Overnight Protein Oats/ }).first();
+  await press(card);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expect(page).toHaveURL(/\/recipes\/r_overnight_oats$/);
+  await page.goBack();
+  await expect(card).toBeFocused();
+});
+
 const panels = [
   ['/plan', 'Add class', 'Add a class'],
   ['/savings', 'Log a meal', 'Log a meal'],

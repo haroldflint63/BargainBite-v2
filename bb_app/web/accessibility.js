@@ -5,10 +5,20 @@ const name = 'flt-semantics-identifier';
 const pages = `[${name}="page"]`;
 const panels = '[role="dialog"]';
 
-/** Pages and panels whose title had the reading position once. */
+/** Pages and panels where the reading position has been. */
 const opened = new WeakSet();
 
-/** The title that has it, while its page may still be loading. */
+/**
+ * The id of what had the focus last in each of them. Flutter removes a page
+ * while a panel is in front of it, and then builds it again with the same ids.
+ */
+const lastFocused = new Map();
+addEventListener('focusin', ({ target }) => {
+  const place = target.closest(`${pages}, ${panels}`);
+  if (opened.has(place)) lastFocused.set(place.id, target.id);
+});
+
+/** Where the reading position was put, while the page may still be loading. */
 let start;
 const loadingTime = 5000;
 
@@ -16,24 +26,30 @@ const loadingTime = 5000;
  * Moves the reading position to the title of a page or panel that just opened.
  * Flutter picks the first part it finds: an unnamed scroll area, the Back
  * button, or nothing while a panel is still sliding in.
+ *
+ * A page that returns goes on where it was, for example at the button that
+ * opened the panel. Flutter does that too, but not on an iPhone:
+ * https://github.com/flutter/flutter/issues/150030
  */
-function startAtTitle(place) {
-  const title = place.querySelector('h1, h2');
-  if (!title || opened.has(place)) return;
+function startReading(place) {
+  if (opened.has(place)) return;
+  const before = document.getElementById(lastFocused.get(place.id));
+  const part = place.contains(before) ? before : place.querySelector('h1, h2');
+  if (!part) return;
   opened.add(place);
   const focused = document.activeElement;
   const chosenByFlutter =
-    focused === title || focused.role === 'group' || focused.textContent === 'Back';
+    focused === part || focused.role === 'group' || focused.textContent === 'Back';
   if (place.contains(focused) && !chosenByFlutter) return;
-  title.tabIndex = -1;
-  title.focus({ preventScroll: true });
-  start = { title, until: performance.now() + loadingTime };
+  if (part.matches('h1, h2')) part.tabIndex = -1;
+  part.focus({ preventScroll: true });
+  start = { part, until: performance.now() + loadingTime };
 }
 
-/** Flutter moves a title when its page grows. That takes the focus off it. */
-function returnToTitle() {
+/** Flutter moves this part when its page grows. That takes the focus off it. */
+function returnToStart() {
   if (!start || performance.now() > start.until) return;
-  if (document.activeElement === document.body) start.title.focus({ preventScroll: true });
+  if (document.activeElement === document.body) start.part.focus({ preventScroll: true });
 }
 
 // From here on, the visitor decides.
@@ -75,8 +91,8 @@ function correct() {
     }
   }
 
-  document.querySelectorAll(`${pages}, ${panels}`).forEach(startAtTitle);
-  returnToTitle();
+  document.querySelectorAll(`${pages}, ${panels}`).forEach(startReading);
+  returnToStart();
 }
 
 new MutationObserver(correct).observe(document.documentElement, {

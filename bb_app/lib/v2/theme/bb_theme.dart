@@ -356,6 +356,10 @@ class BBTheme {
         scrolledUnderElevation: 0,
         titleTextStyle: BBText.h3.copyWith(color: c.ink),
       ),
+      // On Android, Flutter's own icon also says "Back", like the button.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(Icons.arrow_back),
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: c.brand,
         linearTrackColor: c.divider,

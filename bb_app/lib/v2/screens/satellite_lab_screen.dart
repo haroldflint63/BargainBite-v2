@@ -177,12 +177,17 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
                     'old to predict a pass.',
                     style: BBText.body.copyWith(color: c.ink)),
               for (final pass in _passes)
-                Padding(
+                Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: MergeSemantics(
-                    child: Row(children: [
-                      Expanded(
-                        child: Column(
+                    // Large text puts the distance below.
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      children: [
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(formatMoment(utcToCampus(pass.time)),
@@ -192,10 +197,10 @@ class _SatelliteLabScreenState extends State<SatelliteLabScreen> {
                                 style: BBText.caption.copyWith(color: c.muted)),
                           ],
                         ),
-                      ),
-                      Text('${pass.offsetKm.round()} km from campus',
-                          style: BBText.body.copyWith(color: c.ink)),
-                    ]),
+                        Text('${pass.offsetKm.round()} km from campus',
+                            style: BBText.body.copyWith(color: c.ink)),
+                      ],
+                    ),
                   ),
                 ),
             ]),

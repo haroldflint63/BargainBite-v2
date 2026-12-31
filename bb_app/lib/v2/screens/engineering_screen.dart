@@ -304,17 +304,6 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
     required String note,
     String? best,
   }) {
-    Widget cell(String text, TextStyle style,
-            {bool right = true, String? column}) =>
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          child: Text(text,
-              // Flutter has no tables for screen readers yet, so each value
-              // says which column it is in.
-              semanticsLabel: column == null ? null : '$column: $text',
-              textAlign: right ? TextAlign.right : TextAlign.left,
-              style: style.copyWith(color: c.ink)),
-        );
     return Padding(
       padding: const EdgeInsets.only(top: 32),
       child: Column(
@@ -326,27 +315,7 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
           const SizedBox(height: 12),
           GlassCard(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Table(
-              columnWidths: const {0: FlexColumnWidth(1.6)},
-              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-              border:
-                  TableBorder(horizontalInside: BorderSide(color: c.divider)),
-              children: [
-                TableRow(children: [
-                  const SizedBox.shrink(),
-                  for (final column in columns) cell(column, BBText.caption),
-                ]),
-                for (final (label, values) in rows)
-                  TableRow(children: [
-                    cell(label, label == best ? BBText.bodyStrong : BBText.body,
-                        right: false),
-                    for (final (i, value) in values.indexed)
-                      cell(value,
-                          label == best ? BBText.bodyStrong : BBText.body,
-                          column: columns[i]),
-                  ]),
-              ],
-            ),
+            child: _Results(rows, columns: columns, best: best),
           ),
           const SizedBox(height: 8),
           Text(note, style: BBText.caption.copyWith(color: c.muted)),
@@ -354,4 +323,89 @@ class _EngineeringScreenState extends State<EngineeringScreen> {
       ),
     );
   }
+}
+
+/// A table of results. Where its words would not fit side by side, each result
+/// is a block with one value below the other.
+class _Results extends StatelessWidget {
+  const _Results(this.rows, {required this.columns, this.best});
+
+  final List<(String, List<String>)> rows;
+  final List<String> columns;
+
+  /// The row in bold.
+  final String? best;
+
+  /// How much wider than the others the first column is.
+  static const _firstColumn = 1.6;
+  static const _padding = EdgeInsets.symmetric(vertical: 10, horizontal: 8);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BBColors.of(context);
+    final needed = MediaQuery.textScalerOf(context).scale(80) *
+        (_firstColumn + columns.length);
+    return LayoutBuilder(
+      builder: (_, box) => box.maxWidth < needed ? _blocks(c) : _table(c),
+    );
+  }
+
+  TextStyle _style(BBColors c, String label) =>
+      (label == best ? BBText.bodyStrong : BBText.body).copyWith(color: c.ink);
+
+  Widget _table(BBColors c) {
+    Widget cell(String text, TextStyle style,
+            {TextAlign align = TextAlign.right, String? column}) =>
+        Padding(
+          padding: _padding,
+          child: Text(text,
+              // Flutter has no tables for screen readers yet, so each value
+              // says which column it is in.
+              semanticsLabel: column == null ? null : '$column: $text',
+              textAlign: align,
+              style: style),
+        );
+    return Table(
+      columnWidths: const {0: FlexColumnWidth(_firstColumn)},
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      border: TableBorder(horizontalInside: BorderSide(color: c.divider)),
+      children: [
+        TableRow(children: [
+          const SizedBox.shrink(),
+          for (final column in columns)
+            cell(column, BBText.caption.copyWith(color: c.ink)),
+        ]),
+        for (final (label, values) in rows)
+          TableRow(children: [
+            cell(label, _style(c, label), align: TextAlign.left),
+            for (final (i, value) in values.indexed)
+              cell(value, _style(c, label), column: columns[i]),
+          ]),
+      ],
+    );
+  }
+
+  Widget _blocks(BBColors c) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, (label, values)) in rows.indexed) ...[
+            if (i > 0) Divider(height: 1, color: c.divider),
+            Padding(
+              padding: _padding,
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label,
+                        style: BBText.bodyStrong.copyWith(color: c.ink)),
+                    for (final (i, value) in values.indexed)
+                      if (value.isNotEmpty)
+                        Text('${columns[i]}: $value', style: _style(c, label)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      );
 }

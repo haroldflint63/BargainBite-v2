@@ -21,7 +21,8 @@ test('the theme, the text size and the kitchen are kept', async ({ page }) => {
 
 test('deleting everything leaves nothing behind', async ({ page }) => {
   await open(page, '/profile');
-  await press(page.getByRole('button', { name: 'Vegan', exact: true }));
+  const vegan = page.getByRole('button', { name: 'Vegan', exact: true });
+  await press(vegan);
   await expect.poll(() => saved(page)).toMatchObject({ diet: 'vegan' });
 
   await press(page.getByRole('button', { name: 'Delete my data' }));
@@ -29,8 +30,5 @@ test('deleting everything leaves nothing behind', async ({ page }) => {
   await expect.poll(async () => (await saved(page))?.diet).not.toBe('vegan');
 
   await open(page, '/profile');
-  await expect(page.getByRole('button', { name: 'Vegan', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
+  await expect(await scrollTo(vegan)).toHaveAttribute('aria-pressed', 'false');
 });

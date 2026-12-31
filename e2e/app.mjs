@@ -11,8 +11,16 @@ const blocked = /^\[\w+\] |^ClientException: (Failed to fetch|Load failed)|servi
 /** Another computer. A blob: address is a file that the page itself holds. */
 export const elsewhere = (url) => url.hostname !== 'localhost' && url.protocol !== 'blob:';
 
+/** What Flutter reads to know the system. Playwright's phones give the computer's. */
+const systems = { phone: 'Linux armv81', iphone: 'iPhone' };
+
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, use, { project }) => {
+    if (project.name in systems) {
+      await page.addInitScript((system) => {
+        Object.defineProperty(navigator, 'platform', { get: () => system });
+      }, systems[project.name]);
+    }
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
