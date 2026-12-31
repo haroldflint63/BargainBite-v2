@@ -1,0 +1,10 @@
+{
+  "globs": ["README.md", "bb_app/README.md", "docs/**/*.md", "tools/**/*.md"],
+  "config": {
+    // One line per paragraph, so that a change shows only what changed.
+    "MD013": false,
+    "MD033": { "allowed_elements": ["br", "details", "img", "p", "summary"] },
+    // Spaces in the line under a table's header change nothing.
+    "MD060": false
+  }
+}

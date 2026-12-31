@@ -1,0 +1,155 @@
+# One ingredient per line. Nutrition is looked up in USDA FoodData Central (SR Legacy, April 2018).
+# key | label | FDC id | allergens | kind | cold? | edible grams in a package | package price (USD) | BLS series:unit
+#
+# kind: plant, dairy, egg, honey, fish, meat. It decides the vegetarian and vegan labels.
+# cold: "cold" when the package must be refrigerated or frozen from the day you buy it.
+# Package prices without a BLS series are our own planning estimates, not store prices.
+# A BLS unit is the grams of edible food that one published price buys.
+
+flour_tortilla | flour tortillas | 175037 | wheat | plant | | 560 | 3.50 |
+corn_tortilla | corn tortillas | 175036 | | plant | | 750 | 3.00 |
+bread_ww | whole-wheat bread | 172688 | wheat,soy | plant | | 567 | 3.50 | APU0000702212:454
+bread_white | white bread | 174924 | wheat,soy | plant | | 567 | 2.50 | APU0000702111:454
+bagel | bagels | 174899 | wheat | plant | | 570 | 3.80 |
+english_muffin | whole-wheat English muffins | 172762 | wheat | plant | | 340 | 3.60 |
+pita | whole-wheat pita | 174916 | wheat | plant | | 340 | 3.20 |
+crackers_ww | whole-wheat crackers | 172749 | wheat | plant | | 240 | 3.50 |
+graham | graham crackers | 174957 | wheat | honey | | 400 | 3.80 |
+tortilla_chips | tortilla chips | 173143 | | plant | | 340 | 3.50 |
+granola | granola | 171646 | treenuts | honey | | 340 | 4.50 |
+
+oats | rolled oats | 173904 | | plant | | 1190 | 4.50 |
+rice_dry | long-grain white rice | 168877 | | plant | | 907 | 2.20 | APU0000701312:454
+rice_pouch | microwave rice pouch | 168878 | | plant | | 250 | 2.20 |
+rice_brown_pouch | microwave brown rice pouch | 169704 | | plant | | 250 | 2.40 |
+quinoa_dry | quinoa | 168874 | | plant | | 454 | 4.50 |
+couscous | couscous | 169699 | wheat | plant | | 283 | 2.60 |
+bulgur | bulgur | 170688 | wheat | plant | | 680 | 4.00 |
+pasta | pasta | 169736 | wheat | plant | | 454 | 1.40 | APU0000701322:454
+ramen | instant ramen noodles | 171177 | wheat,soy | meat | | 85 | 0.50 |
+rice_noodles | thin rice noodles | 169742 | | plant | | 227 | 2.50 |
+potato_flakes | instant potato flakes | 170445 | | plant | | 380 | 3.50 |
+flour | all-purpose flour | 168894 | wheat | plant | | 907 | 1.05 | APU0000701111:454
+popcorn | air-popped popcorn | 167959 | | plant | | 170 | 3.50 |
+
+black_beans | canned black beans | 175188 | | plant | | 250 | 1.10 |
+kidney_beans | canned kidney beans | 174285 | | plant | | 250 | 1.10 |
+pinto_beans | canned pinto beans | 174286 | | plant | | 250 | 1.10 |
+white_beans | canned white beans | 175204 | | plant | | 250 | 1.20 |
+refried_beans | canned vegetarian refried beans | 174296 | | plant | | 450 | 1.50 |
+baked_beans | canned vegetarian baked beans | 175182 | | plant | | 450 | 1.60 |
+chickpeas | canned chickpeas | 173800 | | plant | | 250 | 1.10 |
+red_lentils | dried red lentils | 174284 | | plant | | 454 | 2.20 |
+hummus | hummus | 174289 | sesame | plant | cold | 283 | 3.80 |
+tofu | firm tofu | 173788 | soy | plant | | 349 | 2.30 |
+edamame | frozen shelled edamame | 168410 | soy | plant | cold | 340 | 2.80 |
+
+egg | eggs | 171287 | egg | egg | cold | 600 | 2.40 | APU0000708111:600
+milk | 2% milk | 171267 | milk | dairy | cold | 1950 | 2.60 |
+soy_milk | unsweetened soy milk | 175215 | soy | plant | cold | 1900 | 3.80 |
+greek_yogurt | plain nonfat Greek yogurt | 170894 | milk | dairy | cold | 907 | 5.50 |
+cottage_cheese | low-fat cottage cheese | 172182 | milk | dairy | cold | 454 | 3.40 |
+cheddar | cheddar | 173414 | milk | dairy | cold | 227 | 2.90 | APU0000710212:454
+mozzarella | shredded mozzarella | 170900 | milk | dairy | cold | 227 | 2.90 |
+feta | feta | 173420 | milk | dairy | cold | 170 | 4.00 |
+parmesan | grated parmesan | 171247 | milk | meat | cold | 227 | 4.20 |
+cream_cheese | cream cheese | 173418 | milk | dairy | cold | 227 | 2.60 |
+butter | butter | 173410 | milk | dairy | cold | 454 | 4.00 | APU0000FS1101:454
+whey | whey protein powder | 173180 | milk,soy | dairy | | 900 | 27.00 |
+
+tuna | canned tuna in water | 173709 | fish | fish | | 113 | 1.15 |
+salmon_can | canned pink salmon | 173724 | fish | fish | | 142 | 2.60 |
+chicken_can | canned chicken breast | 171110 | | meat | | 198 | 2.60 |
+chicken_cooked | cooked chicken breast | 171477 | | meat | cold | 340 | 6.50 |
+chicken_raw | boneless chicken breast | 171077 | | meat | cold | 900 | 8.00 | APU0000FF1101:454
+turkey_deli | sliced turkey breast | 172941 | | meat | cold | 227 | 4.50 |
+ground_turkey | ground turkey | 172850 | | meat | cold | 454 | 5.00 |
+ground_beef | 90% lean ground beef | 174030 | | meat | cold | 454 | 6.80 | APU0000703112:454
+salmon_raw | salmon fillet | 175167 | fish | fish | cold | 340 | 9.00 |
+
+peanut_butter | peanut butter | 172470 | peanuts | plant | | 454 | 2.60 |
+almonds | almonds | 170567 | treenuts | plant | | 454 | 7.00 |
+walnuts | walnuts | 170187 | treenuts | plant | | 227 | 4.00 |
+peanuts | roasted peanuts | 172430 | peanuts | plant | | 454 | 3.00 |
+sunflower | sunflower seeds | 170562 | | plant | | 227 | 2.50 |
+chia | chia seeds | 170554 | | plant | | 340 | 5.00 |
+tahini | tahini | 170189 | sesame | plant | | 454 | 6.50 |
+coconut | unsweetened shredded coconut | 170170 | | plant | | 227 | 3.00 |
+
+banana | bananas | 173944 | | plant | | 590 | 1.30 | APU0000711211:290
+apple | apples | 171688 | | plant | | 1240 | 4.50 |
+orange | navel oranges | 169917 | | plant | | 1000 | 5.00 | APU0000711311:310
+strawberries | strawberries | 167762 | | plant | cold | 430 | 3.60 | APU0000711415:320
+blueberries_frozen | frozen blueberries | 173950 | | plant | cold | 454 | 3.80 |
+mango | mangoes | 169910 | | plant | | 210 | 1.30 |
+pineapple | canned pineapple in juice | 167767 | | plant | | 340 | 1.70 |
+peaches | canned peaches in juice | 169930 | | plant | | 420 | 1.90 |
+raisins | raisins | 168165 | | plant | | 340 | 3.20 |
+dates | dates | 168191 | | plant | | 340 | 5.00 |
+applesauce | unsweetened applesauce | 171695 | | plant | | 680 | 2.80 |
+avocado | avocados | 171705 | | plant | | 150 | 1.20 |
+lemon_juice | lemon juice | 167747 | | plant | | 240 | 2.20 |
+lime_juice | lime juice | 168156 | | plant | | 240 | 2.40 |
+
+tomato | tomatoes | 170457 | | plant | | 450 | 2.50 | APU0000712311:450
+tomato_can | canned diced tomatoes | 170051 | | plant | | 411 | 1.20 |
+spinach | baby spinach | 168462 | | plant | cold | 142 | 2.50 |
+romaine | romaine lettuce | 169247 | | plant | cold | 340 | 2.90 | APU0000FL2101:430
+cabbage | cabbage | 169975 | | plant | cold | 900 | 1.90 |
+carrot | carrots | 170393 | | plant | cold | 454 | 1.30 |
+celery | celery | 169988 | | plant | cold | 450 | 2.00 |
+cucumber | cucumbers | 168409 | | plant | cold | 300 | 0.90 |
+bell_pepper | red bell peppers | 170108 | | plant | cold | 150 | 1.50 |
+broccoli_frozen | frozen broccoli | 169968 | | plant | cold | 340 | 1.70 |
+peas_frozen | frozen peas | 170016 | | plant | cold | 340 | 1.50 |
+corn_can | canned corn | 169214 | | plant | | 245 | 1.00 |
+mixed_veg | frozen mixed vegetables | 170471 | | plant | cold | 340 | 1.50 |
+green_beans | frozen green beans | 169962 | | plant | cold | 340 | 1.60 |
+onion | onions | 170000 | | plant | | 1200 | 3.20 |
+green_onion | green onions | 170005 | | plant | cold | 100 | 1.10 |
+garlic | garlic | 169230 | | plant | | 40 | 0.70 |
+ginger | fresh ginger | 169231 | | plant | | 100 | 0.90 |
+potato | russet potatoes | 170027 | | plant | | 2268 | 4.80 | APU0000712112:454
+sweet_potato | sweet potatoes | 168482 | | plant | | 454 | 1.40 |
+mushrooms | white mushrooms | 169251 | | plant | cold | 227 | 2.40 |
+zucchini | zucchini | 169291 | | plant | cold | 400 | 1.60 |
+cauliflower | cauliflower | 169986 | | plant | cold | 600 | 3.50 |
+olives | ripe olives | 169094 | | plant | | 170 | 1.90 |
+kimchi | kimchi | 170392 | fish,shellfish | fish | cold | 400 | 5.50 |
+
+salsa | salsa | 174524 | | plant | | 454 | 2.80 |
+marinara | marinara sauce | 171192 | | plant | | 680 | 2.60 |
+soy_sauce | soy sauce | 174277 | soy,wheat | plant | | 300 | 2.60 |
+sriracha | sriracha | 171186 | | plant | | 480 | 4.50 |
+hot_sauce | hot sauce | 174527 | | plant | | 150 | 1.70 |
+bbq_sauce | barbecue sauce | 174523 | | plant | | 510 | 2.20 |
+mustard | yellow mustard | 172234 | | plant | | 396 | 1.40 |
+mayo | mayonnaise | 171009 | egg | egg | | 440 | 4.20 |
+pesto | jarred pesto | 171580 | milk,treenuts | meat | | 180 | 3.60 |
+miso | miso paste | 172442 | soy | plant | cold | 340 | 5.50 |
+coconut_milk | canned coconut milk | 170173 | | plant | | 400 | 2.20 |
+veg_broth | vegetable broth | 171583 | | plant | | 900 | 2.30 |
+vinegar | cider vinegar | 173469 | | plant | | 470 | 1.90 |
+olive_oil | olive oil | 171413 | | plant | | 460 | 7.50 |
+canola_oil | canola oil | 172336 | | plant | | 1300 | 5.50 |
+sesame_oil | sesame oil | 171016 | sesame | plant | | 150 | 4.00 |
+
+honey | honey | 169640 | | honey | | 340 | 4.50 |
+maple | maple syrup | 169661 | | plant | | 330 | 7.50 |
+sugar | sugar | 169655 | | plant | | 1814 | 3.60 | APU0000715211:454
+jam | jam | 169641 | | plant | | 510 | 3.20 |
+cocoa | unsweetened cocoa powder | 169593 | | plant | | 227 | 4.50 |
+chocolate_chips | semisweet chocolate chips | 167976 | milk,soy | dairy | | 340 | 3.60 |
+
+salt | salt | 173468 | | plant | | 737 | 1.00 |
+pepper | black pepper | 170931 | | plant | | 85 | 3.50 |
+garlic_powder | garlic powder | 171325 | | plant | | 88 | 1.60 |
+chili_powder | chili powder | 171319 | | plant | | 71 | 1.60 |
+cumin | ground cumin | 170923 | | plant | | 43 | 1.60 |
+curry_powder | curry powder | 170924 | | plant | | 50 | 2.20 |
+oregano | dried oregano | 171328 | | plant | | 20 | 1.40 |
+paprika | paprika | 171329 | | plant | | 60 | 1.60 |
+cinnamon | cinnamon | 171320 | | plant | | 67 | 1.50 |
+baking_powder | baking powder | 172803 | | plant | | 230 | 2.20 |
+vanilla | vanilla extract | 173471 | | plant | | 57 | 4.00 |
+water | water | 173647 | | plant | | 1000 | 0.00 |

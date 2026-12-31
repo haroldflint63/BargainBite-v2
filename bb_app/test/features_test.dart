@@ -6,20 +6,24 @@ import 'package:bb_app/v2/data/bb_state.dart';
 import 'package:bb_app/v2/data/csun_data.dart';
 import 'package:bb_app/v2/data/local_store.dart';
 import 'package:bb_app/v2/data/models.dart';
+import 'package:bb_app/v2/data/student_data.dart';
 import 'package:bb_app/v2/planner/calendar_export.dart';
-import 'package:bb_app/v2/screens/map/pin_layout.dart';
+import 'package:bb_app/v2/screens/map/venue_pins.dart';
 import 'package:bb_app/v2/screens/meal_plan/import_schedule_sheet.dart';
 import 'package:bb_app/v2/services/forecast_service.dart';
+import 'package:bb_app/v2/services/photo.dart';
 import 'package:bb_app/v2/services/schedule_import_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart' show Epsg3857;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/pictures.dart';
 
 Map<String, Object?> _row(String label, List<String> days, String start,
         String end, String? building) =>
@@ -48,24 +52,53 @@ void main() {
     test('survive a restart', () async {
       SharedPreferences.setMockInitialValues({});
       final store = LocalStore(await SharedPreferences.getInstance());
-      BBAppState(store: store)
+      final first = BBAppState(store: store)
         ..setGoal(MealGoal.cheapest)
         ..setDiningBalance(120)
         ..toggleDarkMode()
-        ..removeClass('c1');
+        ..setTextSize(1.5);
+      first.removeClasses([first.classes.firstWhere((c) => c.id == 'c1')]);
 
       final restarted = BBAppState(store: store);
       expect(restarted.goal, MealGoal.cheapest);
       expect(restarted.diningBalance, 120);
       expect(restarted.darkMode, isTrue);
+      expect(restarted.textSize, 1.5);
       expect(restarted.classes.map((c) => c.id), isNot(contains('c1')));
       expect(restarted.classes, hasLength(5));
     });
 
+    test('are saved by their own change, not by the next one', () async {
+      final changes = <String, void Function(BBAppState)>{
+        'name': (s) => s.setName('Sam'),
+        'home': (s) => s.setHome(CampusBuilding.sierraHall),
+        'goal': (s) => s.setGoal(MealGoal.cheapest),
+        'dark': (s) => s.toggleDarkMode(),
+        'text_size': (s) => s.setTextSize(1.5),
+        'prefer_dorm': (s) => s.setPreferDormCooking(!s.preferDormCooking),
+        'dining_balance': (s) => s.setDiningBalance(120),
+        'weekly_budget': (s) => s.setWeeklyBudget(45),
+        'equipment': (s) => s.setRules(equipment: {}),
+        'diet': (s) => s.setRules(diet: Diet.vegan),
+        'avoid': (s) => s.setRules(avoid: {Allergen.milk}),
+        'favorites': (s) => s.toggleFavorite('r_mug_eggs'),
+        'keep_days': (s) => s.setKeepDays(30),
+      };
+      for (final MapEntry(key: name, value: change) in changes.entries) {
+        SharedPreferences.setMockInitialValues({});
+        final store = LocalStore(await SharedPreferences.getInstance());
+        final state = BBAppState(store: store);
+        final before = state.toJson()[name];
+        change(state);
+        final after = state.toJson()[name];
+        expect(after, isNot(before), reason: name);
+        expect(BBAppState(store: store).toJson()[name], after, reason: name);
+      }
+    });
+
     test('built-in deals show before the network answers', () {
       final state = BBAppState()..primeLoad();
-      expect(state.initialLoad, isFalse);
-      expect(state.bestDealToday, isNotNull);
+      expect(state.visibleDeals, isNotEmpty);
     });
 
     test('damaged data falls back to defaults', () async {
@@ -84,16 +117,18 @@ void main() {
       final forecast = (await service.today())!;
       expect(forecast.temperature, 58);
       expect(forecast.condition, 'Rain');
-      expect(forecast.nextRain(9), 15);
-      expect(forecast.nextRain(16), isNull);
 
-      final state = BBAppState(forecast: service);
-      final tools = AgentTools(state, clock: () => DateTime(2026, 9, 14, 20));
-      expect(tools.run('get_forecast', {}).data, contains('error'));
+      final state =
+          BBAppState(forecast: service, clock: () => DateTime(2026, 9, 14, 20));
+      final tools = AgentTools(state);
+      expect((await tools.run('get_conditions', {})).data,
+          containsPair('forecast', 'unavailable'));
       await state.refreshForecast();
-      expect(tools.run('get_forecast', {}).data['hours'], hasLength(4));
-      expect(tools.run('get_forecast', {'hour': 15}).data['hours'], [
-        {'time': '3 PM', 'temperature_f': 60, 'rain_chance_percent': 80},
+      expect(
+          (await tools.run('get_conditions', {})).data['hours'], hasLength(4));
+      expect((await tools.run('get_conditions', {'hour': 15})).data['hours'], [
+        allOf(containsPair('time', '3 PM'), containsPair('temperature_f', 60),
+            containsPair('rain_chance_percent', 80)),
       ]);
     });
 
@@ -110,24 +145,24 @@ void main() {
   });
 
   group('schedule import', () {
-    test('splits days, rounds times and matches buildings', () {
+    test('splits days, keeps minutes and matches buildings', () {
       final found = ScheduleImportService.parse({
         'classes': [
-          _row(
-              'COMP 380', ['Tue', 'Thu'], '14:00', '15:15', 'Jacaranda Hall 1'),
+          _row('COMP 380', ['Tue', 'Thu'], '14:00', '15:15',
+              'Jacaranda Hall 1600'),
           _row('ART 124', ['Mon'], '09:30', '10:45', 'SQ104'),
           _row('MUS 1', ['Fri'], '08:00', '09:00', null),
         ],
       });
       expect([
         for (final f in found)
-          '${f.block.label} ${f.block.day} ${f.block.startHour}-'
-              '${f.block.endHour} ${f.block.location.name} ${f.buildingKnown}',
+          '${f.block.label} ${f.block.day} ${f.block.start}-${f.block.end} '
+              '${f.block.location.name} ${f.block.room} ${f.buildingKnown}',
       ], [
-        'ART 124 0 9-11 sequoiaHall true',
-        'COMP 380 1 14-16 jacarandaHall true',
-        'COMP 380 3 14-16 jacarandaHall true',
-        'MUS 1 4 8-9 oviatt false',
+        'ART 124 0 570-645 sequoiaHall 104 true',
+        'COMP 380 1 840-915 jacarandaHall 1600 true',
+        'COMP 380 3 840-915 jacarandaHall 1600 true',
+        'MUS 1 4 480-540 oviatt  false',
       ]);
       expect({for (final f in found) f.block.id}, hasLength(4));
     });
@@ -182,15 +217,14 @@ void main() {
           home: Scaffold(
             body: ImportScheduleSheet(
               service: service,
-              pickImage: () async =>
-                  XFile.fromData(Uint8List.fromList([0x89, 0x50, 1])),
+              choosePhoto: () async => Photo(jpeg()),
             ),
           ),
         ),
       ));
       await tester.tap(find.text('Choose a photo'));
       await tester.pumpAndSettle();
-      expect(find.text('COMP 380 · Tue 14:00–16:00'), findsOneWidget);
+      expect(find.text('COMP 380 · Tue 2 PM to 3:15 PM'), findsOneWidget);
       expect(find.text('Overlaps COMP 110'), findsOneWidget);
       expect(find.text('Add 1 class'), findsOneWidget);
     });
@@ -233,16 +267,20 @@ void main() {
   });
 
   test('map pins are spread apart but stay near their building', () {
-    final real = [for (final v in CsunDining.venues) LatLng(v.lat, v.lng)];
-    final pins = spreadPins([...real, real.first], gapMeters: 36);
-    const distance = Distance(roundResult: false);
-    for (var i = 0; i < pins.length; i++) {
-      for (var j = i + 1; j < pins.length; j++) {
-        expect(distance(pins[i], pins[j]), greaterThan(34));
+    for (final zoom in [16.0, 17.0, 18.0]) {
+      final real = [
+        for (final v in CsunDining.venues)
+          const Epsg3857().latLngToOffset(LatLng(v.lat, v.lng), zoom),
+      ];
+      final pins = spreadPins([...real, real.first], gap: 44);
+      for (final (i, pin) in pins.indexed) {
+        for (final other in pins.skip(i + 1)) {
+          expect((pin - other).distance, greaterThan(43));
+        }
       }
-    }
-    for (var i = 0; i < real.length; i++) {
-      expect(distance(pins[i], real[i]), lessThan(60));
+      for (final (i, place) in real.indexed) {
+        expect((pins[i] - place).distance, lessThan(80));
+      }
     }
   });
 }

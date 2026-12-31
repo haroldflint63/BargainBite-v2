@@ -1,31 +1,38 @@
 name: Deploy web
 
+# Runs when CI has finished for a push to main, and deploys that commit.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: vercel-prod
-  cancel-in-progress: true
 
 jobs:
-  test:
-    uses: ./.github/workflows/ci.yml
-
   deploy:
     name: Build and deploy
-    needs: test
+    # "push" matters: a pull request from a fork can also have a branch called
+    # main, and must not reach the secrets below.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       # Identifiers, not credentials. VERCEL_TOKEN is the credential.
       VERCEL_ORG_ID: team_8XzkRYukJAwVrryVkb9gWHrZ
       VERCEL_PROJECT_ID: prj_8RUV6Bla1JbiQWOHZY6E7LnKTdTV
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
           flutter-version: 3.29.2
           cache: true
       - name: Build web
@@ -38,6 +45,8 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          npm i -g vercel@latest
+          npm install --global vercel@53.1.0
           vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+      - name: Check the live site
+        run: ./scripts/smoke_test.sh https://bargainbyte-csun.vercel.app

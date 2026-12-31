@@ -1,66 +1,47 @@
-import 'package:flutter/material.dart';
-
+import 'csun_data.dart';
 import 'models.dart';
 
-/// On-campus CSUN dining locations only. Distances are walking minutes
-/// from the University Library steps; brand colors mirror real signage.
+/// Example menu items, for showing what the app does.
+///
+/// CSUN publishes no price list that an app can read, so these prices, calories
+/// and protein figures are made up. Every screen that shows them says so.
 class SampleData {
   SampleData._();
 
-  static const List<Store> stores = [
+  static const notice =
+      'These prices are examples. Check the menu before you order.';
+
+  /// The ids are the ones that deals in the database use.
+  static const stores = [
     Store(
       id: 'matador_mercado',
-      name: 'Matador Mercado',
-      emoji: '🌶️',
-      distanceMiles: 0.05,
-      brandColor: Color(0xFFCE1126),
-      lat: 34.23910,
-      lng: -118.52790,
+      venueId: 'mercado-usu',
+      name: 'Matador Mercado (USU)',
     ),
     Store(
       id: 'usu_food_court',
-      name: 'USU Food Court',
-      emoji: '🥡',
-      distanceMiles: 0.08,
-      brandColor: Color(0xFF8E44AD),
-      lat: 34.23950,
-      lng: -118.52840,
+      venueId: 'wild-blue',
+      name: 'Wild Blue (Sierra Center)',
     ),
     Store(
       id: 'freudian_sip',
-      name: 'Freudian Sip',
-      emoji: '☕',
-      distanceMiles: 0.06,
-      brandColor: Color(0xFF6F4E37),
-      lat: 34.24028,
-      lng: -118.52866,
+      venueId: 'freudian-library',
+      name: 'Freudian Sip (Library)',
     ),
     Store(
       id: 'geronimos',
-      name: "Geronimo's",
-      emoji: '🌮',
-      distanceMiles: 0.10,
-      brandColor: Color(0xFFE67E22),
-      lat: 34.24288,
-      lng: -118.52780,
+      venueId: 'pueblo',
+      name: 'Pueblo (Sierra Center)',
     ),
     Store(
       id: 'arbor_grill',
-      name: 'Arbor Grill',
-      emoji: '🍔',
-      distanceMiles: 0.12,
-      brandColor: Color(0xFF2E7D32),
-      lat: 34.23960,
-      lng: -118.52720,
+      venueId: 'arbor-grill',
+      name: 'The Arbor Grill',
     ),
     Store(
       id: 'sierra_marketplace',
-      name: 'Sierra Marketplace',
-      emoji: '🛒',
-      distanceMiles: 0.14,
-      brandColor: Color(0xFF1565C0),
-      lat: 34.23843,
-      lng: -118.52688,
+      venueId: 'mercado-sierra',
+      name: 'Matador Mercado (Sierra Center)',
     ),
   ];
 
@@ -70,165 +51,154 @@ class SampleData {
     Deal(
       id: 'mercado_burrito',
       name: 'Bean & Rice Burrito',
-      emoji: '🌯',
       imageUrl:
           'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400&q=80',
       store: store('matador_mercado'),
       price: 4.25,
       regularPrice: 5.50,
-      servings: 1,
       calories: 720,
       proteinGrams: 22,
-      badges: [DealBadge.cheapestNearby, DealBadge.bestValue],
-      aiReasoning:
-          'Cheapest hot meal on campus. Skip the chips combo and you save '
-          '\$2.40 — you barely notice it.',
-      alternatives: [
-        "Geronimo's taco plate: \$6.95",
-        'USU rice bowl: \$8.50',
-      ],
+      note:
+          'The lowest price among the filling example meals. Skipping a combo '
+          'keeps it under \$5.',
     ),
     Deal(
       id: 'mercado_eggs',
       name: 'Breakfast Eggs Plate',
-      emoji: '🍳',
       imageUrl:
           'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&q=80',
       store: store('matador_mercado'),
       price: 3.95,
-      servings: 1,
       calories: 540,
       proteinGrams: 28,
-      badges: [DealBadge.highProtein, DealBadge.cheapestNearby],
-      aiReasoning:
-          '28g protein for under \$4 — best protein-per-dollar of any on-campus '
-          'breakfast.',
+      note:
+          '28 g of protein for \$3.95, the most protein per dollar in the example '
+          'list.',
     ),
     Deal(
       id: 'usu_rice_bowl',
       name: 'Teriyaki Chicken Bowl',
-      emoji: '🍱',
       imageUrl:
           'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=80',
       store: store('usu_food_court'),
       price: 8.50,
       regularPrice: 10.50,
-      servings: 1,
       calories: 780,
       proteinGrams: 42,
-      badges: [DealBadge.highProtein, DealBadge.bestValue],
-      aiReasoning:
-          'Largest portion in the USU. 42g protein keeps you full through a '
-          '3-hour lab.',
-      storeBrandSwap: 'Add brown rice +\$0 — stays at \$8.50',
+      note: '42 g of protein, the most in the example list.',
     ),
     Deal(
       id: 'freudian_drip',
       name: 'Drip Coffee 16 oz',
-      emoji: '☕',
       imageUrl:
           'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80',
       store: store('freudian_sip'),
       price: 2.25,
       regularPrice: 3.10,
-      servings: 1,
       calories: 5,
       proteinGrams: 0,
-      badges: [DealBadge.cheapestNearby],
-      aiReasoning:
-          "Cheapest caffeine on campus. Reusable cup gets you another 25¢ off.",
+      note: 'The lowest price for a hot drink in the example list.',
     ),
     Deal(
       id: 'geronimos_taco',
       name: 'Two-Taco Plate',
-      emoji: '🌮',
       imageUrl:
           'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400&q=80',
       store: store('geronimos'),
       price: 6.95,
-      servings: 1,
       calories: 680,
       proteinGrams: 32,
-      badges: [DealBadge.bestValue, DealBadge.highProtein],
-      aiReasoning:
-          'Two protein tacos + rice + beans. Best calorie-per-dollar lunch '
-          'between Sierra and the USU.',
+      note: 'Two tacos with rice and beans, with 32 g of protein for \$6.95.',
     ),
     Deal(
       id: 'arbor_burger',
       name: 'Matador Burger Combo',
-      emoji: '🍔',
       imageUrl:
           'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80',
       store: store('arbor_grill'),
       price: 9.25,
       regularPrice: 11.50,
-      servings: 1,
       calories: 980,
       proteinGrams: 36,
-      badges: [DealBadge.bulkDeal],
-      bulkSavings: 2.25,
-      aiReasoning:
-          'Combo bundles fries + drink for \$2.25 less than buying separately. '
-          'Worth it if you would buy a drink anyway.',
+      note:
+          'The combo costs \$2.25 less than its example items bought one by one. '
+          'It is only a saving if you want the drink.',
     ),
     Deal(
       id: 'sierra_yogurt',
       name: 'Greek Yogurt Cup',
-      emoji: '🥛',
       imageUrl:
           'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=80',
       store: store('sierra_marketplace'),
       price: 2.79,
-      servings: 1,
       calories: 150,
       proteinGrams: 17,
-      badges: [DealBadge.highProtein, DealBadge.bestValue],
-      aiReasoning: '17g protein for \$2.79 — pair with the Sierra banana for a '
-          '\$3 breakfast that beats every meal-plan add-on.',
+      note: '17 g of protein for \$2.79. Add a banana to make it breakfast.',
     ),
     Deal(
       id: 'sierra_banana',
       name: 'Banana',
-      emoji: '🍌',
       imageUrl:
           'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&q=80',
       store: store('sierra_marketplace'),
       price: 0.59,
-      servings: 1,
       calories: 105,
       proteinGrams: 1,
-      badges: [DealBadge.cheapestNearby],
-      aiReasoning:
-          'Cheapest fruit on campus. Buy two, eat one before class, save one '
-          'for after.',
+      note: 'The lowest price in the example list.',
     ),
   ];
 
-  static List<Meal> sampleMeals() => [
-        Meal(
-          name: 'Power Breakfast',
-          emoji: '🍳',
-          deals: [deals[1], deals[6]],
-          prepMinutes: 0,
-        ),
-        Meal(
-          name: 'Coffee + Banana',
-          emoji: '☕',
-          deals: [deals[3], deals[7]],
-          prepMinutes: 0,
-        ),
-        Meal(
-          name: 'Lunch on a Budget',
-          emoji: '🌯',
-          deals: [deals[0]],
-          prepMinutes: 0,
-        ),
-        Meal(
-          name: 'Post-Class Refuel',
-          emoji: '🌮',
-          deals: [deals[4]],
-          prepMinutes: 0,
-        ),
-      ];
+  /// The schedule a new student sees until they enter their own.
+  static const List<ClassBlock> schedule = [
+    ClassBlock(
+      id: 'c1',
+      label: 'COMP 110',
+      day: 0,
+      startHour: 9,
+      endHour: 11,
+      location: CampusBuilding.jacarandaHall,
+    ),
+    ClassBlock(
+      id: 'c2',
+      courseId: 'math150',
+      label: 'MATH 150',
+      day: 0,
+      startHour: 13,
+      endHour: 14,
+      location: CampusBuilding.liveOakHall,
+    ),
+    ClassBlock(
+      id: 'c3',
+      label: 'PHIL 230',
+      day: 1,
+      startHour: 10,
+      endHour: 12,
+      location: CampusBuilding.sierraTower,
+    ),
+    ClassBlock(
+      id: 'c4',
+      label: 'COMP 110 Lab',
+      day: 2,
+      startHour: 9,
+      endHour: 12,
+      location: CampusBuilding.jacarandaHall,
+    ),
+    ClassBlock(
+      id: 'c5',
+      courseId: 'math150',
+      label: 'MATH 150',
+      day: 3,
+      startHour: 13,
+      endHour: 14,
+      location: CampusBuilding.liveOakHall,
+    ),
+    ClassBlock(
+      id: 'c6',
+      label: 'ENGL 115',
+      day: 4,
+      startHour: 11,
+      endHour: 12,
+      location: CampusBuilding.sierraHall,
+    ),
+  ];
 }

@@ -1,0 +1,298 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../nav.dart';
+import '../../data/bb_state.dart';
+import '../../data/money.dart';
+import '../../data/usage.dart';
+import '../../planner/budget_planner.dart';
+import '../../theme/bb_theme.dart';
+import '../../widgets/bb_widgets.dart';
+import '../../widgets/choice_field.dart';
+import '../../widgets/read_together.dart';
+import '../../widgets/responsive_grid.dart';
+import 'grocery_list.dart';
+
+String _capital(String word) => '${word[0].toUpperCase()}${word.substring(1)}';
+
+/// Plans several days of cooking for the lowest bill at the store.
+class BudgetPane extends StatefulWidget {
+  const BudgetPane({super.key});
+
+  @override
+  State<BudgetPane> createState() => _BudgetPaneState();
+}
+
+class _BudgetPaneState extends State<BudgetPane> {
+  static const _allMeals = ['breakfast', 'lunch', 'dinner'];
+
+  late final _budget = TextEditingController(
+      text: context.read<BBAppState>().weeklyBudget.toStringAsFixed(0));
+  int _days = 5;
+  Set<String> _meals = {..._allMeals};
+  int _protein = 0;
+  int _repeats = 3;
+
+  String? _error;
+  bool _working = false;
+  int _variant = 1;
+  BudgetResult? _result;
+
+  /// What the result was planned for.
+  int _plannedDays = 0;
+  int _plannedCents = 0;
+
+  @override
+  void dispose() {
+    _budget.dispose();
+    super.dispose();
+  }
+
+  Future<void> _plan({bool another = false}) async {
+    final dollars = double.tryParse(_budget.text.replaceAll('\$', '').trim());
+    if (dollars == null || dollars <= 0 || dollars > 1000) {
+      setState(() => _error = 'Enter a budget in dollars, such as 40.');
+      return;
+    }
+    final state = context.read<BBAppState>();
+    final request = BudgetRequest(
+      budgetCents: (dollars * 100).round(),
+      days: _days,
+      meals: [..._allMeals.where(_meals.contains)],
+      minProteinPerDay: _protein,
+      maxRepeats: _repeats,
+      rules: state.rules,
+      pantryFoods: state.pantryFoods,
+    );
+    setState(() {
+      _error = null;
+      _working = true;
+      _variant = another ? _variant + 1 : 1;
+    });
+    // Planning holds the page for a moment, so show the button's state first.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final result = BudgetPlanner(request, seed: _variant).plan();
+    if (!mounted) return;
+    state.count(UsageCount.groceryPlans);
+    setState(() {
+      _working = false;
+      _plannedDays = request.days;
+      _plannedCents = request.budgetCents;
+      _result = result;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = BBColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _form(c),
+        const SizedBox(height: 24),
+        switch (_result) {
+          null => Text(
+              'The plan follows the equipment, diet and allergens in your '
+              'profile, and leaves out foods in your pantry.',
+              style: BBText.body.copyWith(color: c.muted)),
+          final BudgetPlan plan => _found(c, plan),
+          final NoBudgetPlan none => _notFound(c, none),
+        },
+      ],
+    );
+  }
+
+  Widget _form(BBColors c) {
+    Widget choice(String label, int value, Map<int, String> options,
+            ValueChanged<int> onChanged) =>
+        ChoiceField(
+          label: label,
+          value: value,
+          options: options,
+          onChanged: (v) => setState(() => onChanged(v)),
+        );
+    final fields = [
+      TextField(
+        controller: _budget,
+        keyboardType: TextInputType.number,
+        onSubmitted: (_) => _plan(),
+        decoration: const InputDecoration(
+            labelText: 'Grocery budget', prefixText: '\$ '),
+      ),
+      choice('Days', _days, {for (var d = 1; d <= 7; d++) d: '$d'},
+          (d) => _days = d),
+      choice(
+          'Protein a day',
+          _protein,
+          {
+            0: 'No target',
+            for (final g in const [40, 60, 80, 100]) g: '$g g or more',
+          },
+          (g) => _protein = g),
+      choice(
+          'Same dish',
+          _repeats,
+          {
+            1: 'Once only',
+            for (var n = 2; n <= 5; n++) n: 'Up to $n times',
+          },
+          (n) => _repeats = n),
+    ];
+    return GlassCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Heading('Plan groceries for one'),
+          const SizedBox(height: 4),
+          Text('Looks for the lowest bill at the store, in whole packages.',
+              style: BBText.body.copyWith(color: c.muted)),
+          const SizedBox(height: 16),
+          LayoutBuilder(builder: (context, box) {
+            final needed = MediaQuery.textScalerOf(context).scale(130);
+            final columns = [4, 2, 1].firstWhere(
+                (n) => n == 1 || (box.maxWidth - 12 * (n - 1)) / n >= needed);
+            final width =
+                ((box.maxWidth - 12 * (columns - 1)) / columns).floorToDouble();
+            return Wrap(spacing: 12, runSpacing: 12, children: [
+              for (final field in fields) SizedBox(width: width, child: field),
+            ]);
+          }),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final meal in _allMeals)
+              FilterChip(
+                label: Text(_capital(meal)),
+                selected: _meals.contains(meal),
+                onSelected: (on) => setState(() {
+                  final meals = {..._meals};
+                  on ? meals.add(meal) : meals.remove(meal);
+                  if (meals.isNotEmpty) _meals = meals;
+                }),
+              ),
+          ]),
+          if (_error case final error?)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: ErrorText(error),
+            ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _working ? null : _plan,
+            child: Text(_working ? 'Planning…' : 'Make a plan'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _notFound(BBColors c, NoBudgetPlan none) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Heading('No plan meets every limit', liveRegion: true),
+          const SizedBox(height: 4),
+          Text(none.reason, style: BBText.body.copyWith(color: c.ink)),
+          if (none.cheapest case final plan?) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () => setState(() {
+                final dollars = (plan.checkoutCents / 100).ceil();
+                _budget.text = '$dollars';
+                _plannedCents = dollars * 100;
+                _result = plan;
+              }),
+              child: Text('See the ${formatCents(plan.checkoutCents)} plan'),
+            ),
+          ],
+        ],
+      );
+
+  Widget _found(BBColors c, BudgetPlan plan) {
+    final tiles = [
+      ('Under budget', formatCents(_plannedCents - plan.checkoutCents)),
+      (
+        'Per meal',
+        formatCents((plan.checkoutCents / plan.dishes.length).round())
+      ),
+      ('Protein a day', '${plan.proteinPerDay(_plannedDays).round()} g'),
+      (
+        'Left in packages',
+        formatCents(max(0, plan.checkoutCents - plan.usedCents))
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Heading(
+          '${plan.dishes.length} meals for ${formatCents(plan.checkoutCents)}',
+          liveRegion: true,
+        ),
+        const SizedBox(height: 12),
+        ResponsiveGrid(minColumnWidth: 140, children: [
+          for (final (label, value) in tiles)
+            StatTile(label: label, value: value),
+        ]),
+        const SizedBox(height: 8),
+        Text(
+          'Prices are estimates, from U.S. averages where they exist. Your '
+          'store will differ.',
+          style: BBText.caption.copyWith(color: c.muted),
+        ),
+        const SizedBox(height: 24),
+        LayoutBuilder(builder: (context, box) {
+          final dishes = _dishes(c, plan);
+          final groceries = GroceryList(plan);
+          return box.maxWidth >= 760
+              ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(flex: 3, child: ReadTogether(child: dishes)),
+                  const SizedBox(width: 24),
+                  Expanded(flex: 2, child: ReadTogether(child: groceries)),
+                ])
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [dishes, const SizedBox(height: 24), groceries],
+                );
+        }),
+      ],
+    );
+  }
+
+  Widget _dishes(BBColors c, BudgetPlan plan) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Expanded(child: Heading('Meals')),
+            TextButton(
+              onPressed: _working ? null : () => _plan(another: true),
+              child: const Text('Try another plan'),
+            ),
+          ]),
+          for (var day = 0; day < _plannedDays; day++) ...[
+            const SizedBox(height: 12),
+            Heading('Day ${day + 1}', level: 3, style: BBText.bodyStrong),
+            for (final dish in plan.dishes.where((d) => d.day == day))
+              InkWell(
+                onTap: () => context.read<AppNav>().openRecipe(dish.recipe.id),
+                borderRadius: BorderRadius.circular(BBTokens.r8),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  child: Row(children: [
+                    SizedBox(
+                      width: 84,
+                      child: Text(_capital(dish.meal),
+                          style: BBText.caption.copyWith(color: c.muted)),
+                    ),
+                    Expanded(
+                      child: Text(dish.recipe.name,
+                          style: BBText.body.copyWith(color: c.ink)),
+                    ),
+                    Icon(Icons.chevron_right_rounded, color: c.muted),
+                  ]),
+                ),
+              ),
+          ],
+        ],
+      );
+}

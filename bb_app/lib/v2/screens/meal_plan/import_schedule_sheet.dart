@@ -3,32 +3,23 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/bb_state.dart';
-import '../../data/csun_data.dart';
 import '../../data/models.dart';
 import '../../planner/week_planner.dart';
+import '../../services/photo.dart';
 import '../../services/schedule_import_service.dart';
 import '../../theme/bb_theme.dart';
 import '../../widgets/bb_widgets.dart';
 
 /// Reads classes from a photo, then lets the student choose which to add.
 class ImportScheduleSheet extends StatefulWidget {
-  const ImportScheduleSheet({super.key, this.service, this.pickImage});
+  const ImportScheduleSheet({super.key, this.service, this.choosePhoto});
 
   final ScheduleImportService? service;
-  final Future<XFile?> Function()? pickImage;
+  final Future<Photo?> Function()? choosePhoto;
 
-  /// Returns the classes to add, or null if the student closed the sheet.
-  static Future<List<ClassBlock>?> show(BuildContext context) {
-    final c = BBColors.of(context);
-    return showModalBottomSheet<List<ClassBlock>>(
-      context: context,
-      backgroundColor: c.surface,
-      isScrollControlled: true,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: 560),
-      builder: (_) => const ImportScheduleSheet(),
-    );
-  }
+  /// Returns the classes to add, or null if the student closed the panel.
+  static Future<List<ClassBlock>?> show(BuildContext context) =>
+      showPanel(context, (_) => const ImportScheduleSheet());
 
   @override
   State<ImportScheduleSheet> createState() => _ImportScheduleSheetState();
@@ -47,26 +38,29 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
     super.dispose();
   }
 
-  Future<XFile?> _pickFromGallery() => ImagePicker()
-      .pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600);
+  static Future<Photo?> _choose() => Photo.choose(ImageSource.gallery);
 
   Future<void> _pick() async {
-    final file = await (widget.pickImage ?? _pickFromGallery)();
-    if (file == null || !mounted) return;
+    try {
+      final photo = await (widget.choosePhoto ?? _choose)();
+      if (photo != null && mounted) await _read(photo);
+    } on UnusablePhoto catch (problem) {
+      _finish(error: problem.message);
+    }
+  }
+
+  Future<void> _read(Photo photo) async {
     setState(() {
       _reading = true;
       _error = null;
     });
-    final bytes = await file.readAsBytes();
-    if (bytes.length > ScheduleImportService.maxBytes) {
-      _finish(error: 'That image is too large. Try a screenshot instead.');
-      return;
-    }
-    final found = await _service.read(bytes);
+    final found = await _service.read(photo);
     _finish(
       found: found ?? const [],
       error: switch (found) {
-        null => 'The photo could not be read right now. Please try again.',
+        null =>
+          'The photo could not be read. Try again, or add your classes by '
+              'hand.',
         [] => 'No classes found. Try a clearer photo of your schedule.',
         _ => null,
       },
@@ -88,68 +82,54 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
     });
   }
 
-  ClassBlock? _clash(ClassBlock block) => context
-      .read<BBAppState>()
-      .classDuring(block.day, block.startHour, block.endHour);
+  ClassBlock? _clash(ClassBlock block) =>
+      context.read<BBAppState>().clash(block.day, block.start, block.end);
 
   @override
   Widget build(BuildContext context) {
     final c = BBColors.of(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Import from a photo',
-                style: BBText.h2.copyWith(color: c.ink)),
-            const SizedBox(height: 6),
-            Text(
-              _found.isEmpty
-                  ? 'Choose a screenshot or photo of your class schedule. It is '
-                      'sent to Groq to be read, and BargainByte does not keep '
-                      'it.'
-                  : 'Check these before adding them. Times are rounded to '
-                      'whole hours.',
-              style: BBText.body.copyWith(color: c.muted),
-            ),
-            const SizedBox(height: 16),
-            if (_error case final error?) ...[
-              Text(error, style: BBText.bodyStrong.copyWith(color: c.brand)),
-              const SizedBox(height: 12),
-            ],
-            for (final item in _found) _row(c, item),
-            if (_reading)
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (_found.isEmpty)
-              GradientButton(
-                label: 'Choose a photo',
-                icon: Icons.photo_library_rounded,
-                onPressed: _pick,
-              )
-            else ...[
-              const SizedBox(height: 12),
-              GradientButton(
-                label: _chosen.length == 1
-                    ? 'Add 1 class'
-                    : 'Add ${_chosen.length} classes',
-                icon: Icons.add_rounded,
-                onPressed: _chosen.isEmpty
-                    ? null
-                    : () => Navigator.pop(context, [
-                          for (final item in _found)
-                            if (_chosen.contains(item.block.id)) item.block,
-                        ]),
-              ),
-            ],
-          ],
-        ),
+    return PanelBody(title: 'Import from a photo', stretch: true, children: [
+      Text(
+        _found.isEmpty
+            ? 'Choose a screenshot or photo of your class schedule. It is '
+                'sent to Groq to be read, and BargainByte does not keep '
+                'it.'
+            : 'Check these before adding them.',
+        style: BBText.body.copyWith(color: c.muted),
       ),
-    );
+      const SizedBox(height: 16),
+      if (_error case final error?) ...[
+        ErrorText(error),
+        const SizedBox(height: 12),
+      ],
+      for (final item in _found) _row(c, item),
+      if (_reading)
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator()),
+        )
+      else if (_found.isEmpty)
+        GradientButton(
+          label: 'Choose a photo',
+          icon: Icons.photo_library_rounded,
+          onPressed: _pick,
+        )
+      else ...[
+        const SizedBox(height: 12),
+        GradientButton(
+          label: _chosen.length == 1
+              ? 'Add 1 class'
+              : 'Add ${_chosen.length} classes',
+          icon: Icons.add_rounded,
+          onPressed: _chosen.isEmpty
+              ? null
+              : () => Navigator.pop(context, [
+                    for (final item in _found)
+                      if (_chosen.contains(item.block.id)) item.block,
+                  ]),
+        ),
+      ],
+    ]);
   }
 
   Widget _row(BBColors c, ImportedClass item) {
@@ -158,7 +138,7 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
     final note = clash != null
         ? 'Overlaps ${clash.label}'
         : item.buildingKnown
-            ? block.location.label
+            ? block.placeLabel
             : 'Building not recognized, using ${block.location.label}';
     return CheckboxListTile(
       contentPadding: EdgeInsets.zero,
@@ -170,7 +150,7 @@ class _ImportScheduleSheetState extends State<ImportScheduleSheet> {
               () => on! ? _chosen.add(block.id) : _chosen.remove(block.id)),
       title: Text(
         '${block.label} · ${WeekPlan.dayNames[block.day]} '
-        '${block.startHour}:00–${block.endHour}:00',
+        '${block.timeLabel}',
         style: BBText.bodyStrong.copyWith(color: c.ink),
       ),
       subtitle: Text(note, style: BBText.caption.copyWith(color: c.muted)),

@@ -1,5 +1,5 @@
 name: bb_app
-description: BargainBite - Find the best food deals around you and save on your grocery bills. A mobile app for discovering local food prices and comparing deals across stores.
+description: BargainByte helps CSUN students eat well for less, on campus and at home.
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
@@ -11,12 +11,14 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
 
+  clock: ^1.1.2
+  collection: ^1.19.1
   provider: ^6.1.2
-  cached_network_image: ^3.3.0
   http: ^1.6.0
   image_picker: ^1.0.7
-  google_fonts: ^6.2.1
   flutter_animate: ^4.5.0
   url_launcher: ^6.3.2
   web: ^1.1.1
@@ -30,11 +32,40 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  fake_async: ^1.3.2
   flutter_lints: ^5.0.0
 
 flutter:
   uses-material-design: true
-  
-  # Add CSUN logo and assets
+
+  # Made by tools/fonts/build.py.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+    # Flutter downloads Roboto from Google unless the app has a font by that
+    # name. Nothing uses it, so any font will do.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+
   assets:
-    - assets/images/
+    - assets/campus/
+    - assets/recipes/
+    # Shown on the "Under the hood" page.
+    - evals/results/guardrails.json
+    - evals/results/agent.json
+    - evals/results/search.json
+    - evals/results/ranking.json
+    - evals/results/budget.json
+    - evals/results/page_load.json

@@ -1,0 +1,4 @@
+extends: [recommended]
+rules:
+  # The local server is a real way to use the API.
+  no-server-example.com: off

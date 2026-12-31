@@ -1,0 +1,13 @@
+{
+  "data": "Weeks generated from 4 schedules and 4 settings, one run each",
+  "date": "2026-12-30",
+  "weeks": 16,
+  "no_answer": 2,
+  "shown": 14,
+  "median_ms": 958,
+  "slowest_ms": 3476,
+  "answered_by": {
+    "openai/gpt-oss-20b": 14
+  },
+  "not_shown": {}
+}

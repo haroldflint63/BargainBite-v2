@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:bb_app/services/ai_proxy_client.dart';
-import 'package:bb_app/services/ocr_service.dart';
-import 'package:bb_app/services/receipt_insight_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -17,8 +15,27 @@ void main() {
       client: MockClient(
           (_) async => http.Response('{"ok":true}', statuses.removeAt(0))),
     );
-    expect(await client.post('groq', {}), {'ok': true});
+    expect(await client.post('coach', {}), {'ok': true});
     expect(statuses, isEmpty);
+  });
+
+  test('waits as long as a busy provider asks, or gives up at once', () async {
+    Future<(int calls, Duration waited)> ask(String retryAfter) async {
+      var calls = 0;
+      final clock = Stopwatch()..start();
+      await AiProxyClient(
+        baseUrl: _url,
+        client: MockClient((_) async => ++calls == 1
+            ? http.Response('{}', 429, headers: {'retry-after': retryAfter})
+            : http.Response('{"ok":true}', 200)),
+      ).post('coach', {});
+      return (calls, clock.elapsed);
+    }
+
+    final (calls, waited) = await ask('0.6');
+    expect(calls, 2);
+    expect(waited, greaterThanOrEqualTo(const Duration(milliseconds: 600)));
+    expect((await ask('60')).$1, 1);
   });
 
   test('does not retry a rejected request or invalid JSON', () async {
@@ -34,7 +51,7 @@ void main() {
           return response;
         }),
       );
-      expect(await client.post('groq', {}), isNull);
+      expect(await client.post('coach', {}), isNull);
       expect(calls, 1);
     }
   });
@@ -44,16 +61,19 @@ void main() {
       baseUrl: '',
       client: MockClient((_) async => fail('should not be called')),
     );
-    expect(await client.post('groq', {}), isNull);
+    expect(await client.post('coach', {}), isNull);
   });
 
-  test('reads Groq and Cohere replies and ignores empty ones', () async {
+  test('reads advice and receipt lines, and ignores empty answers', () async {
+    final sent = <(String, String)>[];
     AiProxyClient replying(Object body) => AiProxyClient(
           baseUrl: _url,
-          client: MockClient((_) async =>
-              http.Response.bytes(utf8.encode(jsonEncode(body)), 200)),
+          client: MockClient((request) async {
+            sent.add((request.url.path, request.body));
+            return http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
+          }),
         );
-    Map<String, Object> groq(String text) => {
+    Map<String, Object> advice(String text) => {
           'choices': [
             {
               'message': {'content': text}
@@ -61,12 +81,10 @@ void main() {
           ]
         };
 
-    Future<String?> askGroq(Object body) =>
-        replying(body).groqChat([], temperature: 0, maxTokens: 1);
-
-    expect(await askGroq(groq(' Café ☕ ')), 'Café ☕');
-    expect(await askGroq(groq('  ')), isNull);
-    expect(await askGroq({'choices': <Object>[]}), isNull);
+    expect(
+        await replying(advice(' Café ☕ ')).coach('Goal: cheapest.'), 'Café ☕');
+    expect(await replying(advice('  ')).coach('-'), isNull);
+    expect(await replying({'choices': <Object>[]}).coach('-'), isNull);
     expect(
       await replying({
         'message': {
@@ -74,37 +92,10 @@ void main() {
             {'text': 'Hi'}
           ]
         }
-      }).cohereChat([], temperature: 0, maxTokens: 1),
+      }).receipt(['BNNA']),
       'Hi',
     );
-  });
-
-  test('receipt insights use the AI reply, or rules when it is unusable',
-      () async {
-    final receipt = ReceiptScanResult(
-      rawText: 'x',
-      items: [ReceiptItem(name: 'Latte', price: 4)],
-      subtotal: 4,
-      total: 4,
-    );
-    Future<ReceiptInsights> analyse(String text) => ReceiptInsightService(
-          proxyUrl: _url,
-          httpClient: MockClient((_) async => http.Response(
-              jsonEncode({
-                'message': {
-                  'content': [
-                    {'text': text}
-                  ]
-                }
-              }),
-              200)),
-        ).analyse(receipt);
-
-    final ai = await analyse(
-        '{"items":[{"index":1,"category":"Drinks"}],"summary":"One latte."}');
-    expect(ai.usedFallback, isFalse);
-    expect(ai.summary, 'One latte.');
-    expect(ai.topCategory, 'Drinks');
-    expect((await analyse('not json')).usedFallback, isTrue);
+    expect(sent.first, ('/api/ai/coach', '{"facts":"Goal: cheapest."}'));
+    expect(sent.last, ('/api/ai/receipt', '{"lines":["BNNA"]}'));
   });
 }

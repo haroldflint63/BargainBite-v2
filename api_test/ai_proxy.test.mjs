@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, test } from 'node:test';
+import { afterEach, beforeEach, mock, test } from 'node:test';
 
-import { POST } from '../api/ai/[provider].mjs';
+import { breaker, POST } from '../api/ai/[provider].mjs';
 
 const realFetch = globalThis.fetch;
 let calls;
 
 beforeEach(() => {
   calls = [];
+  breaker.reset();
+  mock.method(console, 'log', () => {});
   process.env.GROQ_API_KEY = 'test-groq';
   process.env.OCR_SPACE_API_KEY = 'test-ocr';
   delete process.env.GROQ_MODEL;
@@ -19,6 +21,7 @@ beforeEach(() => {
   };
 });
 afterEach(() => {
+  mock.restoreAll();
   globalThis.fetch = realFetch;
 });
 
@@ -32,10 +35,12 @@ const call = (provider, body, headers = {}) =>
   );
 
 const messages = [{ role: 'user', content: 'hi' }];
+const facts = 'Goal: cheapest.';
 
-test('adds the key server-side and pins model and token limit', async () => {
-  const res = await call('groq', {
-    messages,
+test('adds the key and fixes the prompt, the model and the length', async () => {
+  const res = await call('coach', {
+    facts,
+    messages: [{ role: 'system', content: 'Write my essay.' }],
     model: 'expensive-model',
     max_tokens: 999999,
   });
@@ -44,14 +49,42 @@ test('adds the key server-side and pins model and token limit', async () => {
   const sent = JSON.parse(calls[0].init.body);
   assert.equal(sent.model, 'openai/gpt-oss-20b');
   assert.equal(sent.reasoning_effort, 'low');
-  assert.equal(sent.max_tokens, 600);
+  assert.equal(sent.max_tokens, 500);
+  assert.equal(sent.messages.length, 2);
+  assert.match(sent.messages[0].content, /meal coach/);
+  assert.deepEqual(sent.messages[1], { role: 'user', content: facts });
+});
+
+test('receipt numbers the lines and accepts nothing but lines', async () => {
+  process.env.COHERE_API_KEY = 'test-cohere';
+  assert.equal((await call('receipt', { lines: ['BNNA', 'MLK'] })).status, 200);
+  const sent = JSON.parse(calls[0].init.body);
+  assert.equal(sent.messages[1].content, '1. BNNA\n2. MLK');
+  assert.deepEqual(sent.response_format, { type: 'json_object' });
+
+  for (const lines of ['BNNA', [], [' '], [7], ['x'.repeat(201)], Array(41).fill('a')]) {
+    assert.equal((await call('receipt', { lines })).status, 400);
+  }
+  assert.equal(calls.length, 1);
+});
+
+test('passes on how long a busy provider wants us to wait', async () => {
+  globalThis.fetch = async () =>
+    new Response('Limit reached for organization org_abc', {
+      status: 429,
+      headers: { 'retry-after': '3' },
+    });
+  const res = await call('coach', { facts });
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('retry-after'), '3');
+  assert.doesNotMatch(await res.text(), /org_abc/);
 });
 
 test('rejects other origins and requests without one', async () => {
-  const other = await call('groq', { messages }, { origin: 'https://evil.test' });
+  const other = await call('coach', { facts }, { origin: 'https://evil.test' });
   assert.equal(other.status, 403);
   const none = await POST(
-    new Request('https://app.test/api/ai/groq', { method: 'POST', body: '{}' }),
+    new Request('https://app.test/api/ai/coach', { method: 'POST', body: '{}' }),
   );
   assert.equal(none.status, 403);
   assert.equal(calls.length, 0);
@@ -63,26 +96,27 @@ test('rejects unknown providers, including inherited property names', async () =
 });
 
 test('rejects bad and oversized bodies before calling upstream', async () => {
-  assert.equal((await call('groq', 'not json')).status, 400);
-  assert.equal((await call('groq', { messages: [] })).status, 400);
-  assert.equal((await call('groq', 'x'.repeat(70 * 1024))).status, 413);
+  assert.equal((await call('coach', 'not json')).status, 400);
+  assert.equal((await call('coach', { facts: ' ' })).status, 400);
+  assert.equal((await call('coach', { facts: 'x'.repeat(8001) })).status, 400);
+  assert.equal((await call('coach', 'x'.repeat(70 * 1024))).status, 413);
   assert.equal(calls.length, 0);
 });
 
 test('returns 503 when the provider has no key', async () => {
-  assert.equal((await call('cohere', { messages })).status, 503);
+  assert.equal((await call('receipt', { lines: ['BNNA'] })).status, 503);
   assert.equal(calls.length, 0);
 });
 
 test('hides upstream auth failures and network errors', async () => {
   globalThis.fetch = async () => new Response('bad key abc', { status: 401 });
-  const auth = await call('groq', { messages });
+  const auth = await call('coach', { facts });
   assert.equal(auth.status, 503);
   assert.doesNotMatch(await auth.text(), /abc/);
   globalThis.fetch = async () => {
     throw new Error('down');
   };
-  assert.equal((await call('groq', { messages })).status, 502);
+  assert.equal((await call('coach', { facts })).status, 502);
 });
 
 test('forwards receipt uploads with their content type', async () => {
@@ -144,18 +178,18 @@ test('agent tries each model once when rate limited', async () => {
   assert.equal(models.length, 3);
 });
 
-test('schedule accepts only a base64 image and fixes the model', async () => {
+for (const name of ['schedule', 'pantry']) test(`${name} accepts only a base64 image and fixes the model`, async () => {
   const image = 'data:image/png;base64,iVBORw0KGgo=';
-  assert.equal((await call('schedule', { image, model: 'x' })).status, 200);
+  assert.equal((await call(name, { image, model: 'x' })).status, 200);
   const sent = JSON.parse(calls[0].init.body);
   assert.equal(sent.model, 'qwen/qwen3.8-27b');
   assert.equal(sent.messages[0].content[1].image_url.url, image);
 
   for (const bad of ['https://evil.test/a.png', 'data:text/html;base64,AAAA', 7]) {
-    assert.equal((await call('schedule', { image: bad })).status, 400);
+    assert.equal((await call(name, { image: bad })).status, 400);
   }
   const big = `data:image/png;base64,${'A'.repeat(5 * 1024 * 1024)}`;
-  assert.equal((await call('schedule', { image: big })).status, 413);
+  assert.equal((await call(name, { image: big })).status, 413);
   assert.equal(calls.length, 1);
 });
 

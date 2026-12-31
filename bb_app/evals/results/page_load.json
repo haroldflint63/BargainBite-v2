@@ -1,0 +1,38 @@
+{
+  "data": "The built site on this computer. Only its own files, no outside services",
+  "date": "2026-12-30",
+  "computer": "Apple M2, Chrome 159.0.8154.113",
+  "runs": 5,
+  "results": {
+    "desktop": {
+      "label": "Desktop, no limits",
+      "first_visit": {
+        "first_paint_ms": 36,
+        "home_shown_ms": 406,
+        "slowest_ms": 425,
+        "kilobytes": 3474
+      },
+      "second_visit": {
+        "first_paint_ms": 60,
+        "home_shown_ms": 361,
+        "slowest_ms": 388,
+        "kilobytes": 0
+      }
+    },
+    "phone": {
+      "label": "Phone: processor 4 times slower, 1.6 Mbit/s, 150 ms delay",
+      "first_visit": {
+        "first_paint_ms": 256,
+        "home_shown_ms": 18471,
+        "slowest_ms": 18958,
+        "kilobytes": 3320
+      },
+      "second_visit": {
+        "first_paint_ms": 804,
+        "home_shown_ms": 2198,
+        "slowest_ms": 3182,
+        "kilobytes": 0
+      }
+    }
+  }
+}

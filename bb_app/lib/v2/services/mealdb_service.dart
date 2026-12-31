@@ -4,6 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../data/models.dart';
+import '../data/recipes.dart';
+
+/// The recipe called [id], when the app already has it.
+Recipe? findRecipe(String id) =>
+    SampleRecipes.byId(id) ?? MealDbService.instance._known[id];
+
+/// Whether [id] is one of ours, or looks like one from TheMealDB.
+bool isRecipeId(String id) =>
+    SampleRecipes.byId(id) != null || RegExp(r'^mdb_\d+$').hasMatch(id);
 
 /// Free recipe API — TheMealDB (https://www.themealdb.com/api.php).
 /// No API key required for the public test endpoint ("1"). Each meal
@@ -24,9 +33,8 @@ class MealDbService {
 
   final http.Client _client;
   List<Recipe> _cache = const [];
+  final _known = <String, Recipe>{};
   Future<List<Recipe>>? _inFlight;
-
-  List<Recipe> get cached => _cache;
 
   /// Fetches four meals from each category. Callers that arrive while a fetch
   /// is running share it. Throws only when nothing at all could be loaded.
@@ -51,9 +59,7 @@ class MealDbService {
       final stubs = await _filterByCategory(category);
       for (final stub in stubs.take(4)) {
         try {
-          final full = await _lookupById('${stub['idMeal']}');
-          final recipe =
-              full == null ? null : _toRecipe(full, category: category);
+          final recipe = await byId('mdb_${stub['idMeal']}');
           if (recipe != null) recipes.add(recipe);
         } catch (e) {
           debugPrint('[MealDb] recipe ${stub['idMeal']} failed: $e');
@@ -63,6 +69,16 @@ class MealDbService {
       debugPrint('[MealDb] $category failed: $e');
     }
     return recipes;
+  }
+
+  /// The recipe called [id], such as "mdb_52772", or null when TheMealDB has
+  /// no such recipe.
+  Future<Recipe?> byId(String id) async {
+    if (_known[id] case final recipe?) return recipe;
+    final meal = await _lookupById(id.substring(id.indexOf('_') + 1));
+    final recipe = meal == null ? null : _toRecipe(meal);
+    if (recipe != null) _known[id] = recipe;
+    return recipe;
   }
 
   Future<List<Map<String, dynamic>>> _filterByCategory(String c) async {
@@ -87,7 +103,7 @@ class MealDbService {
     return meals.first as Map<String, dynamic>;
   }
 
-  Recipe? _toRecipe(Map<String, dynamic> m, {required String category}) {
+  Recipe? _toRecipe(Map<String, dynamic> m) {
     final id = (m['idMeal'] as String?) ?? '';
     final name = (m['strMeal'] as String?)?.trim();
     final image = (m['strMealThumb'] as String?)?.trim();
@@ -109,28 +125,26 @@ class MealDbService {
       }
     }
 
-    final steps = _splitSteps(instructions ?? '');
-    final dorm = isDormFriendly(instructions ?? '');
-    final gear = dorm
-        ? const ['bowl', 'knife', 'fork']
-        : const ['stove', 'pan', 'knife'];
-
+    final evidence = equipmentIn(instructions ?? '');
     return Recipe(
       id: 'mdb_$id',
       name: name,
       imageUrl: image,
-      minutes: _estimateMinutes(steps.length, category),
-      estimatedCost: _estimateCost(category, ingredients.length),
-      calories: _estimateCalories(category),
-      proteinGrams: _estimateProtein(category),
-      tags: [category.toLowerCase(), if (dorm) 'dorm friendly'],
-      ingredients: ingredients,
-      steps: steps,
-      gear: gear,
-      dormFriendly: dorm,
-      tip: dorm
-          ? 'No stove or oven step found. Check the method before you start.'
-          : 'Best made in a kitchen with stovetop access.',
+      items: [for (final text in ingredients) RecipeIngredient(text)],
+      method: [
+        for (final text in _splitSteps(instructions ?? '')) RecipeStep(text),
+      ],
+      // Seeing an oven in the method proves the recipe needs one. Not seeing
+      // one proves nothing, so the equipment stays unknown.
+      category: evidence.isEmpty
+          ? EquipmentCategory.unknown
+          : EquipmentCategory.fullKitchen,
+      requiredEquipment: [
+        for (final tool in evidence) [tool],
+      ],
+      verification: RecipeVerification.external,
+      sourceName: 'TheMealDB',
+      sourceUrl: 'https://www.themealdb.com/meal/$id',
       videoUrl: _validVideo(youtube),
       videoCreator: 'YouTube',
     );
@@ -155,7 +169,7 @@ class MealDbService {
   }
 
   List<String> _splitSteps(String text) {
-    if (text.isEmpty) return const ['Follow the video tutorial.'];
+    if (text.isEmpty) return const [];
     // TheMealDB uses \r\n between paragraphs; split on sentences too.
     final raw = text
         .replaceAll('\r\n', '\n')
@@ -164,69 +178,24 @@ class MealDbService {
         .where((s) => s.length > 4)
         .toList();
     if (raw.isEmpty) return [text];
-    return raw.take(10).toList();
+    return raw;
   }
 
-  static final _needsKitchen = RegExp(
-    r'\b(?:oven|bak(?:e|ing)|grill|roast|broil|fry|fried|skillet|sauce ?pan|'
-    r'pans?\b|pots?\b|simmer|boil|stove|heat|wok|hob\b|sear|saut|griddle|barbecue)',
+  static final _oven = RegExp(
+    r'\b(?:oven|bak(?:e|ed|ing)|roast|broil|gas mark)',
+    caseSensitive: false,
+  );
+  static final _stove = RegExp(
+    r'\b(?:fry|fried|skillet|sauce ?pan|pans?\b|simmer|boil|stove|wok|hob\b|'
+    r'sear|saut|griddle)',
     caseSensitive: false,
   );
 
-  /// True only for a real method (not "Make and enjoy") with no stove or oven.
+  /// The kitchen equipment that [instructions] clearly call for. An empty set
+  /// means unknown, not that nothing is needed.
   @visibleForTesting
-  static bool isDormFriendly(String instructions) =>
-      instructions.trim().length >= 40 && !_needsKitchen.hasMatch(instructions);
-
-  int _estimateMinutes(int steps, String category) {
-    final base = {
-          'Breakfast': 10,
-          'Pasta': 20,
-          'Vegetarian': 25,
-          'Chicken': 35,
-          'Seafood': 25,
-          'Beef': 40,
-        }[category] ??
-        25;
-    return base + (steps * 2).clamp(0, 20);
-  }
-
-  double _estimateCost(String category, int ingredientCount) {
-    final perIngredient = 0.45;
-    final base = {
-          'Breakfast': 1.5,
-          'Pasta': 1.0,
-          'Vegetarian': 1.2,
-          'Chicken': 2.0,
-          'Seafood': 3.0,
-          'Beef': 3.5,
-        }[category] ??
-        2.0;
-    return double.parse(
-        (base + ingredientCount * perIngredient).toStringAsFixed(2));
-  }
-
-  int _estimateCalories(String category) {
-    return {
-          'Breakfast': 420,
-          'Pasta': 580,
-          'Vegetarian': 480,
-          'Chicken': 620,
-          'Seafood': 500,
-          'Beef': 720,
-        }[category] ??
-        550;
-  }
-
-  int _estimateProtein(String category) {
-    return {
-          'Breakfast': 18,
-          'Pasta': 22,
-          'Vegetarian': 16,
-          'Chicken': 38,
-          'Seafood': 32,
-          'Beef': 36,
-        }[category] ??
-        24;
-  }
+  static Set<Equipment> equipmentIn(String instructions) => {
+        if (_stove.hasMatch(instructions)) Equipment.stovetop,
+        if (_oven.hasMatch(instructions)) Equipment.oven,
+      };
 }

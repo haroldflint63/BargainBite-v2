@@ -1,0 +1,9 @@
+# What the scripts in tools/ need, on Python 3.13. Training the ranking model
+# needs requirements-train.txt too.
+requests==2.34.2
+numpy==2.6.0
+pillow==13.0.0
+rasterio==1.5.2
+ortools==9.15.6755
+sgp4==2.27
+fonttools==4.69.1

@@ -1,0 +1,511 @@
+# Recipes for shared and full kitchens. See tools/recipes/README.md for the format.
+
+@rc_chicken_rice|Rice Cooker Coconut Bean Rice|dinner,lunch|riceCooker|3|5|0|30|5|rice and beans coconut
+= Rice, black beans and coconut milk cooked together.
++ 1 cup long-grain white rice, rinsed|rice_dry|185
++ 1 cup water|water|237
++ 1/2 cup canned coconut milk|coconut_milk|113
++ 1 can black beans, drained|black_beans|250
++ 1/2 teaspoon ground cumin|cumin|1
++ 1/2 teaspoon salt|salt|3
+- Put everything in the rice cooker and stir.
+- Close the lid and press Cook.
+- When the cooker switches to Warm, leave it closed for 10 minutes. {P600}
+- Fluff with a fork.
+~ Refrigerate leftover rice within 2 hours, in shallow containers.
+^ Use pinto beans in place of black beans.
+
+@rc_quinoa_veg|Rice Cooker Quinoa and Vegetables|dinner,lunch|riceCooker|2|4|0|30|5|quinoa vegetables bowl
+= Quinoa steamed with mixed vegetables and finished with lemon.
++ 3/4 cup quinoa, rinsed|quinoa_dry|128
++ 1 1/2 cups vegetable broth|veg_broth|355
++ 1 cup frozen mixed vegetables|mixed_veg|140
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1 tablespoon lemon juice|lemon_juice|15
+- Put the quinoa, broth and vegetables in the rice cooker.
+- Close the lid and press Cook.
+- When the cooker switches to Warm, leave it closed for 5 minutes. {P300}
+- Stir in the olive oil and lemon juice.
+~ Rinsing the quinoa washes off a coating that tastes bitter.
+^ Add feta for more protein.
+
+@rc_oat_apple|Rice Cooker Apple Oatmeal|breakfast|riceCooker|2|4|0|25|4|apple oatmeal
+= Hands-off oatmeal for two with apple and raisins.
++ 1 cup rolled oats|oats|80
++ 2 1/2 cups water|water|590
++ 1 apple, chopped|apple|182
++ 1/4 cup raisins|raisins|36
++ 1 teaspoon cinnamon|cinnamon|2.6
+- Put everything in the rice cooker and stir.
+- Close the lid and press Cook, or Porridge if your cooker has it.
+- Check after 20 minutes and stop when the oats are creamy. {P1200}
+~ Fill the cooker no more than halfway, because oats foam.
+^ Use canned peaches in place of apple.
+
+@rc_lentil_rice|Rice Cooker Lentils and Rice|dinner,lunch|riceCooker|3|4|0|35|5|lentils and rice
+= A pantry one-pot with cumin and tomato.
++ 3/4 cup long-grain white rice, rinsed|rice_dry|139
++ 1/2 cup dried red lentils, rinsed|red_lentils|96
++ 1/2 can diced tomatoes|tomato_can|205
++ 2 cups vegetable broth|veg_broth|475
++ 1 teaspoon ground cumin|cumin|2
+- Put everything in the rice cooker and stir.
+- Close the lid and press Cook.
+- When the cooker switches to Warm, leave it closed for 10 minutes. {P600}
+- Check that the lentils are soft, then stir.
+~ Stir once after 10 minutes if your cooker tends to stick.
+^ Top with yogurt or a hard-boiled egg.
+
+@af_chickpeas|Air Fryer Chickpea Pita|lunch,dinner|airFryer|2|6|14|0|5|crispy chickpeas pita
+= Crisp spiced chickpeas in a pita with cucumber and yogurt.
++ 1 can chickpeas, drained and patted dry|chickpeas|250
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1 teaspoon paprika|paprika|2.3
++ 1/4 teaspoon salt|salt|1.5
++ 2 whole-wheat pitas|pita|128
++ 1/2 cucumber, sliced|cucumber|150
++ 1/3 cup plain nonfat Greek yogurt|greek_yogurt|80
+- Toss the chickpeas with the olive oil, paprika and salt.
+- Air fry at 390°F until crisp, about 14 minutes, shaking the basket twice. {840}
+- Open the pitas and spread the yogurt inside.
+- Fill with the cucumber and chickpeas.
+~ Dry chickpeas get crisp. Wet ones pop and steam.
+^ Use hummus in place of yogurt.
+
+@af_potato_wedges|Air Fryer Potato Wedges and Beans|dinner|airFryer|2|8|20|0|5|potato wedges
+= Paprika potato wedges with warm-spiced beans.
++ 2 medium russet potatoes, cut into wedges|potato|426
++ 1 tablespoon canola oil|canola_oil|14
++ 1 teaspoon paprika|paprika|2.3
++ 1/4 teaspoon salt|salt|1.5
++ 1 can black beans, drained|black_beans|250
++ 1/2 cup salsa|salsa|130
+- Toss the potatoes with the oil, paprika and salt.
+- Air fry at 400°F until brown outside and soft inside, about 20 minutes, shaking twice. {1200}
+- Mix the beans and salsa.
+- Serve the wedges with the beans.
+~ Cut the wedges the same size so they finish together.
+^ Use sweet potatoes in place of russets and start checking after 14 minutes.
+
+@af_tofu_bowl|Air Fryer Tofu Rice Bowl|dinner,lunch|airFryer,microwave|2|10|14|0|6|crispy tofu bowl
+= Crisp tofu with broccoli, rice and soy sauce.
++ 1 block firm tofu, pressed and cubed|tofu|349
++ 1 tablespoon cornstarch or flour|flour|8
++ 1 tablespoon canola oil|canola_oil|14
++ 2 cups frozen broccoli|broccoli_frozen|220
++ 1 pouch microwave rice|rice_pouch|250
++ 2 tablespoons soy sauce|soy_sauce|32
+- Toss the tofu with the flour, then with the oil.
+- Air fry at 400°F until golden, about 14 minutes, shaking twice. {840}
+- Microwave the broccoli, covered, until hot, about 4 minutes. {240}
+- Heat the rice as the pouch directs. {90}
+- Divide the rice, broccoli and tofu between two bowls and pour over the soy sauce.
+~ Press the tofu for 5 minutes under a heavy book wrapped in a towel.
+^ Use chickpeas in place of tofu.
+
+@af_quesadilla|Air Fryer Pepper Quesadilla|lunch,snack|airFryer|1|5|6|0|3|quesadilla peppers
+= A crisp quesadilla with bell pepper and mozzarella.
++ 1 large flour tortilla (10-inch)|flour_tortilla|70
++ 1/2 cup shredded mozzarella|mozzarella|56
++ 1/3 red bell pepper, sliced thin|bell_pepper|50
++ 2 tablespoons salsa|salsa|32
+- Cover half the tortilla with the mozzarella and bell pepper.
+- Fold it over and hold it shut with a toothpick.
+- Air fry at 370°F until golden, about 6 minutes, turning it once. {360}
+- Remove the toothpick, cut into wedges and serve with the salsa.
+~ The fan can lift a loose tortilla, so do not skip the toothpick.
+^ Use cheddar in place of mozzarella.
+
+@af_salmon|Air Fryer Salmon and Green Beans|dinner|airFryer|2|6|11|0|6|salmon green beans
+= Salmon fillets with lemon and tender green beans.
++ 2 salmon fillets, about 5 ounces each|salmon_raw|284
++ 2 cups frozen green beans, thawed|green_beans|240
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1 tablespoon lemon juice|lemon_juice|15
++ 1/4 teaspoon salt|salt|1.5
+- Toss the green beans with half the olive oil and put them in the basket.
+- Set the salmon on top, brush with the rest of the oil and sprinkle with the salt.
+- Air fry at 390°F until the thickest part of the salmon reads 145°F, about 11 minutes. {660}
+- Pour over the lemon juice.
+~ Start checking at 9 minutes if your fillets are thin.
+^ Use firm tofu in place of salmon.
+
+@st_chickpea_curry|Chickpea Coconut Curry|dinner,lunch|stovetop|3|8|18|0|8|chickpea curry
+= Chickpeas simmered in tomato and coconut milk.
++ 1 tablespoon canola oil|canola_oil|14
++ 1 onion, diced|onion|110
++ 2 cloves garlic, minced|garlic|6
++ 1 tablespoon curry powder|curry_powder|6
++ 1 can chickpeas, drained|chickpeas|250
++ 1 can diced tomatoes|tomato_can|411
++ 1/2 cup canned coconut milk|coconut_milk|113
++ 1/2 teaspoon salt|salt|3
+- Heat the oil in a pot over medium heat.
+- Cook the onion until soft, about 5 minutes. {300}
+- Stir in the garlic and curry powder, and cook for 1 minute. {60}
+- Add the chickpeas, tomatoes, coconut milk and salt.
+- Simmer until slightly thick, about 12 minutes, stirring now and then. {720}
+~ Serve over rice, or freeze a portion.
+^ Use white beans in place of chickpeas.
+
+@st_spaghetti_lentil|Spaghetti with Lentil Sauce|dinner|stovetop|3|5|22|0|8|spaghetti lentil bolognese
+= A meat-free sauce made with red lentils and marinara.
++ 8 ounces spaghetti|pasta|227
++ 1/2 cup dried red lentils, rinsed|red_lentils|96
++ 2 cups marinara sauce|marinara|512
++ 1 cup water|water|237
++ 2 tablespoons grated parmesan|parmesan|10|opt
+- Bring a large pot of salted water to a boil for the pasta.
+- Put the lentils, marinara and the 1 cup of water in a second pot over medium heat.
+- Simmer until the lentils are soft, about 18 minutes, stirring often. {1080}
+- Cook the pasta as the box directs, then drain.
+- Toss the pasta with the sauce and top with the parmesan.
+~ Add a splash of pasta water if the sauce is too thick.
+^ Leave out the parmesan for a vegan dinner.
+
+@st_veg_fried_rice|Skillet Vegetable Fried Rice|dinner,lunch|stovetop|2|6|9|0|6|vegetable fried rice
+= Cold rice crisped in a pan with egg and vegetables.
++ 2 cups cooked rice, chilled|rice_pouch|316
++ 2 large eggs, beaten|egg|100
++ 1 cup frozen mixed vegetables|mixed_veg|140
++ 1 tablespoon canola oil|canola_oil|14
++ 2 tablespoons soy sauce|soy_sauce|32
++ 2 green onions, sliced|green_onion|30
+- Heat half the oil in a large skillet over medium-high heat.
+- Cook the eggs, stirring, until firm, about 1 minute, then move them to a plate. {60}
+- Add the rest of the oil and the vegetables, and cook until hot, about 3 minutes. {180}
+- Add the rice and cook until it starts to crisp, about 4 minutes. {240}
+- Stir in the soy sauce, eggs and green onions.
+~ Chilled rice fries better than fresh rice, which steams.
+^ Use tofu in place of egg.
+
+@st_chicken_stirfry|Chicken and Broccoli Stir-Fry|dinner|stovetop|2|10|10|0|8|chicken broccoli stir fry
+= Chicken breast and broccoli in ginger soy sauce.
++ 8 ounces boneless chicken breast, sliced thin|chicken_raw|227
++ 2 cups frozen broccoli, thawed|broccoli_frozen|220
++ 1 tablespoon canola oil|canola_oil|14
++ 2 tablespoons soy sauce|soy_sauce|32
++ 1 tablespoon honey|honey|21
++ 1 tablespoon grated fresh ginger|ginger|6
++ 1 pouch microwave rice, heated|rice_pouch|250
+- Mix the soy sauce, honey and ginger in a cup.
+- Heat the oil in a large skillet over medium-high heat.
+- Cook the chicken, turning it, until it reads 165°F inside, about 6 minutes. {360}
+- Add the broccoli and cook until hot, about 3 minutes. {180}
+- Pour in the sauce and stir until everything is coated, about 1 minute. {60}
+- Serve over the rice.
+~ Use a clean plate and knife after handling raw chicken, and wash your hands.
+^ Use tofu in place of chicken.
+
+@st_turkey_tacos|Turkey Skillet Tacos|dinner|stovetop|3|6|10|0|7|turkey tacos
+= Chili-spiced ground turkey in corn tortillas with cabbage.
++ 12 ounces ground turkey|ground_turkey|340
++ 1 tablespoon chili powder|chili_powder|8
++ 1/2 cup salsa|salsa|130
++ 6 corn tortillas|corn_tortilla|156
++ 1 cup shredded cabbage|cabbage|70
++ 1 tablespoon lime juice|lime_juice|15
+- Cook the turkey in a skillet over medium-high heat, breaking it up, until it reads 165°F, about 7 minutes. {420}
+- Stir in the chili powder and salsa, and simmer for 2 minutes. {120}
+- Toss the cabbage with the lime juice.
+- Warm the tortillas in a dry skillet, about 20 seconds a side. {40}
+- Fill the tortillas with the turkey and cabbage.
+~ Freeze the leftover turkey mixture for another night.
+^ Use black beans in place of turkey.
+
+@st_beef_bean_chili|Beef and Bean Chili|dinner|stovetop|4|8|30|0|8|beef chili
+= A batch of chili that stretches one pack of beef over four bowls.
++ 12 ounces 90% lean ground beef|ground_beef|340
++ 1 onion, diced|onion|110
++ 2 cloves garlic, minced|garlic|6
++ 2 tablespoons chili powder|chili_powder|16
++ 1 can diced tomatoes|tomato_can|411
++ 1 can kidney beans, drained|kidney_beans|250
++ 1 can black beans, drained|black_beans|250
++ 1 cup water|water|237
++ 1/2 teaspoon salt|salt|3
+- Cook the beef and onion in a pot over medium-high heat, breaking up the meat, until the beef reads 160°F, about 8 minutes. {480}
+- Drain off the fat.
+- Stir in the garlic and chili powder, and cook for 1 minute. {60}
+- Add the tomatoes, beans, water and salt.
+- Simmer until thick, about 20 minutes. {1200}
+~ Chili freezes well. Cool it in shallow containers first.
+^ Use a third can of beans in place of beef.
+
+@st_shakshuka|Tomato Skillet Eggs|breakfast,dinner|stovetop|2|6|16|0|6|shakshuka
+= Eggs cooked in spiced tomato and pepper sauce.
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1 red bell pepper, diced|bell_pepper|150
++ 1/2 onion, diced|onion|55
++ 1 can diced tomatoes|tomato_can|411
++ 1 teaspoon ground cumin|cumin|2
++ 1/4 teaspoon salt|salt|1.5
++ 4 large eggs|egg|200
++ 2 slices whole-wheat bread|bread_ww|64
+- Heat the oil in a skillet over medium heat.
+- Cook the pepper and onion until soft, about 6 minutes. {360}
+- Stir in the tomatoes, cumin and salt, and simmer for 4 minutes. {240}
+- Make four wells and crack an egg into each.
+- Cover and cook until the whites and yolks are firm, about 6 minutes. {360}
+- Serve with the bread.
+~ Cook the yolks until firm if you are pregnant or have a weakened immune system.
+^ Use chickpeas in place of eggs.
+
+@st_black_bean_burgers|Black Bean Patties|lunch,dinner|stovetop|2|10|9|0|7|black bean burger
+= Pan-fried bean patties on whole-wheat bread.
++ 1 can black beans, drained and dried|black_beans|250
++ 1/3 cup rolled oats|oats|27
++ 1 large egg|egg|50
++ 1 teaspoon ground cumin|cumin|2
++ 1/4 teaspoon salt|salt|1.5
++ 1 tablespoon canola oil|canola_oil|14
++ 4 slices whole-wheat bread|bread_ww|128
++ 1 tomato, sliced|tomato|123
+- Mash the beans in a bowl, leaving some pieces whole.
+- Mix in the oats, egg, cumin and salt.
+- Shape the mixture into two patties.
+- Heat the oil in a skillet over medium heat.
+- Cook until browned and 160°F in the center, about 4 minutes a side. {480}
+- Serve on the bread with the tomato.
+~ Chill the patties for 15 minutes if they feel loose.
+^ Use kidney beans in place of black beans.
+
+@st_potato_soup|Potato and White Bean Soup|dinner,lunch|stovetop|3|10|25|0|8|potato soup
+= A thick soup from potatoes, beans and broth.
++ 2 medium russet potatoes, diced|potato|426
++ 1 onion, diced|onion|110
++ 1 tablespoon olive oil|olive_oil|13.5
++ 4 cups vegetable broth|veg_broth|950
++ 1 can white beans, drained|white_beans|250
++ 1/4 teaspoon black pepper|pepper|0.5
+- Heat the oil in a pot over medium heat.
+- Cook the onion until soft, about 5 minutes. {300}
+- Add the potatoes and broth, and bring to a boil.
+- Simmer until the potatoes are tender, about 15 minutes. {900}
+- Mash some of the potatoes against the side of the pot.
+- Stir in the beans and pepper, and heat for 3 minutes. {180}
+~ Mashing part of the potatoes thickens the soup.
+^ Use sweet potatoes in place of russets.
+
+@st_pasta_e_ceci|One-Pot Pasta and Chickpeas|dinner,lunch|stovetop|2|5|18|0|5|pasta e ceci
+= Short pasta and chickpeas cooked in one tomato broth.
++ 1 tablespoon olive oil|olive_oil|13.5
++ 2 cloves garlic, sliced|garlic|6
++ 1/2 can diced tomatoes|tomato_can|205
++ 1 can chickpeas, drained|chickpeas|250
++ 1 1/4 cups short pasta|pasta|113
++ 2 1/2 cups vegetable broth|veg_broth|590
++ 1 handful baby spinach|spinach|30
+- Warm the oil and garlic in a pot over medium heat until fragrant, about 1 minute. {60}
+- Add the tomatoes, chickpeas, pasta and broth, and bring to a boil.
+- Simmer until the pasta is tender, about 12 minutes, stirring often. {720}
+- Stir in the spinach until it wilts.
+~ Stirring often keeps the pasta from sticking to the pot.
+^ Use white beans in place of chickpeas.
+
+@st_peanut_noodles|Peanut Noodles with Cabbage|lunch,dinner|stovetop|2|8|10|0|6|peanut sesame noodles
+= Spaghetti in peanut sauce with crunchy cabbage and carrot.
++ 6 ounces spaghetti|pasta|170
++ 1/4 cup peanut butter|peanut_butter|64
++ 2 tablespoons soy sauce|soy_sauce|32
++ 1 tablespoon cider vinegar|vinegar|15
++ 1 tablespoon honey|honey|21
++ 2 cups shredded cabbage|cabbage|140
++ 1 carrot, grated|carrot|61
+- Cook the pasta as the box directs. {600}
+- Whisk the peanut butter, soy sauce, vinegar and honey with 1/4 cup of the hot pasta water.
+- Drain the pasta and toss it with the sauce.
+- Fold in the cabbage and carrot.
+~ These noodles are good cold the next day.
+^ Use maple syrup in place of honey for a vegan version.
+
+@st_banana_pancakes|Banana Oat Pancakes|breakfast|stovetop,blender?|1|5|8|0|5|banana oat pancakes
+= Small pancakes from banana, egg and oats.
++ 1 ripe banana|banana|118
++ 2 large eggs|egg|100
++ 1/3 cup rolled oats|oats|27
++ 1/2 teaspoon baking powder|baking_powder|2.3
++ 1 teaspoon canola oil|canola_oil|4.5
++ 1 tablespoon maple syrup|maple|20
+- Mash the banana well, then beat in the eggs. A blender makes this smoother.
+- Stir in the oats and baking powder.
+- Heat the oil in a nonstick skillet over medium-low heat.
+- Pour in three small pancakes and cook until the edges are set, about 3 minutes. {180}
+- Flip and cook until no wet batter is left, about 2 minutes. {120}
+- Serve with the maple syrup.
+~ Keep the pancakes small. Large ones tear when you flip them.
+^ Use strawberries in place of maple syrup.
+
+@st_mushroom_quesadilla|Mushroom Spinach Quesadilla|lunch,dinner|stovetop|1|5|10|0|5|mushroom quesadilla
+= Browned mushrooms and spinach with melted mozzarella.
++ 1 cup sliced mushrooms|mushrooms|96
++ 1 large handful baby spinach|spinach|40
++ 1 teaspoon olive oil|olive_oil|4.5
++ 1 large flour tortilla (10-inch)|flour_tortilla|70
++ 1/2 cup shredded mozzarella|mozzarella|56
+- Heat the oil in a skillet over medium-high heat.
+- Cook the mushrooms until browned, about 5 minutes. {300}
+- Stir in the spinach until it wilts, then move everything to a plate.
+- Lay the tortilla in the skillet and cover half with the mozzarella and vegetables.
+- Fold and cook until crisp, about 2 minutes a side. {240}
+~ Let the water cook off the mushrooms before you add the spinach.
+^ Use cheddar in place of mozzarella.
+
+@ov_sheet_chicken|Sheet-Pan Chicken and Potatoes|dinner|oven|3|10|35|0|7|sheet pan chicken potatoes
+= Chicken breast, potatoes and green beans on one pan.
++ 1 pound boneless chicken breast|chicken_raw|454
++ 2 medium russet potatoes, cut into 1-inch pieces|potato|426
++ 2 cups frozen green beans|green_beans|240
++ 2 tablespoons olive oil|olive_oil|27
++ 1 teaspoon garlic powder|garlic_powder|3
++ 1 teaspoon paprika|paprika|2.3
++ 1/2 teaspoon salt|salt|3
+- Heat the oven to 425°F.
+- Toss the potatoes with half the oil and spread them on a sheet pan.
+- Roast for 15 minutes. {900}
+- Rub the chicken with the rest of the oil, the garlic powder, paprika and salt.
+- Add the chicken and green beans to the pan.
+- Roast until the thickest part of the chicken reads 165°F, about 20 minutes. {1200}
+~ Line the pan with parchment paper for easier cleanup.
+^ Use chickpeas in place of chicken and add them for the last 15 minutes.
+
+@ov_baked_ziti|Spinach Baked Pasta|dinner|oven,stovetop|4|10|35|0|9|baked ziti spinach
+= Pasta baked with marinara, cottage cheese and mozzarella.
++ 8 ounces short pasta|pasta|227
++ 2 cups marinara sauce|marinara|512
++ 1 cup low-fat cottage cheese|cottage_cheese|226
++ 3 cups baby spinach|spinach|90
++ 1 cup shredded mozzarella|mozzarella|112
+- Heat the oven to 375°F.
+- Boil the pasta for 2 minutes less than the box directs, then drain. {480}
+- Mix the pasta, marinara, cottage cheese and spinach in a baking dish.
+- Cover with the mozzarella.
+- Bake until bubbling at the edges, about 25 minutes. {1500}
+~ This makes four servings, so it covers dinner and three lunches.
+^ Use tofu mashed with a little salt in place of cottage cheese.
+
+@ov_sheet_tofu_veg|Sheet-Pan Tofu and Cauliflower|dinner,lunch|oven|2|10|30|0|6|roasted cauliflower tofu
+= Roasted tofu and cauliflower with curry powder.
++ 1 block firm tofu, cubed|tofu|349
++ 3 cups cauliflower florets|cauliflower|320
++ 2 tablespoons canola oil|canola_oil|28
++ 1 tablespoon curry powder|curry_powder|6
++ 1/2 teaspoon salt|salt|3
+- Heat the oven to 425°F.
+- Toss the tofu and cauliflower with the oil, curry powder and salt.
+- Spread them on a sheet pan in one layer.
+- Roast until browned, about 30 minutes, turning once. {1800}
+~ Leave space between the pieces so they brown and do not steam.
+^ Use chickpeas in place of tofu.
+
+@ov_oat_bars|Baked Banana Oat Bars|breakfast,snack,dessert|oven|6|8|25|15|6|banana oat bars
+= Six breakfast bars from pantry staples.
++ 3 ripe bananas|banana|354
++ 2 cups rolled oats|oats|160
++ 1/3 cup peanut butter|peanut_butter|85
++ 1/3 cup semisweet chocolate chips|chocolate_chips|56
++ 1 teaspoon cinnamon|cinnamon|2.6
+- Heat the oven to 350°F and line an 8-inch pan with parchment paper.
+- Mash the bananas and stir in the peanut butter.
+- Stir in the oats, chocolate chips and cinnamon.
+- Press the mixture into the pan.
+- Bake until golden at the edges, about 25 minutes. {1500}
+- Cool for 15 minutes, then cut into six bars. {P900}
+~ Wrap the bars one by one and freeze some for later.
+^ Use raisins in place of chocolate chips.
+
+@ov_stuffed_peppers|Bean and Rice Stuffed Peppers|dinner|oven,microwave?|2|10|35|0|6|stuffed bell peppers
+= Bell peppers filled with rice, beans and cheddar.
++ 2 red bell peppers, halved and seeded|bell_pepper|300
++ 1 cup cooked rice|rice_pouch|158
++ 1/2 can black beans, drained|black_beans|125
++ 1/2 cup salsa|salsa|130
++ 1/2 cup shredded cheddar|cheddar|56
+- Heat the oven to 375°F.
+- Put the pepper halves cut side up in a baking dish.
+- Mix the rice, beans and salsa, and spoon it into the peppers.
+- Cover with foil and bake for 25 minutes. {1500}
+- Uncover, add the cheddar and bake until it melts, about 10 minutes. {600}
+~ Trim a thin slice off the round side of each pepper so it sits flat.
+^ Leave out the cheddar for a vegan version.
+
+@ov_zucchini_pizza|English Muffin Pizzas|lunch,snack,dinner|oven/airFryer|2|6|10|0|4|english muffin pizza
+= Four small pizzas with zucchini and mozzarella.
++ 2 whole-wheat English muffins, split|english_muffin|132
++ 1/2 cup marinara sauce|marinara|128
++ 1/2 zucchini, sliced thin|zucchini|100
++ 3/4 cup shredded mozzarella|mozzarella|84
++ 1/2 teaspoon dried oregano|oregano|0.5
+- Heat the oven to 425°F, or an air fryer to 370°F.
+- Spread the marinara over the muffin halves.
+- Top with the zucchini, mozzarella and oregano.
+- Cook until the cheese is browned, about 10 minutes in the oven or 6 minutes in the air fryer. {600}
+~ Slice the zucchini as thin as you can so it softens in time.
+^ Use bagels in place of English muffins.
+
+@ov_salmon_sweet_potato|Roasted Salmon and Sweet Potato|dinner|oven|2|8|32|0|6|roasted salmon sweet potato
+= Salmon fillets over roasted sweet potato.
++ 2 salmon fillets, about 5 ounces each|salmon_raw|284
++ 2 medium sweet potatoes, cubed|sweet_potato|360
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1 teaspoon paprika|paprika|2.3
++ 1/4 teaspoon salt|salt|1.5
++ 1 tablespoon lemon juice|lemon_juice|15
+- Heat the oven to 425°F.
+- Toss the sweet potatoes with the oil, paprika and half the salt on a sheet pan.
+- Roast for 20 minutes. {1200}
+- Add the salmon to the pan and sprinkle with the rest of the salt.
+- Roast until the thickest part of the salmon reads 145°F, about 12 minutes. {720}
+- Pour over the lemon juice.
+~ Frozen fillets cost less. Thaw them in the fridge overnight.
+^ Use chickpeas in place of salmon.
+
+@st_kimchi_rice|Kimchi Fried Rice|dinner,lunch|stovetop|1|5|9|0|5|kimchi fried rice egg
+= Fried rice with kimchi and a firm-cooked egg.
++ 1 cup cooked rice, chilled|rice_pouch|158
++ 1/2 cup kimchi, chopped|kimchi|75
++ 1 large egg|egg|50
++ 2 teaspoons canola oil|canola_oil|9
++ 2 teaspoons soy sauce|soy_sauce|10
++ 1 teaspoon sesame oil|sesame_oil|4.5
+- Heat half the canola oil in a skillet over medium-high heat.
+- Cook the kimchi for 2 minutes. {120}
+- Add the rice and soy sauce, and cook until the rice starts to crisp, about 4 minutes. {240}
+- Move the rice to a bowl and stir in the sesame oil.
+- Add the rest of the canola oil and fry the egg until the white and yolk are firm, about 3 minutes. {180}
+- Set the egg on the rice.
+~ Many kimchi brands contain fish or shrimp. Read the label if you avoid them.
+^ Use tofu in place of egg.
+
+@st_cabbage_egg_noodles|Buttered Cabbage and Noodles|dinner|stovetop|2|6|24|0|6|cabbage and noodles haluski
+= Soft cabbage and pasta with butter and black pepper.
++ 6 ounces short pasta|pasta|170
++ 4 cups sliced cabbage|cabbage|280
++ 1 onion, sliced|onion|110
++ 2 tablespoons butter|butter|28
++ 1/2 teaspoon black pepper|pepper|1.1
++ 1/2 teaspoon salt|salt|3
+- Cook the pasta as the box directs, then drain. {600}
+- Melt the butter in a large skillet over medium heat.
+- Cook the cabbage and onion until soft and golden, about 14 minutes, stirring often. {840}
+- Stir in the pasta, salt and pepper.
+~ Cook the pasta and cabbage at the same time to save 10 minutes.
+^ Use olive oil in place of butter for a vegan version.
+
+@st_bean_soup_kidney|Tomato, Bean and Pasta Soup|dinner,lunch|stovetop|4|8|24|0|7|minestrone soup
+= A minestrone-style soup that feeds four.
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1 onion, diced|onion|110
++ 2 carrots, diced|carrot|122
++ 2 celery stalks, diced|celery|80
++ 1 can diced tomatoes|tomato_can|411
++ 1 can kidney beans, drained|kidney_beans|250
++ 5 cups vegetable broth|veg_broth|1190
++ 3/4 cup short pasta|pasta|75
++ 1 teaspoon dried oregano|oregano|1
+- Heat the oil in a pot over medium heat.
+- Cook the onion, carrots and celery until soft, about 8 minutes. {480}
+- Add the tomatoes, beans, broth and oregano, and bring to a boil.
+- Add the pasta and simmer until tender, about 12 minutes. {720}
+~ The pasta keeps absorbing broth. Add water when you reheat the soup.
+^ Use white beans in place of kidney beans.

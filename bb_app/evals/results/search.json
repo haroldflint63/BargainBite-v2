@@ -1,0 +1,142 @@
+{
+  "data": "Requests and answers written by the developer, not real students",
+  "queries": 40,
+  "recipes": 100,
+  "results": {
+    "Every word must match (before)": {
+      "recall_at_5": 0.35,
+      "mrr": 0.35,
+      "ndcg_at_5": 0.35,
+      "median_ms": 0,
+      "found_nothing_right": [
+        "shakshuka",
+        "garbanzo beans",
+        "mashed spuds",
+        "daal",
+        "porridge",
+        "tabbouleh",
+        "french fries but healthier",
+        "veggie burger",
+        "milkshake",
+        "something sweet with chocolate",
+        "indian food",
+        "mexican dinner",
+        "italian comfort food",
+        "asian noodles",
+        "hot soup when I am sick",
+        "fish for dinner",
+        "breakfast I can make the night before",
+        "finger food to share while watching a game",
+        "eggs in the microwave",
+        "only have a kettle",
+        "big batch to feed roommates",
+        "red meat",
+        "baked dessert in a cup",
+        "use up canned black beans",
+        "crunchy snack without cooking",
+        "stir fry with chicken"
+      ]
+    },
+    "BM25 keywords (offline fallback)": {
+      "recall_at_5": 0.524,
+      "mrr": 0.543,
+      "ndcg_at_5": 0.516,
+      "median_ms": 0,
+      "found_nothing_right": [
+        "shakshuka",
+        "garbanzo beans",
+        "mashed spuds",
+        "daal",
+        "porridge",
+        "tabbouleh",
+        "french fries but healthier",
+        "veggie burger",
+        "milkshake",
+        "indian food",
+        "mexican dinner",
+        "italian comfort food",
+        "fish for dinner",
+        "finger food to share while watching a game",
+        "red meat",
+        "baked dessert in a cup"
+      ]
+    },
+    "Meaning (in the app)": {
+      "recall_at_5": 0.858,
+      "mrr": 0.946,
+      "ndcg_at_5": 0.86,
+      "median_ms": 143,
+      "found_nothing_right": []
+    },
+    "Meaning merged with keywords": {
+      "recall_at_5": 0.823,
+      "mrr": 0.804,
+      "ndcg_at_5": 0.777,
+      "median_ms": 0,
+      "found_nothing_right": [
+        "garbanzo beans",
+        "fish for dinner",
+        "red meat"
+      ]
+    },
+    "Merged, then reranked": {
+      "recall_at_5": 0.797,
+      "mrr": 0.766,
+      "ndcg_at_5": 0.735,
+      "median_ms": 154,
+      "found_nothing_right": [
+        "shakshuka",
+        "garbanzo beans",
+        "french fries but healthier"
+      ]
+    }
+  },
+  "exclusions": {
+    "Written by the developer": {
+      "requests": 20,
+      "whole_request_by_meaning": {
+        "shown": 100,
+        "broken": 68,
+        "requests_affected": 19
+      },
+      "whole_request_by_words": {
+        "shown": 99,
+        "broken": 58,
+        "requests_affected": 17
+      },
+      "in_the_app": {
+        "shown": 100,
+        "broken": 0,
+        "requests_affected": 0
+      },
+      "in_the_app_offline": {
+        "shown": 74,
+        "broken": 0,
+        "requests_affected": 0
+      }
+    },
+    "Written by a language model": {
+      "requests": 60,
+      "whole_request_by_meaning": {
+        "shown": 300,
+        "broken": 163,
+        "requests_affected": 49
+      },
+      "whole_request_by_words": {
+        "shown": 247,
+        "broken": 121,
+        "requests_affected": 39
+      },
+      "in_the_app": {
+        "shown": 300,
+        "broken": 0,
+        "requests_affected": 0
+      },
+      "in_the_app_offline": {
+        "shown": 146,
+        "broken": 0,
+        "requests_affected": 0
+      }
+    }
+  }
+}

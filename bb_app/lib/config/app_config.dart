@@ -5,7 +5,7 @@
 /// the server: see `api/ai/[provider].mjs`.
 ///
 /// Example:
-///   flutter run --dart-define=AI_PROXY_URL=https://example.com/api/ai
+///   flutter run --dart-define=AI_PROXY_URL=http://localhost:8080/api/ai
 library;
 
 import 'package:flutter/foundation.dart';
@@ -22,6 +22,12 @@ class AppConfig {
     if (_aiProxyOverride.isNotEmpty) return _aiProxyOverride;
     return kIsWeb && kReleaseMode ? '${Uri.base.origin}/api/ai' : '';
   }
+
+  /// Base URL of the campus data API (`api/campus`), or empty when there is
+  /// none. It is deployed next to the AI proxy.
+  static String get campusApiUrl => aiProxyUrl.isEmpty
+      ? ''
+      : aiProxyUrl.replaceFirst(RegExp(r'/ai/?$'), '/campus');
 
   // Supabase — managed Postgres + auth + realtime (https://supabase.com).
   static const String supabaseUrl = String.fromEnvironment(

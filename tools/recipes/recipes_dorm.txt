@@ -1,0 +1,947 @@
+# Recipes that need no stove or oven. See tools/recipes/README.md for the format.
+
+@r_protein_burrito|Microwave Bean and Rice Burrito|lunch,dinner|microwave|1|3|2|0|3|bean burrito
+= Black beans, rice and melted cheese in a flour tortilla.
++ 1 large flour tortilla (10-inch)|flour_tortilla|70
++ 1/2 can black beans, drained|black_beans|125
++ 1/2 cup microwave rice|rice_pouch|79
++ 1/4 cup shredded cheddar|cheddar|28
++ 1 tablespoon hot sauce|hot_sauce|15|opt
+- Put the beans and rice in a microwave-safe bowl and cover it loosely.
+- Microwave until the beans are steaming hot, about 60 seconds. {60}
+- Lay the tortilla on a plate and spoon the beans and rice down the center.
+- Top with the cheddar and hot sauce.
+- Fold in the sides and roll the tortilla up tightly.
+- Microwave the burrito seam side down until the cheese melts, about 20 seconds. {20}
+~ Wrap the finished burrito in a paper towel if you are eating it on the way to class. Do not microwave foil.
+^ Use pinto beans or refried beans in place of black beans.
+
+@r_overnight_oats|Overnight Protein Oats|breakfast|fridge|1|5|0|360|3|overnight oats jar
+= Oats, milk and protein powder that thicken in the fridge while you sleep.
++ 1/2 cup rolled oats|oats|40
++ 3/4 cup 2% milk|milk|183
++ 1 scoop whey protein powder|whey|30
++ 1 tablespoon peanut butter|peanut_butter|16
++ 1/2 banana, sliced|banana|59
+- Put the oats, milk and protein powder in a jar with a lid.
+- Stir until no dry powder is left.
+- Stir in the peanut butter.
+- Close the jar and refrigerate for at least 6 hours. {P21600}
+- Top with the banana and eat cold.
+~ Slice the banana in the morning so it does not brown.
+^ Use soy milk in place of 2% milk.
+
+@r_rice_bowl|Soy-Garlic Chickpea Rice Bowl|lunch,dinner|microwave|2|3|3|0|3|chickpea rice bowl
+= Warm rice and chickpeas with soy sauce and garlic.
++ 1 pouch microwave rice (about 9 ounces)|rice_pouch|250
++ 1 can chickpeas, drained|chickpeas|250
++ 2 tablespoons soy sauce|soy_sauce|32
++ 1/2 teaspoon garlic powder|garlic_powder|1.5
++ 1 teaspoon sesame oil|sesame_oil|4.5|opt
+- Heat the rice in the microwave as the pouch directs, about 90 seconds. {90}
+- Tip the rice into a large microwave-safe bowl and add the chickpeas.
+- Stir in the soy sauce, garlic powder and sesame oil.
+- Microwave until steaming hot all the way through, about 90 seconds. {90}
+~ This makes two servings. Refrigerate the second one within 2 hours.
+^ Use canned chicken in place of the chickpeas.
+
+@r_mug_eggs|Microwave Mug Eggs|breakfast|microwave|1|2|2|0|2|scrambled eggs mug
+= Two scrambled eggs with cheddar, cooked in one mug.
++ 2 large eggs|egg|100
++ 1 tablespoon 2% milk|milk|15
++ 1 pinch salt|salt|0.4
++ 1 pinch black pepper|pepper|0.1
++ 2 tablespoons shredded cheddar|cheddar|14
+- Crack the eggs into a large microwave-safe mug.
+- Add the milk, salt and pepper, and beat with a fork until the color is even.
+- Microwave for 45 seconds. {45}
+- Stir, breaking up any set pieces.
+- Microwave in 15-second bursts until no liquid egg is left. {15}
+- Stir in the cheddar and rest for 30 seconds. {30}
+~ Fill the mug no more than halfway, because eggs puff up as they cook. A food thermometer should read 160°F.
+^ Leave out the cheddar for a dairy-free version, and use water in place of the milk.
+
+@r_ramen_upgrade|Kettle Ramen with Tofu and Spinach|lunch,dinner|kettle|1|4|0|5|3|ramen tofu spinach
+= Instant ramen with tofu and greens, made with boiling water.
++ 1 pack instant ramen|ramen|85
++ 1/3 block firm tofu, cubed small|tofu|115
++ 1 large handful baby spinach|spinach|30
++ 1 green onion, sliced|green_onion|15
++ 1 teaspoon sriracha|sriracha|6|opt
++ 2 cups water|water|475
+- Bring the water to a boil in the kettle.
+- Put the noodles, tofu and half the seasoning packet in a large heatproof bowl.
+- Pour the boiling water over the noodles until they are covered.
+- Cover the bowl with a plate and leave it until the noodles are soft, about 4 minutes. {P240}
+- Stir in the spinach and leave it until it wilts, about 1 minute. {P60}
+- Top with the green onion and sriracha.
+~ Half the seasoning packet still tastes full and cuts the salt. To add an egg, use one that is already hard-boiled: hot water poured from a kettle does not cook a raw egg reliably.
+^ Use shelled edamame that has been cooked already in place of the tofu.
+
+@r_smoothie|Banana Peanut Butter Protein Smoothie|breakfast,snack|blender|1|4|0|0|4|banana smoothie
+= Banana, peanut butter, milk and protein powder.
++ 1 banana|banana|118
++ 1 scoop whey protein powder|whey|30
++ 1 cup 2% milk|milk|244
++ 1 tablespoon peanut butter|peanut_butter|16
+- Peel the banana and break it into the blender.
+- Add the protein powder, milk and peanut butter.
+- Blend until smooth, about 30 seconds. {30}
+~ Freeze ripe bananas in pieces for a thicker smoothie.
+^ Use soy milk in place of 2% milk.
+
+@r_tuna_wrap|No-Cook Tuna Crunch Wrap|lunch|none|1|5|0|0|3|tuna wrap
+= Tuna, lettuce and crushed tortilla chips in a wrap.
++ 1 can tuna in water, drained|tuna|113
++ 1 tablespoon mayonnaise|mayo|14
++ 1 teaspoon lemon juice|lemon_juice|5
++ 1 large flour tortilla (10-inch)|flour_tortilla|70
++ 1 handful tortilla chips, crushed|tortilla_chips|14
++ 1 romaine leaf|romaine|28
+- Mix the tuna, mayonnaise and lemon juice in a bowl.
+- Lay the romaine on the tortilla and spread the tuna over it.
+- Scatter the crushed chips on top.
+- Roll the tortilla up tightly and cut it in half.
+~ Eat it soon after rolling so the chips stay crisp.
+^ Use plain Greek yogurt in place of the mayonnaise.
+
+@pbj_banana_roll|Peanut Butter Banana Roll-Up|breakfast,snack|none|1|3|0|0|1|peanut butter banana tortilla
+= A whole banana rolled in a peanut butter tortilla.
++ 1 large flour tortilla (10-inch)|flour_tortilla|70
++ 2 tablespoons peanut butter|peanut_butter|32
++ 1 banana|banana|118
++ 1 pinch cinnamon|cinnamon|0.4|opt
+- Spread the peanut butter over the tortilla.
+- Peel the banana and lay it along one edge.
+- Sprinkle with the cinnamon.
+- Roll the tortilla around the banana and slice it into rounds.
+~ Every ingredient keeps at room temperature, so no fridge is needed.
+^ Use tahini in place of peanut butter if you avoid peanuts. Tahini contains sesame.
+
+@chickpea_salad|Chickpea Lemon Salad|lunch|none|1|7|0|0|3|chickpea salad bowl
+= Chickpeas, cucumber and tomato with olive oil and lemon.
++ 1/2 can chickpeas, drained|chickpeas|125
++ 1/2 cucumber, diced|cucumber|150
++ 1 tomato, diced|tomato|123
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1 tablespoon lemon juice|lemon_juice|15
++ 1 pinch salt|salt|0.6
++ 1 pinch dried oregano|oregano|0.3|opt
+- Put the chickpeas, cucumber and tomato in a bowl.
+- Add the olive oil, lemon juice, salt and oregano.
+- Toss until everything is coated.
+~ A sturdy plate and a small knife are enough; you do not need a cutting board.
+^ Use white beans in place of chickpeas.
+
+@tuna_white_bean|Tuna and White Bean Bowl|lunch|none|1|5|0|0|2|tuna white bean salad
+= A filling bowl from two cans and a lemon dressing.
++ 1 can tuna in water, drained|tuna|113
++ 1/2 can white beans, drained|white_beans|125
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1 tablespoon lemon juice|lemon_juice|15
++ 5 ripe olives, sliced|olives|22|opt
++ 1 pinch black pepper|pepper|0.2
+- Break the tuna into flakes in a bowl.
+- Add the beans, olive oil, lemon juice, olives and pepper.
+- Fold together gently until the beans are coated.
+~ Rinse the beans to wash off some of the salt.
+^ Use canned salmon in place of tuna.
+
+@salmon_crackers|Salmon Salad and Crackers|lunch,snack|none|1|5|0|0|2|salmon salad crackers
+= Canned salmon mixed with mustard and lemon, served on crackers.
++ 1/2 can pink salmon, drained|salmon_can|71
++ 1 tablespoon mayonnaise|mayo|14
++ 1 teaspoon yellow mustard|mustard|5
++ 1 teaspoon lemon juice|lemon_juice|5
++ 8 whole-wheat crackers|crackers_ww|32
+- Mash the salmon with the mayonnaise, mustard and lemon juice.
+- Spoon it onto the crackers.
+~ Refrigerate the rest of the salmon in a sealed container, not in the open can.
+^ Use tuna in place of salmon.
+
+@trail_mix|Dorm Trail Mix|snack|none|4|3|0|0|1|trail mix nuts raisins
+= Almonds, peanuts, raisins and chocolate in a jar.
++ 1/2 cup almonds|almonds|72
++ 1/2 cup roasted peanuts|peanuts|73
++ 1/2 cup raisins|raisins|73
++ 1/4 cup semisweet chocolate chips|chocolate_chips|42
+- Put everything in a jar with a lid.
+- Close the jar and shake to mix.
+~ Divide it into four small bags to carry between classes.
+^ Use sunflower seeds in place of the nuts for a nut-free mix, and check the labels for traces.
+
+@apple_pb_stack|Apple and Peanut Butter Stacks|snack|none|1|4|0|0|2|apple slices peanut butter
+= Crisp apple rounds with peanut butter and raisins.
++ 1 apple|apple|182
++ 2 tablespoons peanut butter|peanut_butter|32
++ 1 tablespoon raisins|raisins|9
+- Slice the apple across the core into rounds and push out the seeds.
+- Spread the peanut butter on the rounds.
+- Press the raisins into the peanut butter.
+~ Slice the apple just before eating so it stays crisp.
+^ Use a pear in place of the apple.
+
+@black_bean_corn_salsa|Black Bean and Corn Salad|lunch,snack|none|2|6|0|0|3|black bean corn salad
+= Two cans and some salsa, scooped up with chips.
++ 1 can black beans, drained|black_beans|250
++ 1 can corn, drained|corn_can|245
++ 1/2 cup salsa|salsa|130
++ 1 tablespoon lime juice|lime_juice|15
++ 2 ounces tortilla chips|tortilla_chips|56
+- Put the beans and corn in a bowl.
+- Stir in the salsa and lime juice.
+- Serve with the chips for scooping.
+~ This makes two servings. Refrigerate what you do not eat within 2 hours.
+^ Use pinto beans in place of black beans.
+
+@avocado_bean_toast|Avocado and White Bean Sandwich|lunch|none|1|5|0|0|3|avocado sandwich
+= Mashed avocado and beans between slices of whole-wheat bread.
++ 2 slices whole-wheat bread|bread_ww|64
++ 1/2 avocado|avocado|75
++ 1/4 can white beans, drained|white_beans|62
++ 1 teaspoon lemon juice|lemon_juice|5
++ 1 pinch salt|salt|0.4
+- Mash the avocado, beans, lemon juice and salt with a fork.
+- Spread the mash over one slice of bread.
+- Top with the second slice and cut the sandwich in half.
+~ Press plastic wrap onto the leftover avocado half to slow browning.
+^ Use hummus in place of the beans. Hummus contains sesame.
+
+@tropical_oat_cup|Pineapple Coconut Oat Cup|breakfast|none|1|3|0|15|2|oats pineapple coconut
+= Quick soaked oats made with canned fruit and its juice.
++ 1/2 cup rolled oats|oats|40
++ 1/2 cup canned pineapple in juice|pineapple|91
++ 1/2 cup water|water|118
++ 1 tablespoon unsweetened shredded coconut|coconut|5
++ 1 tablespoon chia seeds|chia|12
+- Put the oats, pineapple, water and chia seeds in a bowl or jar.
+- Stir until the chia seeds are spread evenly.
+- Leave until the oats are soft, about 15 minutes. {P900}
+- Top with the coconut.
+~ Use bottled water if your room has no sink.
+^ Use canned peaches in place of pineapple.
+
+@pb_oat_bites|No-Bake Peanut Butter Oat Bites|snack,breakfast,dessert|none|4|10|0|0|3|peanut butter oat energy balls
+= Eight small bites of oats, peanut butter and honey.
++ 1 cup rolled oats|oats|80
++ 1/2 cup peanut butter|peanut_butter|128
++ 1/4 cup honey|honey|84
++ 1/4 cup semisweet chocolate chips|chocolate_chips|42
+- Mix the peanut butter and honey until smooth.
+- Stir in the oats and chocolate chips.
+- Press and roll the mixture into eight balls.
+~ If the mixture crumbles, add a teaspoon of water and mix again.
+^ Use maple syrup in place of honey.
+
+@pita_pesto_chicken|Pesto Chicken Pita|lunch,dinner|none|1|5|0|0|2|chicken pesto pita
+= Canned chicken and pesto tucked in a pita with tomato.
++ 1 whole-wheat pita|pita|64
++ 1/2 can chicken breast, drained|chicken_can|99
++ 1 tablespoon jarred pesto|pesto|16
++ 1/2 tomato, sliced|tomato|60
+- Mix the chicken with the pesto.
+- Cut the pita in half and open the pockets.
+- Fill each half with chicken and tomato.
+~ Refrigerate the pesto jar once it is open.
+^ Use chickpeas in place of chicken.
+
+@graham_yogurtless_parfait|Peach and Graham Cup|snack,dessert|none|1|3|0|0|1|peach graham cracker dessert
+= Canned peaches over crushed graham crackers.
++ 3/4 cup canned peaches in juice|peaches|186
++ 2 graham cracker sheets, crushed|graham|28
++ 1 tablespoon almonds, chopped|almonds|9
+- Put the crushed graham crackers in a cup.
+- Spoon the peaches and a little of their juice on top.
+- Scatter with the almonds.
+~ Leave the crackers in large pieces so they keep some crunch.
+^ Use applesauce in place of peaches.
+
+@couscous_soak|Cold-Soaked Couscous Salad|lunch,dinner|none|1|6|0|30|3|couscous salad
+= Couscous that softens in cold water, with tomato and chickpeas.
++ 1/2 cup couscous|couscous|87
++ 1/2 cup water|water|118
++ 1/2 tomato, diced|tomato|60
++ 1/4 can chickpeas, drained|chickpeas|62
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1 tablespoon lemon juice|lemon_juice|15
++ 1 pinch salt|salt|0.8
+- Stir the couscous, water, lemon juice and salt together in a bowl.
+- Cover and leave until the couscous is tender, about 30 minutes. {P1800}
+- Fluff with a fork.
+- Stir in the tomato, chickpeas and olive oil.
+~ Fine couscous works best. If it is still firm, add a splash of water and wait 10 more minutes.
+^ Use white beans in place of chickpeas.
+
+@hummus_veggie_wrap|Hummus and Vegetable Wrap|lunch|fridge|1|6|0|0|2|hummus veggie wrap
+= Hummus, cucumber, carrot and spinach in a soft wrap.
++ 1 large flour tortilla (10-inch)|flour_tortilla|70
++ 1/4 cup hummus|hummus|62
++ 1/4 cucumber, sliced|cucumber|75
++ 1 small carrot, grated or sliced thin|carrot|50
++ 1 handful baby spinach|spinach|20
+- Spread the hummus over the tortilla.
+- Lay the cucumber, carrot and spinach across the middle.
+- Fold in the sides, roll it up and cut it in half.
+~ Pat the cucumber dry so the wrap does not go soggy.
+^ Use mashed avocado in place of hummus.
+
+@turkey_cheddar_wrap|Turkey and Cheddar Wrap|lunch|fridge|1|4|0|0|1|turkey wrap
+= A deli wrap with romaine and mustard.
++ 1 large flour tortilla (10-inch)|flour_tortilla|70
++ 3 ounces sliced turkey breast|turkey_deli|85
++ 1 ounce cheddar, sliced|cheddar|28
++ 1 romaine leaf|romaine|28
++ 2 teaspoons yellow mustard|mustard|10
+- Spread the mustard over the tortilla.
+- Layer on the turkey, cheddar and romaine.
+- Roll it up tightly and cut it in half.
+~ Keep the turkey refrigerated until you make the wrap.
+^ Use hummus in place of turkey and cheddar for a vegan wrap.
+
+@yogurt_parfait|Berry Yogurt Parfait|breakfast,snack|fridge|1|3|0|0|2|yogurt parfait berries granola
+= Greek yogurt with strawberries and granola.
++ 3/4 cup plain nonfat Greek yogurt|greek_yogurt|170
++ 3/4 cup strawberries, sliced|strawberries|125
++ 1/4 cup granola|granola|30
++ 2 teaspoons honey|honey|14
+- Spoon half the yogurt into a glass.
+- Add half the strawberries and granola.
+- Repeat with the rest and drizzle with the honey.
+~ Add the granola just before eating so it stays crunchy.
+^ Use thawed frozen blueberries in place of strawberries.
+
+@cottage_peach_bowl|Cottage Cheese and Peach Bowl|breakfast,snack|fridge|1|3|0|0|1|cottage cheese peaches
+= A high-protein bowl with peaches and walnuts.
++ 1 cup low-fat cottage cheese|cottage_cheese|226
++ 1/2 cup canned peaches in juice, drained|peaches|124
++ 2 tablespoons walnuts|walnuts|15
++ 1 pinch cinnamon|cinnamon|0.4|opt
+- Spoon the cottage cheese into a bowl.
+- Top with the peaches, walnuts and cinnamon.
+~ Save the peach juice for a smoothie.
+^ Use pineapple in place of peaches.
+
+@chia_pudding|Cocoa Chia Pudding|breakfast,snack,dessert|fridge|1|4|0|240|2|chocolate chia pudding
+= Chia seeds and cocoa that set into a spoonable pudding.
++ 3 tablespoons chia seeds|chia|36
++ 3/4 cup unsweetened soy milk|soy_milk|182
++ 1 tablespoon unsweetened cocoa powder|cocoa|5
++ 1 tablespoon maple syrup|maple|20
+- Whisk the cocoa and maple syrup with a splash of the soy milk until smooth.
+- Stir in the rest of the soy milk and the chia seeds.
+- Wait 5 minutes and stir again to break up clumps. {P300}
+- Cover and refrigerate until thick, about 4 hours. {P14400}
+~ The second stir is what keeps the seeds from clumping.
+^ Use 2% milk in place of soy milk.
+
+@apple_overnight_oats|Apple Cinnamon Overnight Oats|breakfast|fridge|1|6|0|360|3|apple cinnamon overnight oats
+= Oats and yogurt with grated apple.
++ 1/2 cup rolled oats|oats|40
++ 1/2 cup 2% milk|milk|122
++ 1/4 cup plain nonfat Greek yogurt|greek_yogurt|57
++ 1/2 apple, chopped small|apple|91
++ 1/2 teaspoon cinnamon|cinnamon|1.3
++ 2 teaspoons maple syrup|maple|13
+- Put everything in a jar with a lid.
+- Stir until the oats are wet.
+- Close the jar and refrigerate for at least 6 hours. {P21600}
+~ Make two jars at once to cover two mornings.
+^ Use soy milk in place of the milk and yogurt.
+
+@greek_salad_box|Greek Salad Box|lunch|fridge|1|8|0|0|3|greek salad feta
+= Cucumber, tomato, olives, feta and chickpeas.
++ 1/2 cucumber, diced|cucumber|150
++ 1 tomato, diced|tomato|123
++ 1/4 cup feta, crumbled|feta|38
++ 6 ripe olives|olives|26
++ 1/4 can chickpeas, drained|chickpeas|62
++ 1 tablespoon olive oil|olive_oil|13.5
++ 2 teaspoons cider vinegar|vinegar|10
++ 1 pinch dried oregano|oregano|0.3
+- Put the cucumber, tomato, olives and chickpeas in a container.
+- Add the olive oil, vinegar and oregano, and toss.
+- Scatter the feta on top.
+~ Keep the box cold until lunch. Cold food should not sit out for more than 2 hours.
+^ Leave out the feta for a vegan salad.
+
+@tofu_cucumber_bowl|Cold Tofu and Cucumber Bowl|lunch,dinner|fridge|1|6|0|0|2|cold tofu soy cucumber
+= Chilled tofu with soy sauce, sesame oil and green onion.
++ 1/2 block firm tofu, cubed|tofu|175
++ 1/2 cucumber, sliced|cucumber|150
++ 1 tablespoon soy sauce|soy_sauce|16
++ 1 teaspoon sesame oil|sesame_oil|4.5
++ 1 green onion, sliced|green_onion|15
++ 1 teaspoon sriracha|sriracha|6|opt
+- Drain the tofu and cut it into cubes.
+- Put the tofu and cucumber in a bowl.
+- Pour over the soy sauce, sesame oil and sriracha.
+- Scatter with the green onion.
+~ Cover leftover tofu with fresh water and refrigerate it.
+^ Use white beans in place of tofu.
+
+@caprese_pita|Tomato, Mozzarella and Pesto Pita|lunch|fridge|1|5|0|0|1|caprese sandwich
+= A cold pita with pesto, tomato and mozzarella.
++ 1 whole-wheat pita|pita|64
++ 1 tablespoon jarred pesto|pesto|16
++ 1 tomato, sliced|tomato|123
++ 1/3 cup shredded mozzarella|mozzarella|37
+- Cut the pita in half and open the pockets.
+- Spread the pesto inside.
+- Fill with the tomato and mozzarella.
+~ Salt the tomato slices lightly if your pesto is mild.
+^ Use hummus in place of pesto to avoid tree nuts. Hummus contains sesame.
+
+@bagel_cream_cheese_cucumber|Cucumber Cream Cheese Bagel|breakfast,lunch|fridge|1|4|0|0|1|bagel cream cheese cucumber
+= A bagel with cream cheese, cucumber and black pepper.
++ 1 bagel, split|bagel|95
++ 2 tablespoons cream cheese|cream_cheese|29
++ 1/4 cucumber, sliced thin|cucumber|75
++ 1 pinch black pepper|pepper|0.2
+- Spread the cream cheese over both bagel halves.
+- Layer on the cucumber and sprinkle with the pepper.
+~ Add canned salmon for extra protein.
+^ Use hummus in place of cream cheese.
+
+@romaine_chicken_caesarish|Chicken Romaine Bowl|lunch,dinner|fridge|1|7|0|0|2|chicken romaine salad
+= Romaine and cooked chicken with a yogurt and parmesan dressing.
++ 3 cups romaine, torn|romaine|141
++ 4 ounces cooked chicken breast, sliced|chicken_cooked|113
++ 2 tablespoons plain nonfat Greek yogurt|greek_yogurt|30
++ 1 tablespoon lemon juice|lemon_juice|15
++ 2 tablespoons grated parmesan|parmesan|10
++ 1 slice whole-wheat bread, torn|bread_ww|32
+- Mix the yogurt, lemon juice and half the parmesan in a large bowl.
+- Add the romaine and toss until the leaves are coated.
+- Top with the chicken, bread and the rest of the parmesan.
+~ Buy the chicken already cooked and keep it refrigerated.
+^ Use chickpeas in place of chicken.
+
+@egg_salad_sandwich|Egg Salad Sandwich|lunch|fridge|1|6|0|0|3|egg salad sandwich
+= Chopped hard-boiled eggs with mustard on whole-wheat bread.
++ 2 hard-boiled eggs, peeled (buy them cooked)|egg|100
++ 1 tablespoon mayonnaise|mayo|14
++ 1 teaspoon yellow mustard|mustard|5
++ 1 celery stalk, diced|celery|40
++ 2 slices whole-wheat bread|bread_ww|64
+- Mash the eggs with a fork.
+- Stir in the mayonnaise, mustard and celery.
+- Spread the egg salad over one slice of bread and top with the other.
+~ Many stores sell eggs already hard-boiled. Keep them cold until you use them.
+^ Use mashed chickpeas in place of the eggs.
+
+@kettle_couscous|Kettle Couscous with Chickpeas|lunch,dinner|kettle|1|4|0|5|2|couscous chickpeas
+= Fluffy couscous made with boiling water, chickpeas and cumin.
++ 1/2 cup couscous|couscous|87
++ 1/2 cup water|water|118
++ 1/2 can chickpeas, drained|chickpeas|125
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1/2 teaspoon ground cumin|cumin|1
++ 1 pinch salt|salt|0.8
++ 1 tablespoon raisins|raisins|9|opt
+- Bring the water to a boil in the kettle.
+- Put the couscous, cumin, salt and raisins in a heatproof bowl.
+- Pour over the boiling water, stir once and cover with a plate.
+- Leave until the water is absorbed, about 5 minutes. {P300}
+- Fluff with a fork and stir in the chickpeas and olive oil.
+~ Rinse the chickpeas with hot tap water first if you want them warm.
+^ Use bulgur in place of couscous and wait about 20 minutes.
+
+@kettle_oatmeal|Kettle Oatmeal with Banana|breakfast|kettle|1|3|0|5|2|oatmeal banana bowl
+= Oats steeped in boiling water with banana and peanut butter.
++ 1/2 cup rolled oats|oats|40
++ 1 cup water|water|237
++ 1/2 banana, sliced|banana|59
++ 1 tablespoon peanut butter|peanut_butter|16
++ 1 pinch cinnamon|cinnamon|0.4|opt
+- Bring the water to a boil in the kettle.
+- Put the oats in a heatproof bowl and pour over the water.
+- Cover and leave until the oats are soft, about 5 minutes. {P300}
+- Stir in the peanut butter and top with the banana and cinnamon.
+~ Use a little less water for thicker oatmeal.
+^ Use raisins in place of the banana.
+
+@kettle_mash|Loaded Potato Mash Bowl|dinner,lunch|kettle|1|4|0|2|3|loaded mashed potatoes bowl
+= Instant mash with cheddar, beans and green onion.
++ 2/3 cup instant potato flakes|potato_flakes|40
++ 3/4 cup water|water|178
++ 1/2 cup canned baked beans|baked_beans|127
++ 1/4 cup shredded cheddar|cheddar|28
++ 1 green onion, sliced|green_onion|15
+- Bring the water to a boil in the kettle.
+- Pour it into a heatproof bowl and stir in the potato flakes with a fork.
+- Leave until thick, about 1 minute. {P60}
+- Stir in the cheddar until it melts.
+- Top with the baked beans and green onion.
+~ Canned baked beans are already cooked, so they are fine at room temperature straight from a new can.
+^ Leave out the cheddar for a vegan bowl. Some brands of potato flakes contain milk, so read the label.
+
+@kettle_miso_noodles|Miso Rice Noodle Bowl|lunch,dinner|kettle|1|6|0|8|3|miso noodle soup tofu
+= Thin rice noodles in miso broth with tofu and spinach.
++ 2 ounces thin rice noodles|rice_noodles|57
++ 2 cups water|water|475
++ 1 tablespoon miso paste|miso|17
++ 1/3 block firm tofu, cubed small|tofu|115
++ 1 large handful baby spinach|spinach|30
++ 1 teaspoon soy sauce|soy_sauce|5
+- Bring the water to a boil in the kettle.
+- Put the noodles in a large heatproof bowl and cover them with half the water.
+- Leave until the noodles are soft, about 6 minutes, then drain. {P360}
+- Bring the rest of the water back to a boil.
+- Whisk the miso and soy sauce with the hot water in a cup.
+- Pour the broth over the noodles, tofu and spinach, and leave until the spinach wilts, about 2 minutes. {P120}
+~ Thin vermicelli softens in hot water. Thick rice noodles usually need a stove.
+^ Use cooked chicken in place of tofu.
+
+@kettle_bulgur_tabbouleh|Kettle Bulgur Salad|lunch|kettle|2|8|0|25|3|tabbouleh bulgur salad
+= Bulgur steeped in boiling water with tomato, cucumber and lemon.
++ 3/4 cup fine or medium bulgur|bulgur|105
++ 1 cup water|water|237
++ 1 tomato, diced|tomato|123
++ 1/2 cucumber, diced|cucumber|150
++ 2 tablespoons olive oil|olive_oil|27
++ 2 tablespoons lemon juice|lemon_juice|30
++ 1/4 teaspoon salt|salt|1.5
+- Bring the water to a boil in the kettle.
+- Put the bulgur and salt in a heatproof bowl and pour over the water.
+- Cover and leave until tender, about 25 minutes. {P1500}
+- Drain off any water that is left.
+- Stir in the tomato, cucumber, olive oil and lemon juice.
+~ This makes two servings and tastes good cold.
+^ Use couscous in place of bulgur and wait 5 minutes.
+
+@kettle_tomato_couscous_soup|Tomato Couscous Soup|lunch,dinner|kettle|1|4|0|6|3|tomato soup couscous
+= Marinara, broth and couscous turned into a quick soup.
++ 1/2 cup marinara sauce|marinara|128
++ 1 1/2 cups water|water|355
++ 3 tablespoons couscous|couscous|33
++ 1/4 can white beans, drained|white_beans|62
++ 1 tablespoon grated parmesan|parmesan|5|opt
+- Bring the water to a boil in the kettle.
+- Put the marinara, couscous and beans in a large heatproof bowl.
+- Pour over the boiling water and stir.
+- Cover and leave until the couscous is soft, about 6 minutes. {P360}
+- Top with the parmesan.
+~ Let the marinara reach room temperature first so the soup stays hot.
+^ Leave out the parmesan for a vegan soup.
+
+@kettle_peanut_ramen|Peanut Ramen|lunch,dinner|kettle|1|4|0|4|3|peanut noodles
+= Drained ramen noodles in a peanut and soy sauce.
++ 1 pack instant ramen, noodles only|ramen|75
++ 2 cups water|water|475
++ 2 tablespoons peanut butter|peanut_butter|32
++ 1 tablespoon soy sauce|soy_sauce|16
++ 1 teaspoon sriracha|sriracha|6|opt
++ 1 green onion, sliced|green_onion|15
+- Bring the water to a boil in the kettle.
+- Put the noodles in a large heatproof bowl and cover them with the water.
+- Cover and leave until soft, about 4 minutes. {P240}
+- Save 3 tablespoons of the hot water, then drain the rest.
+- Stir the peanut butter, soy sauce and sriracha into the saved water until smooth.
+- Toss the noodles in the sauce and top with the green onion.
+~ Do not use the seasoning packet. The soy sauce brings enough salt.
+^ Use tahini in place of peanut butter.
+
+@kettle_curry_lentil_cup|Curried Chickpea Couscous Cup|lunch|kettle|1|3|0|6|2|curry couscous cup
+= A pack-ahead cup: add boiling water when you are ready to eat.
++ 1/3 cup couscous|couscous|58
++ 1 teaspoon curry powder|curry_powder|2
++ 1/4 cup frozen peas, thawed|peas_frozen|34
++ 1/4 can chickpeas, drained|chickpeas|62
++ 2/3 cup water|water|158
++ 1 pinch salt|salt|0.8
+- Put everything except the water in a large heatproof cup or jar.
+- Bring the water to a boil in the kettle and pour it into the cup.
+- Stir, cover and leave until the couscous is soft, about 6 minutes. {P360}
+~ Mix the dry ingredients the night before. Add the peas and chickpeas in the morning.
+^ Use canned corn in place of peas.
+
+@mw_baked_potato|Microwave Baked Potato with Beans|lunch,dinner|microwave|1|3|8|2|3|baked potato beans cheese
+= A fluffy potato topped with warm beans and cheddar.
++ 1 medium russet potato|potato|213
++ 1/2 cup canned baked beans|baked_beans|127
++ 1/4 cup shredded cheddar|cheddar|28
+- Scrub the potato and prick it all over with a fork.
+- Microwave on a plate for 4 minutes. {240}
+- Turn the potato over and microwave until a fork slides into the center, about 3 minutes. {180}
+- Rest for 2 minutes. {P120}
+- Microwave the beans in a covered bowl until steaming, about 60 seconds. {60}
+- Split the potato and top with the beans and cheddar.
+~ Do not skip the pricking. Steam needs a way out.
+^ Use chili beans or salsa in place of baked beans.
+
+@mw_sweet_potato|Black Bean Sweet Potato|lunch,dinner|microwave|1|4|7|0|3|stuffed sweet potato black beans
+= A sweet potato filled with black beans, salsa and yogurt.
++ 1 medium sweet potato|sweet_potato|180
++ 1/2 can black beans, drained|black_beans|125
++ 1/4 cup salsa|salsa|65
++ 2 tablespoons plain nonfat Greek yogurt|greek_yogurt|30|opt
+- Scrub the sweet potato and prick it all over with a fork.
+- Microwave until a fork slides into the center, 5 to 7 minutes, turning it once. {360}
+- Microwave the beans in a covered bowl until steaming, about 45 seconds. {45}
+- Split the sweet potato and fill it with the beans.
+- Top with the salsa and yogurt.
+~ Large sweet potatoes take longer. Add 1 minute at a time.
+^ Leave out the yogurt for a vegan meal.
+
+@mw_quesadilla|Microwave Bean Quesadilla|lunch,snack|microwave|1|3|1|0|2|bean quesadilla
+= A soft quesadilla with refried beans and cheddar.
++ 1 large flour tortilla (10-inch)|flour_tortilla|70
++ 1/3 cup canned refried beans|refried_beans|80
++ 1/3 cup shredded cheddar|cheddar|37
++ 2 tablespoons salsa|salsa|32
+- Spread the beans over half of the tortilla on a plate.
+- Sprinkle the cheddar over the beans and fold the tortilla in half.
+- Microwave until the cheese melts, about 60 seconds. {60}
+- Cut it into wedges and serve with the salsa.
+~ A microwave quesadilla is soft, not crisp. Use a skillet if you want crunch.
+^ Use black beans mashed with a fork in place of refried beans.
+
+@mw_mac_cheese|Mug Mac and Cheese|lunch,dinner|microwave|1|3|7|0|3|mac and cheese mug
+= Pasta cooked in a mug with cheddar and milk.
++ 1/2 cup small elbow pasta|pasta|57
++ 2/3 cup water|water|158
++ 2 tablespoons 2% milk|milk|30
++ 1/3 cup shredded cheddar|cheddar|37
++ 1 pinch black pepper|pepper|0.2
+- Put the pasta and water in a very large microwave-safe mug or bowl.
+- Microwave for 2 minutes and stir. {120}
+- Repeat until the pasta is tender and most of the water is gone, about 4 more minutes. {240}
+- Stir in the milk and cheddar.
+- Microwave until the cheese melts, about 30 seconds, and stir. {30}
+- Sprinkle with the pepper.
+~ Stand the mug on a plate. Pasta water can boil over.
+^ Add frozen peas with the milk for a vegetable.
+
+@mw_egg_fried_rice|Microwave Egg Fried Rice|lunch,dinner|microwave|1|4|4|0|3|egg fried rice
+= Rice, egg and mixed vegetables in one bowl.
++ 1 cup microwave rice|rice_pouch|158
++ 1/2 cup frozen mixed vegetables|mixed_veg|70
++ 1 large egg|egg|50
++ 1 tablespoon soy sauce|soy_sauce|16
++ 1 teaspoon sesame oil|sesame_oil|4.5
+- Put the rice and vegetables in a large microwave-safe bowl and cover loosely.
+- Microwave until hot, about 2 minutes. {120}
+- Beat the egg in a cup and stir it through the hot rice.
+- Microwave in 30-second bursts, stirring between each, until no liquid egg is left. {30}
+- Stir in the soy sauce and sesame oil.
+~ Stirring between bursts cooks the egg evenly.
+^ Use edamame in place of egg.
+
+@mw_broccoli_cheddar_rice|Broccoli Cheddar Rice|dinner,lunch|microwave|1|3|5|0|3|broccoli cheddar rice
+= Rice and broccoli in melted cheddar.
++ 1 cup microwave rice|rice_pouch|158
++ 1 cup frozen broccoli|broccoli_frozen|110
++ 1/3 cup shredded cheddar|cheddar|37
++ 2 tablespoons 2% milk|milk|30
+- Put the broccoli in a microwave-safe bowl with 1 tablespoon of water and cover loosely.
+- Microwave until hot all the way through, about 3 minutes. {180}
+- Drain, then stir in the rice, cheddar and milk.
+- Microwave until steaming, about 90 seconds, and stir. {90}
+~ Follow the time on the broccoli bag if it differs.
+^ Add canned chicken for more protein.
+
+@mw_chili|Two-Bean Microwave Chili|dinner,lunch|microwave|2|5|6|0|4|bean chili bowl
+= Kidney beans, black beans and tomatoes with chili powder.
++ 1/2 can kidney beans, drained|kidney_beans|125
++ 1/2 can black beans, drained|black_beans|125
++ 1/2 can diced tomatoes|tomato_can|205
++ 1/2 cup canned corn, drained|corn_can|82
++ 2 teaspoons chili powder|chili_powder|5
++ 1/2 teaspoon ground cumin|cumin|1
+- Put everything in a large microwave-safe bowl and stir.
+- Cover loosely and microwave for 3 minutes. {180}
+- Stir, then microwave until bubbling at the edges, about 3 minutes. {180}
+~ Use canned beans here, not dried ones. Raw kidney beans must be boiled before they are safe to eat.
+^ Top with cheddar or tortilla chips.
+
+@mw_pizza_pita|Microwave Pita Pizza|lunch,snack|microwave|1|3|1|0|1|pita pizza
+= A soft pita with marinara, mozzarella and oregano.
++ 1 whole-wheat pita|pita|64
++ 3 tablespoons marinara sauce|marinara|48
++ 1/3 cup shredded mozzarella|mozzarella|37
++ 1 pinch dried oregano|oregano|0.3
+- Put the pita on a microwave-safe plate and spread the marinara over it.
+- Top with the mozzarella and oregano.
+- Microwave until the cheese bubbles, about 60 seconds. {60}
+~ Set the pita on a paper towel to keep the bottom from getting damp.
+^ Add olives or sliced bell pepper.
+
+@mw_oatmeal_blueberry|Blueberry Microwave Oatmeal|breakfast|microwave|1|2|2|1|2|blueberry oatmeal
+= Creamy oats with blueberries and walnuts.
++ 1/2 cup rolled oats|oats|40
++ 1 cup 2% milk|milk|244
++ 1/3 cup frozen blueberries|blueberries_frozen|50
++ 2 tablespoons walnuts|walnuts|15
++ 1 teaspoon maple syrup|maple|7
+- Stir the oats and milk together in a large microwave-safe bowl.
+- Microwave until thick, about 2 minutes, watching for boil-over. {120}
+- Stir in the blueberries and rest for 1 minute. {P60}
+- Top with the walnuts and maple syrup.
+~ Use a bowl that is twice as tall as the oats, because milk foams.
+^ Use soy milk in place of 2% milk.
+
+@mw_tuna_melt|Microwave Tuna Melt|lunch|microwave|1|4|1|0|2|tuna melt open sandwich
+= An open sandwich with tuna and melted cheddar.
++ 1 can tuna in water, drained|tuna|113
++ 1 tablespoon mayonnaise|mayo|14
++ 1 celery stalk, diced|celery|40|opt
++ 2 slices whole-wheat bread|bread_ww|64
++ 1/4 cup shredded cheddar|cheddar|28
+- Mix the tuna, mayonnaise and celery.
+- Spread it over the bread on a microwave-safe plate.
+- Top with the cheddar.
+- Microwave until the cheese melts, about 45 seconds. {45}
+~ Toast the bread first if your hall has a shared toaster.
+^ Use canned salmon in place of tuna.
+
+@mw_pesto_pasta_peas|Pesto Pasta with Peas|lunch,dinner|microwave|1|3|10|0|4|pesto pasta peas
+= Bowl-cooked pasta with pesto and green peas.
++ 1 cup short pasta|pasta|85
++ 2 cups water|water|475
++ 1/2 cup frozen peas|peas_frozen|67
++ 2 tablespoons jarred pesto|pesto|32
+- Put the pasta and water in a large, deep microwave-safe bowl.
+- Microwave for the time on the pasta box plus 2 minutes, stirring halfway, until tender. {600}
+- Stir in the peas for the last 2 minutes. {120}
+- Drain carefully and stir in the pesto.
+~ The bowl will be very hot. Use oven mitts or a folded towel.
+^ Use marinara in place of pesto to avoid tree nuts and milk.
+
+@mw_lentil_dal|Red Lentil Dal|dinner,lunch|microwave|2|5|15|2|5|red lentil dal
+= Soft red lentils with curry powder and coconut milk.
++ 1/2 cup dried red lentils, rinsed|red_lentils|96
++ 1 1/2 cups water|water|355
++ 1/4 cup canned coconut milk|coconut_milk|56
++ 1 1/2 teaspoons curry powder|curry_powder|3
++ 1/4 teaspoon garlic powder|garlic_powder|0.8
++ 1/4 teaspoon salt|salt|1.5
++ 1 cup microwave rice|rice_pouch|158
+- Put the lentils and water in a large, deep microwave-safe bowl.
+- Cover loosely and microwave for 8 minutes. {480}
+- Stir, then microwave until the lentils fall apart, about 5 minutes. {300}
+- Stir in the coconut milk, curry powder, garlic powder and salt.
+- Microwave until bubbling, about 1 minute, then rest for 2 minutes. {60}
+- Heat the rice as the pouch directs and serve the dal over it.
+~ Red lentils cook much faster than brown or green ones, so do not swap them.
+^ Use yogurt in place of coconut milk, stirred in at the end.
+
+@mw_chicken_burrito_bowl|Chicken Burrito Bowl|lunch,dinner|microwave|1|4|2|0|3|chicken burrito bowl
+= Rice, beans, canned chicken and salsa.
++ 1 cup microwave brown rice|rice_brown_pouch|158
++ 1/3 can black beans, drained|black_beans|83
++ 1/2 can chicken breast, drained|chicken_can|99
++ 1/4 cup salsa|salsa|65
++ 1/4 avocado, sliced|avocado|38|opt
+- Put the rice, beans and chicken in a microwave-safe bowl and cover loosely.
+- Microwave until steaming hot, about 2 minutes, stirring once. {120}
+- Top with the salsa and avocado.
+~ Drain the chicken well so the bowl is not watery.
+^ Use more beans in place of chicken for a vegan bowl.
+
+@mw_edamame_rice|Edamame Sesame Rice|lunch,dinner|microwave|1|3|4|0|2|edamame rice bowl
+= Rice and edamame with soy sauce and sesame oil.
++ 1 cup frozen shelled edamame|edamame|118
++ 1 cup microwave brown rice|rice_brown_pouch|158
++ 1 tablespoon soy sauce|soy_sauce|16
++ 1 teaspoon sesame oil|sesame_oil|4.5
++ 1 small carrot, grated|carrot|50|opt
+- Microwave the edamame with 2 tablespoons of water, covered, until hot, about 3 minutes. {180}
+- Drain, then stir in the rice, soy sauce and sesame oil.
+- Microwave until steaming, about 60 seconds. {60}
+- Top with the carrot.
+~ Buy edamame that is already shelled.
+^ Use chickpeas in place of edamame.
+
+@mw_breakfast_taco|Egg and Salsa Breakfast Tacos|breakfast|microwave|1|3|2|0|2|breakfast tacos egg
+= Two corn tortillas with scrambled egg and salsa.
++ 2 large eggs|egg|100
++ 2 corn tortillas|corn_tortilla|52
++ 1/4 cup canned black beans, drained|black_beans|43
++ 2 tablespoons salsa|salsa|32
++ 1 pinch salt|salt|0.4
+- Beat the eggs and salt in a microwave-safe bowl.
+- Microwave for 45 seconds and stir. {45}
+- Microwave in 15-second bursts until no liquid egg is left. {15}
+- Wrap the tortillas in a damp paper towel and microwave for 20 seconds. {20}
+- Fill the tortillas with the eggs, beans and salsa.
+~ A food thermometer in the eggs should read 160°F.
+^ Use mashed tofu in place of eggs and heat it until steaming.
+
+@mw_mug_banana_cake|Banana Oat Mug Cake|snack,breakfast,dessert|microwave|1|4|2|1|2|banana mug cake
+= A small banana cake made with oats and one egg.
++ 1/2 ripe banana|banana|59
++ 1 large egg|egg|50
++ 1/4 cup rolled oats|oats|20
++ 1/4 teaspoon baking powder|baking_powder|1.2
++ 1 tablespoon semisweet chocolate chips|chocolate_chips|10|opt
+- Mash the banana in a large microwave-safe mug.
+- Beat in the egg with a fork until smooth.
+- Stir in the oats, baking powder and chocolate chips.
+- Microwave until the top is set and no wet batter is left, about 90 seconds. {90}
+- Rest for 1 minute before eating. {P60}
+~ If the center is still wet, add 15 seconds at a time.
+^ Use raisins in place of chocolate chips.
+
+@mw_steamed_veg_tofu|Tofu and Vegetable Rice Bowl|dinner,lunch|microwave|1|4|5|0|3|tofu vegetable rice bowl
+= Hot tofu and mixed vegetables over rice with ginger soy sauce.
++ 1/2 block firm tofu, cubed|tofu|175
++ 1 cup frozen mixed vegetables|mixed_veg|140
++ 1 cup microwave rice|rice_pouch|158
++ 1 tablespoon soy sauce|soy_sauce|16
++ 1 teaspoon grated fresh ginger|ginger|2
+- Put the vegetables in a microwave-safe bowl, cover loosely and microwave for 2 minutes. {120}
+- Add the tofu and microwave until everything is steaming, about 2 minutes. {120}
+- Heat the rice as the pouch directs. {90}
+- Mix the soy sauce and ginger, and pour it over the bowl.
+~ Press the tofu between paper towels for a firmer bite.
+^ Use edamame in place of tofu.
+
+@mw_bbq_chicken_potato|Barbecue Chicken Potato|dinner|microwave|1|4|9|0|3|bbq chicken stuffed potato
+= A baked potato filled with barbecue chicken.
++ 1 medium russet potato|potato|213
++ 1/2 can chicken breast, drained|chicken_can|99
++ 2 tablespoons barbecue sauce|bbq_sauce|35
++ 1 green onion, sliced|green_onion|15|opt
+- Scrub the potato and prick it all over with a fork.
+- Microwave until a fork slides into the center, about 7 minutes, turning it halfway. {420}
+- Mix the chicken and barbecue sauce in a microwave-safe bowl.
+- Cover and microwave the chicken until steaming, about 60 seconds. {60}
+- Split the potato and fill it with the chicken and green onion.
+~ Check the barbecue sauce label if you avoid gluten or certain allergens.
+^ Use chickpeas in place of chicken.
+
+@mw_soup_beans_greens|White Bean and Spinach Soup|lunch,dinner|microwave|1|4|4|0|3|white bean spinach soup
+= A warm bowl of beans, broth and greens.
++ 1/2 can white beans|white_beans|125
++ 1 1/4 cups vegetable broth|veg_broth|300
++ 1 large handful baby spinach|spinach|40
++ 1/4 teaspoon garlic powder|garlic_powder|0.8
++ 1 teaspoon olive oil|olive_oil|4.5
++ 1 slice whole-wheat bread|bread_ww|32
+- Mash half the beans in a large microwave-safe bowl.
+- Stir in the rest of the beans, the broth and the garlic powder.
+- Microwave until steaming, about 3 minutes. {180}
+- Stir in the spinach until it wilts.
+- Drizzle with the olive oil and serve with the bread.
+~ Mashing some of the beans thickens the soup without cream.
+^ Use chickpeas in place of white beans.
+
+@mw_cinnamon_apple|Warm Cinnamon Apple Bowl|snack,breakfast,dessert|microwave|1|4|3|0|2|baked cinnamon apples
+= Soft apple slices with cinnamon, yogurt and granola.
++ 1 apple, sliced|apple|182
++ 1/2 teaspoon cinnamon|cinnamon|1.3
++ 1 teaspoon sugar|sugar|4
++ 1/3 cup plain nonfat Greek yogurt|greek_yogurt|80
++ 2 tablespoons granola|granola|15
+- Toss the apple, cinnamon, sugar and 1 tablespoon of water in a microwave-safe bowl.
+- Cover loosely and microwave until soft, about 2 minutes and 30 seconds. {150}
+- Cool for a minute, then top with the yogurt and granola.
+~ Firm apples hold their shape better than soft ones.
+^ Use canned peaches in place of apple and heat for 60 seconds.
+
+@mw_green_bean_almond|Sesame Green Beans and Rice|dinner,lunch|microwave|1|3|5|0|2|sesame green beans
+= Green beans with garlic, almonds and brown rice.
++ 1 1/2 cups frozen green beans|green_beans|180
++ 1 cup microwave brown rice|rice_brown_pouch|158
++ 2 tablespoons almonds, chopped|almonds|18
++ 1 tablespoon soy sauce|soy_sauce|16
++ 1 teaspoon sesame oil|sesame_oil|4.5
++ 1/4 teaspoon garlic powder|garlic_powder|0.8
+- Microwave the green beans, covered, until hot and tender, about 4 minutes. {240}
+- Drain, then stir in the soy sauce, sesame oil and garlic powder.
+- Heat the rice as the pouch directs. {90}
+- Serve the green beans over the rice and top with the almonds.
+~ Cook frozen vegetables until they are hot all the way through.
+^ Use peanuts in place of almonds.
+
+@mw_smores_graham|Microwave S'mores Dip Cup|snack,dessert|microwave|1|1|1|0|1|chocolate dip graham crackers
+= Melted chocolate and peanut butter with graham crackers.
++ 2 tablespoons semisweet chocolate chips|chocolate_chips|20
++ 1 tablespoon peanut butter|peanut_butter|16
++ 2 graham cracker sheets|graham|28
+- Put the chocolate chips and peanut butter in a microwave-safe cup.
+- Microwave for 30 seconds and stir. {30}
+- Microwave in 10-second bursts until smooth. {10}
+- Break up the crackers and dip.
+~ Chocolate holds its shape after it melts, so stir before adding more time.
+^ Use tahini in place of peanut butter.
+
+@berry_oat_smoothie|Blueberry Oat Smoothie|breakfast|blender|1|4|0|0|4|blueberry smoothie
+= Blueberries, oats and yogurt in a glass.
++ 1 cup frozen blueberries|blueberries_frozen|155
++ 1/4 cup rolled oats|oats|20
++ 1/2 cup plain nonfat Greek yogurt|greek_yogurt|113
++ 3/4 cup 2% milk|milk|183
++ 1 teaspoon honey|honey|7|opt
+- Blend the oats alone until they look like flour, about 15 seconds. {15}
+- Add the blueberries, yogurt, milk and honey.
+- Blend until smooth, about 45 seconds. {45}
+~ Blending the oats first keeps the smoothie from being gritty.
+^ Use soy milk in place of the milk and yogurt.
+
+@green_mango_smoothie|Mango Spinach Smoothie|breakfast,snack|blender|1|5|0|0|4|mango spinach smoothie
+= Mango, banana and spinach with soy milk.
++ 1 mango, peeled and cubed|mango|207
++ 1/2 banana|banana|59
++ 1 large handful baby spinach|spinach|30
++ 1 cup unsweetened soy milk|soy_milk|243
+- Put the soy milk and spinach in the blender first.
+- Blend until no leaves are left, about 20 seconds. {20}
+- Add the mango and banana, and blend until smooth. {30}
+~ Freeze the banana for a colder drink.
+^ Use canned pineapple in place of mango.
+
+@strawberry_tofu_smoothie|Strawberry Tofu Smoothie|breakfast,snack|blender|1|4|0|0|4|strawberry smoothie
+= A dairy-free smoothie with protein from tofu.
++ 1 1/2 cups strawberries|strawberries|220
++ 1/3 block firm tofu|tofu|115
++ 1/2 cup unsweetened soy milk|soy_milk|122
++ 1 tablespoon maple syrup|maple|20
+- Put everything in the blender.
+- Blend until smooth and creamy, about 60 seconds. {60}
+~ Tofu is sold ready to eat, so it does not need cooking.
+^ Use frozen blueberries in place of strawberries.
+
+@blender_gazpacho|Blender Gazpacho|lunch|blender|2|8|0|30|5|gazpacho soup
+= A cold tomato soup for hot days.
++ 1 can diced tomatoes|tomato_can|411
++ 1/2 cucumber, chopped|cucumber|150
++ 1/2 red bell pepper, chopped|bell_pepper|75
++ 2 tablespoons olive oil|olive_oil|27
++ 1 tablespoon cider vinegar|vinegar|15
++ 1 slice whole-wheat bread, torn|bread_ww|32
++ 1/4 teaspoon salt|salt|1.5
+- Put everything in the blender.
+- Blend until smooth, about 60 seconds. {60}
+- Chill for 30 minutes, or serve over ice. {P1800}
+~ Refrigerate the tomatoes the night before and you can skip the chilling.
+^ Leave out the bread for a thinner soup without wheat.
+
+@blender_pb_dates|Date and Peanut Butter Shake|snack,breakfast,dessert|blender|1|4|0|5|4|date shake
+= Dates sweeten this shake without added sugar.
++ 3 dates, pitted|dates|72
++ 2 tablespoons peanut butter|peanut_butter|32
++ 1 cup unsweetened soy milk|soy_milk|243
++ 1/2 banana|banana|59
+- Soak the dates in a little warm water for 5 minutes if they are firm. {P300}
+- Drain the dates and put everything in the blender.
+- Blend until no pieces of date are left, about 60 seconds. {60}
+~ Check every date for a pit before blending.
+^ Use raisins in place of dates.
+
+@blender_hummus_plate|Blender Hummus Plate|lunch,snack|blender|2|8|0|0|6|homemade hummus plate
+= Homemade hummus with carrots, cucumber and pita.
++ 1 can chickpeas, drained|chickpeas|250
++ 2 tablespoons tahini|tahini|30
++ 2 tablespoons lemon juice|lemon_juice|30
++ 1 tablespoon olive oil|olive_oil|13.5
++ 1/4 teaspoon salt|salt|1.5
++ 1/4 cup water|water|59
++ 2 whole-wheat pitas|pita|128
++ 1 cucumber, sliced|cucumber|300
+- Blend the tahini, lemon juice, water and salt until pale, about 30 seconds. {30}
+- Add the chickpeas and olive oil.
+- Blend until smooth, about 90 seconds, scraping down the sides. {90}
+- Serve with the pita and cucumber.
+~ Unplug the blender before you scrape near the blades.
+^ Use white beans in place of chickpeas.

@@ -1,7 +1,8 @@
-# Render blueprint — alternate static host for the BargainByte web build.
-# Static only: there is no AI proxy here, so AI features use their fallbacks.
-# Sign in at https://dashboard.render.com/, click "New +" → "Blueprint",
-# and point it at this repo. Render will provision the service below.
+# Render blueprint: another host for the web app, without the API. AI features
+# then use their fallbacks. The live site runs on Vercel.
+#
+# At https://dashboard.render.com choose "New +", then "Blueprint", and pick
+# this repository.
 services:
   - type: web
     name: bargainbyte-csun
@@ -11,21 +12,14 @@ services:
       curl -fsSL https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.29.2-stable.tar.xz -o /tmp/f.tar.xz \
         && tar -xJf /tmp/f.tar.xz -C $HOME \
         && export PATH=$HOME/flutter/bin:$PATH \
-        && flutter --version \
-        && cd bb_app \
-        && flutter pub get \
-        && flutter build web --release \
-            --dart-define=SUPABASE_URL=$SUPABASE_URL \
-            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+        && ./scripts/build_web.sh
     staticPublishPath: bb_app/build/web
     pullRequestPreviewsEnabled: true
+    # File names do not change between versions, so browsers must always ask.
     headers:
       - path: /*
         name: Cache-Control
         value: public, max-age=0, must-revalidate
-      - path: /*.js
-        name: Cache-Control
-        value: public, max-age=31536000, immutable
     routes:
       - type: rewrite
         source: /*

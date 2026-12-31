@@ -1,5 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/:page(deals|ask|map|plan|savings|campus-intelligence|profile|demo|engineering)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/recipes/:open*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/engineering/satellite-lab",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -15,6 +29,14 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), geolocation=(self), microphone=(self), payment=(), usb=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.unsplash.com https://www.themealdb.com https://img.youtube.com https://tile.openstreetmap.org https://basemap.nationalmap.gov https://gibs.earthdata.nasa.gov; connect-src 'self' data: blob: https://images.unsplash.com https://www.themealdb.com https://img.youtube.com https://tile.openstreetmap.org https://basemap.nationalmap.gov https://gibs.earthdata.nasa.gov https://*.open-meteo.com https://api.weather.gov https://celestrak.org https://world.openfoodfacts.org https://*.supabase.co https://fonts.gstatic.com; frame-src https://www.youtube-nocookie.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         }
       ]
     }

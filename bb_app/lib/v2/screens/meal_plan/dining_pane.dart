@@ -16,128 +16,73 @@ class DiningPane extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<BBAppState>();
     final c = BBColors.of(context);
-    final remaining = state.diningBalance - plan.diningDollarCost;
+    final balance = state.diningBalance;
+    final left = balance - plan.diningDollarCost;
     final visits = plan.venueVisits;
-
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GlassCard(
-          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                Icon(Icons.credit_card_rounded, size: 18, color: c.brand),
-                const SizedBox(width: 8),
-                Text('Matador / dining dollars',
-                    style: BBText.h3.copyWith(color: c.ink)),
-              ]),
+              const Heading('Dining dollars for this week', style: BBText.h3),
               const SizedBox(height: 4),
-              Text('Set what you have to spend this week.',
+              Text(
+                  'BargainByte cannot see your campus account. Set the amount '
+                  'yourself.',
                   style: BBText.caption.copyWith(color: c.muted)),
-              const SizedBox(height: 14),
               Row(children: [
-                Text('\$${state.diningBalance.toStringAsFixed(0)}',
+                Text('\$${balance.toStringAsFixed(0)}',
                     style: BBText.h1.copyWith(color: c.ink)),
-                const SizedBox(width: 10),
                 Expanded(
                   child: Slider(
-                    value: state.diningBalance.clamp(0, 250),
+                    value: balance.clamp(0, 250),
                     max: 250,
                     divisions: 50,
-                    label: '\$${state.diningBalance.toStringAsFixed(0)}',
-                    activeColor: c.brand,
-                    onChanged: (v) => state.setDiningBalance(v),
+                    label: '\$${balance.toStringAsFixed(0)}',
+                    semanticFormatterCallback: (v) =>
+                        '${v.round()} dining dollars',
+                    onChanged: state.setDiningBalance,
                   ),
                 ),
               ]),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: remaining >= 0
-                      ? BBTokens.successGreen.withValues(alpha: 0.1)
-                      : Colors.orange.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(children: [
-                  Icon(
-                      remaining >= 0
-                          ? Icons.check_circle_rounded
-                          : Icons.warning_amber_rounded,
-                      size: 18,
-                      color: remaining >= 0
-                          ? BBTokens.successGreen
-                          : Colors.orange),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      remaining >= 0
-                          ? '\$${remaining.toStringAsFixed(2)} left after this week\'s campus meals.'
-                          : 'You\'re \$${(-remaining).toStringAsFixed(2)} over — try cooking 2 more dorm meals.',
-                      style: BBText.caption.copyWith(color: c.ink),
-                    ),
-                  ),
-                ]),
+              Text(
+                left >= 0
+                    ? '\$${left.toStringAsFixed(2)} left after the planned '
+                        'campus meals.'
+                    : '\$${(-left).toStringAsFixed(2)} short. Lower the weekly '
+                        'budget or cook more meals at home.',
+                style: BBText.bodyStrong
+                    .copyWith(color: left >= 0 ? c.good : c.warn),
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
         GlassCard(
-          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                Icon(Icons.storefront_rounded, size: 18, color: c.ink),
-                const SizedBox(width: 8),
-                Text('Where your week takes you',
-                    style: BBText.h3.copyWith(color: c.ink)),
-              ]),
-              const SizedBox(height: 12),
+              const Heading('Where you will eat', style: BBText.h3),
+              const SizedBox(height: 8),
               if (visits.isEmpty)
-                Text(
-                  'No campus venues planned — you\'re all-dorm this week.',
-                  style: BBText.caption.copyWith(color: c.muted),
-                )
-              else
-                for (final e in visits)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: e.key.color.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(Icons.restaurant_rounded,
-                            size: 14, color: e.key.color),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(e.key.name,
-                            style: BBText.body.copyWith(color: c.ink)),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: c.divider,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text('${e.value}× / wk',
-                            style: BBText.caption.copyWith(
-                                color: c.ink,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 10)),
-                      ),
-                    ]),
-                  ),
+                Text('Every planned meal is cooked at home.',
+                    style: BBText.body.copyWith(color: c.muted)),
+              for (final MapEntry(key: venue, value: count) in visits)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(children: [
+                    Icon(Icons.storefront_outlined, size: 20, color: c.muted),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(venue.name,
+                          style: BBText.body.copyWith(color: c.ink)),
+                    ),
+                    Text(count == 1 ? '1 visit' : '$count visits',
+                        style: BBText.body.copyWith(color: c.muted)),
+                  ]),
+                ),
             ],
           ),
         ),

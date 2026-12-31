@@ -1,0 +1,16 @@
+# docker compose up --build, then open http://localhost:8080
+#
+# There is no database container. The app works without one, and the SQL tests
+# run in memory (npm test). For a full local Supabase, use its own CLI.
+services:
+  app:
+    build:
+      context: .
+      args:
+        SUPABASE_URL: ${SUPABASE_URL:-}
+        SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
